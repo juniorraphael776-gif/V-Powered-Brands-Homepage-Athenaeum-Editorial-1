@@ -1,0 +1,142 @@
+Build a modern, premium multi-page website using HTML, Tailwind CSS, and simple JavaScript.
+
+The brand is "V Powered Brands", an economic development consulting firm based in Boston.
+
+STYLE:
+- Dark luxury theme (deep navy / black background)
+- Accent colors: gold, soft purple, pink gradient
+- Clean typography (serif + sans-serif combination)
+- Elegant, high-end, feminine but powerful
+- Smooth scroll and subtle animations
+
+STRUCTURE:
+Create a full website with navigation and separate pages:
+
+Pages:
+- index.html (Landing / Home)
+- vision.html
+- services.html
+- events.html
+- projects.html
+- blog.html
+- testimonials.html
+- portfolio.html
+- tickets.html
+- ebooks.html
+- contact.html (call / booking)
+
+NAVBAR:
+Sticky navbar with links to all pages:
+Home, Vision, Services, Events, Projects, Blog, Testimonials, Portfolio, Tickets, Ebooks, Contact
+
+HOMEPAGE CONTENT (index.html):
+
+1. HERO SECTION
+- Title: "EMPOWER PEOPLE. BUILD FUTURES."
+- Subtitle: "V Powered Brands helps individuals, organizations, and communities unlock their economic potential."
+- CTA buttons:
+  - "Our Services" → services.html
+  - "Debut Event" → events.html
+
+2. SCROLLING TEXT STRIP
+Repeated keywords:
+Economic Empowerment, Community Development, Brand Strategy, Workforce Solutions, Sustainable Growth, Leadership Development
+
+3. VALUES SECTION (4 blocks with icons):
+- Community
+- Innovation
+- Equity
+- Sustainability
+
+4. ABOUT / WHO WE ARE
+Title: "Powered by Purpose, Built for People"
+Include description about economic empowerment, communities, entrepreneurship, and impact
+
+5. STATS SECTION
+- 100% Purpose Driven
+- Infinite Impact Potential
+
+6. SERVICES PREVIEW (6 cards):
+- Economic Development Strategy
+- Small Business Development
+- Brand Strategy & Identity
+- Workforce & Leadership Development
+- Community Engagement
+- Grant Writing & Funding Access
+
+Each card → links to services.html
+
+7. EVENT SECTION (highlight)
+Title: "Powered by Purpose: The Launch"
+Details:
+- Boston
+- Date
+- CTA: "Reserve your spot" → tickets.html
+
+8. TICKET PREVIEW
+3 pricing cards:
+- General ($50)
+- VIP ($100)
+- Patron ($150)
+Button → tickets.html
+
+9. CONTACT CTA
+"Let's build something that matters"
+Button → contact.html
+
+FOOTER:
+- Links to all pages
+- Social media placeholders
+- Copyright
+
+---
+
+OTHER PAGES CONTENT:
+
+VISION PAGE:
+Explain mission, purpose, long-term ambition, expansion to Boston/USA
+
+SERVICES PAGE:
+Detailed breakdown of all 6 services with sections
+
+EVENTS PAGE:
+List upcoming events + details
+
+PROJECTS PAGE:
+Show initiatives, community programs, collaborations
+
+BLOG PAGE:
+Grid of articles (placeholder)
+
+TESTIMONIALS PAGE:
+Client quotes, success stories
+
+PORTFOLIO PAGE:
+Showcase projects, events, branding work
+
+TICKETS PAGE:
+Full event ticket purchase layout (form UI only, no backend needed)
+
+EBOOKS PAGE:
+Display digital products (ebooks, guides)
+
+CONTACT PAGE:
+Form for booking calls:
+- Name
+- Email
+- Organization
+- Message
+
+---
+
+FUNCTIONALITY:
+- All buttons must correctly link to their respective pages
+- Responsive design (mobile + desktop)
+- Clean spacing and layout
+- Use Tailwind only (no heavy frameworks)
+
+---
+
+GOAL:
+The website must feel like a premium brand platform, not just a basic website.
+Focus on clarity, elegance, and conversion.

@@ -13,6 +13,7 @@ const navLinks = [
   { label: "Portfolio", href: "/portfolio" },
   { label: "Tickets", href: "/tickets" },
   { label: "Ebooks", href: "/ebooks" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Navigation() {
@@ -34,7 +35,7 @@ export function Navigation() {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 nav-blur ${
         isScrolled
-          ? "bg-[hsl(270,20%,6%)]/90 border-b border-[hsl(270,15%,18%)]"
+          ? "bg-[hsl(270,20%,6%)]/92 border-b border-[hsl(270,15%,18%)]"
           : "bg-transparent"
       }`}
     >
@@ -48,13 +49,13 @@ export function Navigation() {
           <span className="text-xs tracking-[0.35em] text-[hsl(45,15%,60%)] uppercase">Brands</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-6">
+        <div className="hidden xl:flex items-center gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               data-testid={`nav-link-${link.label.toLowerCase()}`}
-              className={`text-xs font-medium tracking-widest uppercase transition-all duration-300 ${
+              className={`text-[11px] font-medium tracking-widest uppercase transition-all duration-300 ${
                 location === link.href
                   ? "text-gold"
                   : "text-[hsl(45,15%,65%)] hover:text-[hsl(43,74%,58%)]"
@@ -66,16 +67,16 @@ export function Navigation() {
         </div>
 
         <Link
-          href="/book-a-call"
-          data-testid="nav-book-call"
-          className="hidden lg:inline-flex btn-gold px-5 py-2 text-xs rounded-sm tracking-widest uppercase cursor-pointer items-center"
+          href="/contact"
+          data-testid="nav-contact"
+          className="hidden xl:inline-flex btn-gold px-5 py-2 text-xs rounded-sm tracking-widest uppercase cursor-pointer items-center"
         >
-          Book a Call
+          Get in Touch
         </Link>
 
         <button
           data-testid="nav-mobile-toggle"
-          className="lg:hidden text-[hsl(45,30%,92%)] p-2"
+          className="xl:hidden text-[hsl(45,30%,92%)] p-2"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -83,7 +84,7 @@ export function Navigation() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-[hsl(270,22%,7%)]/98 border-t border-[hsl(270,15%,18%)] px-6 py-6">
+        <div className="xl:hidden bg-[hsl(270,22%,7%)]/98 border-t border-[hsl(270,15%,18%)] px-6 py-6">
           <div className="flex flex-col gap-5">
             {navLinks.map((link) => (
               <Link
@@ -98,11 +99,11 @@ export function Navigation() {
               </Link>
             ))}
             <Link
-              href="/book-a-call"
-              data-testid="mobile-nav-book"
+              href="/contact"
+              data-testid="mobile-nav-contact"
               className="btn-gold text-center px-5 py-3 text-xs rounded-sm tracking-widest uppercase mt-2 block"
             >
-              Book a Call
+              Get in Touch
             </Link>
           </div>
         </div>

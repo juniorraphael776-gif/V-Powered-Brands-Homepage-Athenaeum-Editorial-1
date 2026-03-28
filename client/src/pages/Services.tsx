@@ -1,36 +1,50 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText } from "lucide-react";
 
 const services = [
   {
     number: "01",
-    title: "Brand Identity & Strategy",
-    description: "A complete brand architecture system — from positioning and messaging to visual identity and brand voice. Built for founders who want to lead, not follow.",
-    includes: ["Brand Positioning & Messaging", "Visual Identity System", "Brand Voice & Tone Guide", "Competitive Analysis", "30-Day Launch Plan"],
-    cta: "Inquire",
+    icon: TrendingUp,
+    title: "Economic Development Strategy",
+    description: "We design comprehensive economic growth strategies for communities, municipalities, and organizations. From neighborhood revitalization plans to regional economic master plans, we provide the analysis, planning, and implementation support needed to drive lasting change.",
+    includes: ["Economic Analysis & Research", "Strategic Planning & Roadmapping", "Stakeholder Engagement", "Implementation Support", "Impact Measurement & Reporting"],
   },
   {
     number: "02",
-    title: "Executive Brand Consulting",
-    description: "Private consulting for established founders ready to elevate their personal brand, step into new markets, or reposition their business for scale.",
-    includes: ["1-on-1 Strategy Sessions", "Brand Audit & Roadmap", "Leadership Presence Coaching", "Content Strategy", "Media & PR Guidance"],
-    cta: "Book a Consult",
+    icon: Store,
+    title: "Small Business Development",
+    description: "End-to-end support for entrepreneurs and small business owners at every stage. We help you go from idea to launch, and from launch to scale — with practical, personalized guidance rooted in real-world business expertise.",
+    includes: ["Business Plan Development", "Market Research & Competitive Analysis", "Launch Strategy & Operations", "Revenue Model Design", "Growth & Scaling Support"],
   },
   {
     number: "03",
-    title: "Event Production & Curation",
-    description: "From intimate brand dinners to large-scale summits, we design experiences that leave lasting impressions and build unshakeable community.",
-    includes: ["Event Concept & Design", "Speaker Curation", "Brand Partnerships", "On-Site Production", "Post-Event Strategy"],
-    cta: "Plan Your Event",
+    icon: Palette,
+    title: "Brand Strategy & Identity",
+    description: "Premium brand architecture for businesses, nonprofits, and organizations that want to communicate their value with clarity and authority. We build brand systems that attract the right clients, funders, and partners.",
+    includes: ["Brand Positioning & Messaging", "Visual Identity Development", "Brand Voice & Communications", "Digital Brand Strategy", "Launch & Rollout Support"],
   },
   {
     number: "04",
-    title: "Digital Products & Content",
-    description: "We help you monetize your expertise with premium digital products — ebooks, courses, templates, and guides designed to generate passive income.",
-    includes: ["Ebook Writing & Design", "Course Structure & Production", "Monetization Strategy", "Sales Funnel Setup", "Launch Campaign"],
-    cta: "Create Your Product",
+    icon: GraduationCap,
+    title: "Workforce & Leadership Development",
+    description: "Training programs, leadership pipelines, and workforce development solutions that equip individuals and teams for the economy of tomorrow. We design curricula and experiences that produce measurable skill growth and career advancement.",
+    includes: ["Leadership Training Programs", "Workforce Skills Curricula", "Career Pathway Development", "Organizational Capacity Building", "Executive Coaching & Mentorship"],
+  },
+  {
+    number: "05",
+    icon: HeartHandshake,
+    title: "Community Engagement",
+    description: "Authentic, culturally-competent community engagement strategies that build trust, create coalition, and generate the kind of grassroots momentum that makes economic development stick.",
+    includes: ["Stakeholder Mapping & Outreach", "Community Listening Sessions", "Coalition Building", "Culturally-Competent Communications", "Partnership Development"],
+  },
+  {
+    number: "06",
+    icon: FileText,
+    title: "Grant Writing & Funding Access",
+    description: "Expert grant writing, funding strategy, and resource navigation to help organizations secure the capital they need to grow. We've helped clients access federal, state, local, and private funding — and we know what funders are looking for.",
+    includes: ["Grant Research & Identification", "Proposal Writing & Editing", "Federal & State Funding Navigation", "Funder Relationship Strategy", "Reporting & Compliance Support"],
   },
 ];
 
@@ -49,51 +63,58 @@ export default function Services() {
             Our <span className="gold-text italic">Services</span>
           </h1>
           <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
-            Strategic, high-touch services designed for female founders who are serious about building brands that generate wealth, command authority, and create legacy.
+            Six strategic service areas designed to empower organizations, entrepreneurs, and communities to grow economically, operate sustainably, and create lasting impact.
           </p>
         </div>
       </section>
 
       <section className="py-24 px-6">
         <div className="max-w-5xl mx-auto flex flex-col gap-8">
-          {services.map((service, i) => (
-            <div key={i} data-testid={`service-card-${i}`} className="card-gradient border border-[hsl(270,15%,16%)] hover-gold-border rounded-sm p-8 md:p-10 transition-all duration-300">
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <span className="text-xs tracking-[0.4em] gold-text font-medium">{service.number}</span>
-                  <h2 className="serif text-2xl md:text-3xl font-medium text-[hsl(45,30%,92%)] mt-3 mb-4">{service.title}</h2>
-                  <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-6">{service.description}</p>
-                  <Link href="/book-a-call" data-testid={`service-cta-${i}`} className="btn-gold px-6 py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    {service.cta} <ArrowRight size={14} />
-                  </Link>
-                </div>
-                <div>
-                  <p className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-4">What's Included</p>
-                  <ul className="flex flex-col gap-3">
-                    {service.includes.map((item, j) => (
-                      <li key={j} className="flex items-center gap-3 text-sm text-[hsl(45,15%,62%)]">
-                        <CheckCircle2 size={14} className="text-gold flex-shrink-0" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+          {services.map((service, i) => {
+            const Icon = service.icon;
+            return (
+              <div key={i} data-testid={`service-card-${i}`} className="card-gradient border border-[hsl(270,15%,16%)] hover-gold-border rounded-sm p-8 md:p-10 transition-all duration-300">
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <div className="flex items-center gap-3 mb-4">
+                      <span className="text-xs tracking-[0.4em] gold-text font-medium">{service.number}</span>
+                      <div className="w-8 h-8 rounded-sm bg-[hsl(43,74%,55%)]/10 border border-[hsl(43,74%,55%)]/20 flex items-center justify-center">
+                        <Icon size={14} className="text-gold" />
+                      </div>
+                    </div>
+                    <h2 className="serif text-2xl md:text-3xl font-medium text-[hsl(45,30%,92%)] mb-4">{service.title}</h2>
+                    <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-6">{service.description}</p>
+                    <Link href="/contact" data-testid={`service-cta-${i}`} className="btn-gold px-6 py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                      Get Started <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                  <div>
+                    <p className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-4">What's Included</p>
+                    <ul className="flex flex-col gap-3">
+                      {service.includes.map((item, j) => (
+                        <li key={j} className="flex items-center gap-3 text-sm text-[hsl(45,15%,62%)]">
+                          <CheckCircle2 size={14} className="text-gold flex-shrink-0" />{item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
       <section className="py-16 px-6 bg-[hsl(270,22%,5%)]">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="serif text-3xl md:text-4xl font-light text-[hsl(45,30%,92%)] mb-4">
-            Not sure where to <span className="gold-text italic">start?</span>
+            Ready to get <span className="gold-text italic">started?</span>
           </h2>
           <p className="text-sm text-[hsl(45,15%,58%)] mb-8 leading-relaxed">
-            Book a discovery call and we'll find the right path for where you are in your brand journey.
+            Reach out and let's talk about what your organization or community needs to thrive.
           </p>
-          <Link href="/book-a-call" data-testid="services-book-call" className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-            Book a Free Discovery Call <ArrowRight size={16} />
+          <Link href="/contact" data-testid="services-contact-link" className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+            Contact Us <ArrowRight size={16} />
           </Link>
         </div>
       </section>

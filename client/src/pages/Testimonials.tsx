@@ -4,19 +4,19 @@ import { Link } from "wouter";
 import { Star, ArrowRight } from "lucide-react";
 
 const testimonials = [
-  { quote: "V Powered Brands didn't just rebrand my business — they rearchitected my identity as a leader. The clarity I gained was worth every penny and more. My brand now feels like the truest version of who I am.", name: "Danielle R.", title: "CEO & Founder", location: "Boston, MA", service: "Brand Identity & Strategy", rating: 5 },
-  { quote: "The Boston Launch Event was unlike anything I've experienced in the entrepreneurship space. The energy, the community, and the strategy shared in that room changed the trajectory of my brand permanently.", name: "Simone A.", title: "Creative Director & Speaker", location: "New York, NY", service: "Events", rating: 5 },
-  { quote: "Working with V Powered Brands gave me permission to lead boldly. They understand that business is spiritual — and they design accordingly. My brand now reflects my values perfectly.", name: "Karla M.", title: "Wellness Brand Founder", location: "Atlanta, GA", service: "Brand Strategy", rating: 5 },
-  { quote: "I was stuck in a cycle of underpricing and overdelivering. After one strategy session with V Powered Brands, I raised my rates by 40% and booked three new clients in the same month.", name: "Priya S.", title: "Executive Coach", location: "Chicago, IL", service: "Executive Brand Consulting", rating: 5 },
-  { quote: "The ebook we co-created generated $48K in its first month. Not just a product — it became the entry point for an entirely new revenue stream. I never thought passive income could feel this aligned.", name: "Amara T.", title: "Business Strategist", location: "Miami, FL", service: "Digital Products", rating: 5 },
-  { quote: "Every detail of our event was curated with intention. Guests kept saying it felt like the most premium event they'd ever attended. V Powered Brands truly elevated what I thought was possible.", name: "Christine L.", title: "Event Host & Speaker", location: "Boston, MA", service: "Event Production", rating: 5 },
+  { quote: "V Powered Brands helped us see our organization in a completely new light. The brand strategy work they did gave us the confidence to pursue larger grants — and we got them. I can't recommend them enough.", name: "Maria T.", title: "Executive Director", org: "Community Development Nonprofit, Boston", service: "Brand Strategy", rating: 5 },
+  { quote: "I had a business idea but didn't know how to turn it into a real business. V Powered Brands walked me through every step — from structuring my business to writing my first pitch. I launched three months later.", name: "Darnell W.", title: "Small Business Owner", org: "Boston, MA", service: "Small Business Development", rating: 5 },
+  { quote: "The grant proposal they wrote for us secured $75,000 in state funding. That money is now directly funding jobs in our neighborhood. This is what economic development looks like when it actually works.", name: "Patricia A.", title: "Program Director", org: "Workforce Development Organization", service: "Grant Writing", rating: 5 },
+  { quote: "Working with V Powered Brands changed how we engage our community. We went from 15 people showing up to 200. Their approach to authentic engagement is unlike anything I've seen in this field.", name: "James R.", title: "Community Liaison", org: "City of Boston Initiative", service: "Community Engagement", rating: 5 },
+  { quote: "They don't just consult — they invest in your success. The team at V Powered Brands treated our small business like it was Fortune 500 worthy. That energy and belief made all the difference.", name: "Yvonne S.", title: "Founder & CEO", org: "Retail Small Business, Roxbury", service: "Economic Development Strategy", rating: 5 },
+  { quote: "The leadership development curriculum they designed for our staff is still one of the best professional development investments we've ever made. The feedback from our team was unanimous — transformative.", name: "Angela K.", title: "HR Director", org: "Mid-Sized Nonprofit Organization", service: "Workforce Development", rating: 5 },
 ];
 
 const stats = [
-  { value: "200+", label: "Brands Elevated" },
-  { value: "98%", label: "Client Satisfaction" },
-  { value: "$2M+", label: "Revenue Generated for Clients" },
-  { value: "15+", label: "Events Produced" },
+  { value: "100+", label: "Organizations Served" },
+  { value: "$500K+", label: "Funding Secured for Clients" },
+  { value: "98%", label: "Client Satisfaction Rate" },
+  { value: "6", label: "Service Areas" },
 ];
 
 export default function Testimonials() {
@@ -34,7 +34,7 @@ export default function Testimonials() {
             <span className="gold-text italic">Testimonials</span>
           </h1>
           <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
-            Real words from real founders. Every story here is proof of what becomes possible when you invest in your brand with intention.
+            Real results. Real people. Real communities changed. Here's what our clients have to say about working with V Powered Brands.
           </p>
         </div>
       </section>
@@ -65,7 +65,7 @@ export default function Testimonials() {
               <div className="border-t border-[hsl(270,15%,18%)] pt-5">
                 <p className="text-sm font-semibold text-[hsl(45,30%,88%)]">{t.name}</p>
                 <p className="text-xs text-[hsl(43,74%,55%)] tracking-wide mt-1">{t.title}</p>
-                <p className="text-xs text-[hsl(45,15%,45%)] mt-0.5">{t.location}</p>
+                <p className="text-xs text-[hsl(45,15%,45%)] mt-0.5">{t.org}</p>
                 <span className="text-[10px] tracking-[0.25em] uppercase text-[hsl(45,15%,40%)] mt-3 block border-t border-[hsl(270,15%,16%)] pt-3">{t.service}</span>
               </div>
             </div>
@@ -76,14 +76,14 @@ export default function Testimonials() {
       <section className="py-16 px-6 bg-[hsl(270,22%,5%)]">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="serif text-3xl font-light text-[hsl(45,30%,92%)] mb-4">
-            Ready to write your own <span className="gold-text italic">success story?</span>
+            Ready to become our next <span className="gold-text italic">success story?</span>
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-            <Link href="/book-a-call" data-testid="testimonials-book-call" className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-              Book a Call <ArrowRight size={14} />
+            <Link href="/contact" data-testid="testimonials-contact" className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+              Contact Us <ArrowRight size={14} />
             </Link>
             <Link href="/services" data-testid="testimonials-services" className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-              Explore Services <ArrowRight size={14} />
+              Our Services <ArrowRight size={14} />
             </Link>
           </div>
         </div>

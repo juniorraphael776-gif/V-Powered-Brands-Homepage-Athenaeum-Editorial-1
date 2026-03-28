@@ -1,41 +1,44 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { Calendar, MapPin, Clock, Ticket, Users } from "lucide-react";
+import { Calendar, MapPin, Clock, Ticket, Users, ArrowRight } from "lucide-react";
 
 const events = [
   {
-    title: "The Ritual Series — Boston",
-    date: "July 12, 2026",
-    time: "6:00 PM – 9:00 PM EST",
+    title: "Powered by Purpose: The Launch",
+    date: "Coming Summer 2026",
+    time: "Doors open at 6:00 PM",
     location: "Boston, Massachusetts",
-    description: "An intimate evening gathering for female entrepreneurs to connect, share, and invest in each other's growth. Curated conversations, networking, and a guided brand alignment exercise.",
-    price: "$97",
-    category: "Networking",
+    description: "Our flagship debut event — an unforgettable evening of inspiration, connection, and community for entrepreneurs, leaders, and changemakers. This is where the V Powered Brands movement officially begins. Expect keynote speakers, networking, live entertainment, and a message that will stay with you long after you leave.",
+    price: "From $50",
+    category: "Flagship Launch",
     status: "Open",
-    spots: "Limited to 40 attendees",
+    spots: "Limited capacity",
+    highlights: ["Keynote Speakers", "Networking Reception", "Live Entertainment", "Community Showcase", "VIP Dinner Experience"],
   },
   {
-    title: "The Sovereign Summit",
-    date: "September 20, 2026",
-    time: "9:00 AM – 7:00 PM EST",
+    title: "Small Business Strategy Workshop",
+    date: "Q3 2026",
+    time: "9:00 AM – 1:00 PM",
     location: "Boston, Massachusetts",
-    description: "A one-day immersive experience for founders and visionary leaders to align strategy with purpose. Network with peers, hear from transformational speakers, and leave with your next chapter mapped.",
-    price: "$297",
-    category: "Summit",
-    status: "Open",
-    spots: "Limited to 150 attendees",
-  },
-  {
-    title: "V Powered Founders Retreat",
-    date: "November 8–10, 2026",
-    time: "Full Weekend",
-    location: "Cape Cod, Massachusetts",
-    description: "A luxury weekend retreat for serious founders to rest, reflect, and realign. Three days of strategy, sisterhood, and spiritual renewal in an intimate, curated setting.",
-    price: "$1,497",
-    category: "Retreat",
+    description: "A hands-on, half-day workshop for early-stage entrepreneurs and small business owners. Walk away with a clear action plan, new connections, and the tools to move your business forward with confidence.",
+    price: "TBA",
+    category: "Workshop",
     status: "Coming Soon",
-    spots: "Limited to 20 attendees",
+    spots: "Limited to 30 participants",
+    highlights: ["Business Plan Deep-Dive", "Marketing Strategy", "Funding Navigation", "Peer Roundtables"],
+  },
+  {
+    title: "Economic Development Summit",
+    date: "Q4 2026",
+    time: "Full Day",
+    location: "Greater Boston Area",
+    description: "A premier gathering of economic development professionals, community leaders, policymakers, and advocates. A full day of panels, breakout sessions, and conversations that shape the future of our region.",
+    price: "TBA",
+    category: "Summit",
+    status: "Coming Soon",
+    spots: "Open registration",
+    highlights: ["Policy Panels", "Community Leader Spotlights", "Resource Fair", "Networking Luncheon"],
   },
 ];
 
@@ -54,7 +57,7 @@ export default function Events() {
             <span className="gold-text italic">Events</span>
           </h1>
           <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
-            Premium gatherings designed to elevate your presence, deepen your network, and activate the next version of your brand. Every event is an investment in your growth.
+            From flagship launches to community workshops, our events are designed to educate, inspire, and connect the people who are building the future of their communities.
           </p>
         </div>
       </section>
@@ -63,55 +66,67 @@ export default function Events() {
         <div className="max-w-5xl mx-auto flex flex-col gap-8">
           {events.map((event, i) => (
             <div key={i} data-testid={`event-card-${i}`} className="card-gradient border border-[hsl(270,15%,16%)] hover-gold-border rounded-sm overflow-hidden transition-all duration-300">
-              <div className="grid md:grid-cols-3">
-                <div className="md:col-span-2 p-8 md:p-10">
-                  <div className="flex items-center gap-3 mb-5">
-                    <span className="text-[10px] tracking-[0.35em] uppercase bg-[hsl(43,74%,55%)]/15 border border-[hsl(43,74%,55%)]/30 text-[hsl(43,74%,62%)] px-3 py-1 rounded-sm">
-                      {event.category}
-                    </span>
-                    <span className={`text-[10px] tracking-[0.35em] uppercase px-3 py-1 rounded-sm ${
-                      event.status === "Open"
-                        ? "bg-green-500/10 border border-green-500/30 text-green-400"
-                        : "bg-[hsl(270,15%,18%)] border border-[hsl(270,15%,22%)] text-[hsl(45,15%,50%)]"
-                    }`}>
-                      {event.status}
-                    </span>
-                  </div>
-                  <h2 className="serif text-2xl md:text-3xl font-medium text-[hsl(45,30%,92%)] mb-4">{event.title}</h2>
-                  <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-6">{event.description}</p>
-                  <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]">
-                      <Calendar size={13} className="text-gold" /><span>{event.date}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]">
-                      <Clock size={13} className="text-gold" /><span>{event.time}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]">
-                      <MapPin size={13} className="text-gold" /><span>{event.location}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]">
-                      <Users size={13} className="text-gold" /><span>{event.spots}</span>
-                    </div>
-                  </div>
+              <div className="p-8 md:p-10">
+                <div className="flex flex-wrap items-center gap-3 mb-5">
+                  <span className="text-[10px] tracking-[0.35em] uppercase bg-[hsl(43,74%,55%)]/15 border border-[hsl(43,74%,55%)]/30 text-[hsl(43,74%,62%)] px-3 py-1 rounded-sm">
+                    {event.category}
+                  </span>
+                  <span className={`text-[10px] tracking-[0.35em] uppercase px-3 py-1 rounded-sm ${
+                    event.status === "Open"
+                      ? "bg-green-500/10 border border-green-500/30 text-green-400"
+                      : "bg-[hsl(270,15%,18%)] border border-[hsl(270,15%,22%)] text-[hsl(45,15%,50%)]"
+                  }`}>{event.status}</span>
                 </div>
-                <div className="border-t md:border-t-0 md:border-l border-[hsl(270,15%,16%)] flex flex-col items-center justify-center p-8 gap-5 bg-[hsl(270,22%,7%)]">
-                  <div className="text-center">
-                    <span className="serif text-4xl font-light gold-text">{event.price}</span>
-                    <span className="block text-xs text-[hsl(45,15%,50%)] tracking-widest uppercase mt-1">Per Person</span>
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div>
+                    <h2 className="serif text-2xl md:text-3xl font-medium text-[hsl(45,30%,92%)] mb-4">{event.title}</h2>
+                    <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-6">{event.description}</p>
+                    <div className="flex flex-col gap-2.5 mb-6">
+                      <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]"><Calendar size={13} className="text-gold" /><span>{event.date}</span></div>
+                      <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]"><Clock size={13} className="text-gold" /><span>{event.time}</span></div>
+                      <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]"><MapPin size={13} className="text-gold" /><span>{event.location}</span></div>
+                      <div className="flex items-center gap-3 text-sm text-[hsl(45,15%,58%)]"><Users size={13} className="text-gold" /><span>{event.spots}</span></div>
+                    </div>
+                    {event.status === "Open" ? (
+                      <Link href="/tickets" data-testid={`event-ticket-${i}`} className="btn-gold px-6 py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                        <Ticket size={13} /> Reserve Your Spot
+                      </Link>
+                    ) : (
+                      <button data-testid={`event-notify-${i}`} className="btn-outline-gold px-6 py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                        Notify Me When Available
+                      </button>
+                    )}
                   </div>
-                  <Link
-                    href="/tickets"
-                    data-testid={`event-ticket-${i}`}
-                    className={`px-6 py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2 w-full justify-center ${
-                      event.status === "Open" ? "btn-gold" : "border border-[hsl(270,15%,22%)] text-[hsl(45,15%,40%)] pointer-events-none opacity-60"
-                    }`}
-                  >
-                    {event.status === "Open" ? <><Ticket size={13} /> Get Tickets</> : "Notify Me"}
-                  </Link>
+                  <div>
+                    <p className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-4">Event Highlights</p>
+                    <ul className="flex flex-col gap-3">
+                      {event.highlights.map((h, j) => (
+                        <li key={j} className="flex items-center gap-3 text-sm text-[hsl(45,15%,62%)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[hsl(43,74%,55%)] flex-shrink-0" />{h}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 pt-5 border-t border-[hsl(270,15%,18%)]">
+                      <span className="serif text-xl gold-text font-light">{event.price}</span>
+                      <span className="text-xs text-[hsl(45,15%,50%)] tracking-widest uppercase block mt-1">per person</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="py-16 px-6 bg-[hsl(270,22%,5%)]">
+        <div className="max-w-3xl mx-auto text-center">
+          <h2 className="serif text-3xl font-light text-[hsl(45,30%,92%)] mb-4">
+            Want to partner on an <span className="gold-text italic">event?</span>
+          </h2>
+          <p className="text-sm text-[hsl(45,15%,58%)] mb-8">We welcome community partners, sponsors, and collaborators. Let's build something meaningful together.</p>
+          <Link href="/contact" data-testid="events-contact-link" className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+            Get in Touch <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
 
