@@ -4,13 +4,19 @@ import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 
 const projects = [
-  { number: "01", title: "Boston Brand Summit 2025", category: "Event Production", description: "A sold-out, full-day summit bringing together over 200 female founders for strategy, community, and brand elevation. Featured 8 speakers, a live panel, and a networking gala.", outcome: "350+ Attendees · 8 Speakers · $85K Revenue" },
-  { number: "02", title: "Legacy Identity System", category: "Brand Strategy", description: "A full brand identity overhaul for a multi-figure wellness founder — including positioning, visual system, messaging architecture, and a digital launch campaign.", outcome: "300% Increase in Inquiries Post-Launch" },
-  { number: "03", title: "The Wealth Blueprint Ebook", category: "Digital Product", description: "A 64-page strategic guide on building wealth through brand positioning. Designed, written, and launched within 30 days. Became a bestseller within its first week.", outcome: "2,400+ Downloads · $48K in Sales" },
-  { number: "04", title: "Founder's Retreat Series", category: "Experience Design", description: "An ongoing luxury retreat series for high-achieving founders. Each retreat is capped at 20 participants and includes strategy sessions, speaker panels, and curated rest.", outcome: "100% Sell-Out Rate · Waitlist of 150+" },
-  { number: "05", title: "Rise & Lead Campaign", category: "Marketing", description: "A multi-platform content and visibility campaign for a leadership coach transitioning from corporate to entrepreneurship. Full brand, content, and launch strategy.", outcome: "12K New Followers · 50 Discovery Calls Booked" },
-  { number: "06", title: "Sovereign Brand Studio", category: "Brand Identity", description: "A complete studio-level brand identity for a creative consulting firm — from brand name and logo to full visual system, stationery, and website design direction.", outcome: "Launched in 60 Days · Featured in Industry Press" },
+  { number: "01", title: "Powered by Purpose: The Launch", category: "Flagship Event", description: "Our debut event bringing together entrepreneurs, leaders, and community advocates for an evening of inspiration and connection — the official launch of V Powered Brands in Boston.", status: "In Progress" },
+  { number: "02", title: "Boston Entrepreneur Accelerator Program", category: "Small Business", description: "A 12-week cohort-based accelerator for underrepresented small business owners in Boston, providing mentorship, business development resources, and access to funding opportunities.", status: "Planning" },
+  { number: "03", title: "Economic Empowerment Resource Hub", category: "Community", description: "A free, accessible online hub connecting Boston residents with economic development resources — from business licensing guides to grant databases and workforce training programs.", status: "Planning" },
+  { number: "04", title: "Community Business Branding Initiative", category: "Brand Strategy", description: "Pro-bono and subsidized brand strategy services for small businesses and nonprofits in under-resourced Boston neighborhoods — helping them compete at a higher level.", status: "Upcoming" },
+  { number: "05", title: "Women in Economic Development Network", category: "Community", description: "A growing network for women working in and around economic development, entrepreneurship, and community building — creating space for mentorship, collaboration, and advocacy.", status: "Planning" },
+  { number: "06", title: "Grant Writing Capacity Building Workshop", category: "Education", description: "A workshop series teaching nonprofit staff and community leaders how to write compelling grant proposals and develop long-term funding strategies.", status: "Upcoming" },
 ];
+
+const statusColors: Record<string, string> = {
+  "In Progress": "bg-green-500/10 border border-green-500/30 text-green-400",
+  "Planning": "bg-blue-500/10 border border-blue-500/30 text-blue-400",
+  "Upcoming": "bg-[hsl(43,74%,55%)]/15 border border-[hsl(43,74%,55%)]/30 text-[hsl(43,74%,62%)]",
+};
 
 export default function Projects() {
   return (
@@ -22,12 +28,12 @@ export default function Projects() {
           <div className="absolute top-1/3 left-1/4 w-80 h-80 rounded-full bg-purple-900/20 blur-[100px]" />
         </div>
         <div className="relative max-w-4xl mx-auto text-center">
-          <p className="text-xs tracking-[0.5em] uppercase text-[hsl(43,74%,58%)] mb-6">What We've Built</p>
+          <p className="text-xs tracking-[0.5em] uppercase text-[hsl(43,74%,58%)] mb-6">Our Initiatives</p>
           <h1 className="serif text-6xl md:text-7xl font-light text-[hsl(45,30%,92%)] leading-[0.95] mb-8">
             Our <span className="gold-text italic">Projects</span>
           </h1>
           <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
-            A curated collection of transformative work — from brand identities and digital products to flagship events and strategy campaigns.
+            From community programs and business accelerators to events and resource hubs — here's a look at the initiatives we're building to move the needle on economic equity.
           </p>
         </div>
       </section>
@@ -38,15 +44,13 @@ export default function Projects() {
             <div key={i} data-testid={`project-card-${i}`} className="card-gradient border border-[hsl(270,15%,16%)] hover-gold-border rounded-sm p-8 transition-all duration-300">
               <div className="flex items-start justify-between mb-5">
                 <span className="text-xs tracking-[0.4em] gold-text font-medium">{project.number}</span>
-                <span className="text-[10px] tracking-[0.3em] uppercase text-[hsl(45,15%,50%)] border border-[hsl(270,15%,20%)] px-2.5 py-1 rounded-sm">
-                  {project.category}
-                </span>
+                <div className="flex gap-2">
+                  <span className="text-[10px] tracking-[0.25em] uppercase text-[hsl(45,15%,50%)] border border-[hsl(270,15%,20%)] px-2.5 py-1 rounded-sm">{project.category}</span>
+                  <span className={`text-[10px] tracking-[0.25em] uppercase px-2.5 py-1 rounded-sm ${statusColors[project.status]}`}>{project.status}</span>
+                </div>
               </div>
               <h3 className="serif text-xl font-medium text-[hsl(45,30%,92%)] mb-3">{project.title}</h3>
-              <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-6">{project.description}</p>
-              <div className="border-t border-[hsl(270,15%,18%)] pt-4">
-                <p className="text-xs tracking-wide text-[hsl(43,74%,58%)] font-medium">{project.outcome}</p>
-              </div>
+              <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed">{project.description}</p>
             </div>
           ))}
         </div>
@@ -55,13 +59,11 @@ export default function Projects() {
       <section className="py-16 px-6 bg-[hsl(270,22%,5%)]">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="serif text-3xl font-light text-[hsl(45,30%,92%)] mb-4">
-            Ready to become our next <span className="gold-text italic">success story?</span>
+            Want to collaborate on a <span className="gold-text italic">project?</span>
           </h2>
-          <p className="text-sm text-[hsl(45,15%,58%)] mb-8 leading-relaxed">
-            Every great project starts with a single conversation. Let's talk about yours.
-          </p>
-          <Link href="/book-a-call" data-testid="projects-book-call" className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-            Book a Discovery Call <ArrowRight size={16} />
+          <p className="text-sm text-[hsl(45,15%,58%)] mb-8 leading-relaxed">We welcome community partners, funders, and collaborators who share our commitment to economic equity.</p>
+          <Link href="/contact" data-testid="projects-contact-link" className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+            Let's Talk <ArrowRight size={16} />
           </Link>
         </div>
       </section>

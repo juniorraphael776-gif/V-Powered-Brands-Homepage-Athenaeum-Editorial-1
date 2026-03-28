@@ -11,7 +11,7 @@ const footerLinks = [
   { label: "Portfolio", href: "/portfolio" },
   { label: "Tickets", href: "/tickets" },
   { label: "Ebooks", href: "/ebooks" },
-  { label: "Book a Call", href: "/book-a-call" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Footer() {
@@ -25,7 +25,7 @@ export function Footer() {
               <span className="block text-xs tracking-[0.35em] text-[hsl(45,15%,55%)] uppercase mt-1">Brands</span>
             </div>
             <p className="text-sm text-[hsl(45,15%,55%)] leading-relaxed max-w-xs">
-              A premium platform for female founders, spiritual entrepreneurs, and visionary leaders building legacies that last.
+              An economic development consulting firm based in Boston, empowering individuals, organizations, and communities to unlock their full potential.
             </p>
             <div className="flex gap-4 mt-6">
               <a href="#" data-testid="footer-instagram" className="text-[hsl(45,15%,50%)] hover:text-gold transition-colors"><Instagram size={18} /></a>
@@ -52,16 +52,16 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-5 font-medium">Boston, USA</h4>
+            <h4 className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-5 font-medium">Boston, Massachusetts</h4>
             <p className="text-sm text-[hsl(45,15%,55%)] leading-relaxed mb-4">
-              Designed to scale across the United States — empowering founders at every level of their journey.
+              Building equitable economies and stronger communities — one organization, one neighborhood, one future at a time.
             </p>
             <Link
-              href="/book-a-call"
+              href="/contact"
               data-testid="footer-cta"
               className="btn-outline-gold inline-flex px-5 py-2.5 text-xs rounded-sm tracking-widest uppercase"
             >
-              Book a Call
+              Get in Touch
             </Link>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function Footer() {
             © 2026 V Powered Brands. All rights reserved.
           </p>
           <p className="text-xs text-[hsl(45,15%,40%)] tracking-widest uppercase">
-            Identity · Wealth · Legacy
+            Empower · Build · Transform
           </p>
         </div>
       </div>
