@@ -5,14 +5,32 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
-import { HomepageAthenaeum } from "@/pages/HomepageAthenaeum";
+import Home from "@/pages/Home";
+import Vision from "@/pages/Vision";
+import Services from "@/pages/Services";
+import Events from "@/pages/Events";
+import Projects from "@/pages/Projects";
+import Blog from "@/pages/Blog";
+import Testimonials from "@/pages/Testimonials";
+import Portfolio from "@/pages/Portfolio";
+import Tickets from "@/pages/Tickets";
+import Ebooks from "@/pages/Ebooks";
+import BookACall from "@/pages/BookACall";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      <Route path="/" component={HomepageAthenaeum} />
-      {/* Fallback to 404 */}
+      <Route path="/" component={Home} />
+      <Route path="/vision" component={Vision} />
+      <Route path="/services" component={Services} />
+      <Route path="/events" component={Events} />
+      <Route path="/projects" component={Projects} />
+      <Route path="/blog" component={Blog} />
+      <Route path="/testimonials" component={Testimonials} />
+      <Route path="/portfolio" component={Portfolio} />
+      <Route path="/tickets" component={Tickets} />
+      <Route path="/ebooks" component={Ebooks} />
+      <Route path="/book-a-call" component={BookACall} />
       <Route component={NotFound} />
     </Switch>
   );

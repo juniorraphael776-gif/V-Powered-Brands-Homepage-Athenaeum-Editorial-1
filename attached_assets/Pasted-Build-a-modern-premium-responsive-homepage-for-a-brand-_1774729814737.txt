@@ -1,0 +1,122 @@
+Build a modern, premium, responsive homepage for a brand called V Powered Brands.
+The homepage should feel like a high-end brand platform / startup academy and serve as the main vitrine for the company.  
+Use the provided reference only as structural inspiration. Do not copy its text, exact layout, or visual style. Create an original design with a premium, elegant, and conversion-focused feel.
+Brand identity
+•	Brand name: V Powered Brands
+•	Female-led, purpose-driven, spiritual, empowering, and ambitious
+•	Focus on identity, wealth-building, leadership, events, brand strategy, and community
+•	Based in Boston, designed to scale across the USA
+•	The site should feel like a mix of:
+•	premium personal brand,
+•	startup academy,
+•	event platform,
+•	digital product business.
+Main goal
+Create a homepage that acts as a gateway to all major sections of the brand.  
+Every button or CTA must redirect to its corresponding page.
+Required pages / navigation
+Create these pages and link them from the homepage:
+•	Landing page
+•	Vision
+•	Services
+•	Events
+•	Projects
+•	Blog
+•	Testimonials
+•	Portfolio
+•	Ticket sales
+•	Ebooks
+•	Call / RDV reservation
+Homepage structure
+The homepage should include:
+1. Hero section
+•	Strong headline
+•	Short subheadline
+•	2 CTA buttons:
+•	Explore the Brand
+•	View Events
+•	Premium background with elegant colors and modern typography
+2. Brand intro section
+•	Short introduction to what V Powered Brands does
+•	Position the brand as a platform for leadership, spiritual wealth, growth, and events
+3. Featured pillars section
+Display the main categories as clickable cards:
+•	Vision
+•	Services
+•	Events
+•	Projects
+•	Blog
+•	Testimonials
+•	Portfolio
+Each card should have:
+•	icon or visual cue
+•	title
+•	short description
+•	button linking to the page
+4. Sales section
+Include a conversion-focused section with 3 offers:
+•	Event tickets
+•	Ebooks
+•	Call / RDV booking
+Each offer should have:
+•	short description
+•	CTA button
+•	link to its page
+5. Featured event section
+•	Highlight upcoming event(s)
+•	Add event date, location, short description
+•	CTA: Buy Tickets
+6. Portfolio / proof section
+•	Show past projects, highlights, brand visuals, or event photos
+•	Add a testimonial preview if needed
+7. Testimonials section
+•	Add 2 to 3 testimonial cards
+•	Make it elegant and trustworthy
+8. Final CTA section
+•	Strong closing message
+•	Buttons:
+•	Book a Call
+•	Explore Services
+•	View Tickets
+Design requirements
+•	Modern, premium, elegant, clean
+•	Dark luxury palette with purple, gold, black, ivory, and soft gradients
+•	Strong typography hierarchy
+•	Spacious layout
+•	Mobile responsive
+•	High conversion UX
+•	Smooth animations if possible
+•	Make it feel like a premium startup / founder brand
+Navigation behavior
+•	The top menu must include:
+•	Home
+•	Vision
+•	Services
+•	Events
+•	Projects
+•	Blog
+•	Testimonials
+•	Portfolio
+•	Tickets
+•	Ebooks
+•	Book a Call
+•	Every nav item must go to the correct page.
+•	Buttons on the homepage must also redirect correctly.
+Content tone
+•	Inspiring
+•	Premium
+•	Strategic
+•	Empowering
+•	Clear and professional
+•	Focused on growth, legacy, and community
+Technical notes
+•	Create the layout as a clean, polished web app.
+•	Use reusable components for cards and sections.
+•	Make sure routing works for each page.
+•	Prioritize a strong visual homepage that feels like a real brand studio and event ecosystem.
+Important constraints
+•	Do not copy the exact design from the reference.
+•	Do not copy the wording from the reference.
+•	Use the reference only as inspiration for structure and overall content flow.
+•	The homepage must be original and customized for V Powered Brands.
+•	All buttons should be functional and link to separate pages.

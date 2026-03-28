@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -12,11 +15,11 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
+  animation: fade-in 0.8s var(--animation-delay, 0s) ease forwards;
 }
 
 .animate-fade-up {
-  animation: fade-up 1s var(--animation-delay, 0s) ease forwards;
+  animation: fade-up 0.8s var(--animation-delay, 0s) ease forwards;
 }
 
 .animate-marquee {
@@ -41,28 +44,11 @@
   }
 }
 
-@keyframes image-glow {
-  0% {
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.74, 0.25, 0.76, 1);
-  }
-
-  10% {
-    opacity: 0.7;
-    animation-timing-function: cubic-bezier(0.12, 0.01, 0.08, 0.99);
-  }
-
-  to {
-    opacity: 0.4;
-  }
-}
-
 @keyframes fade-in {
   0% {
     opacity: 0;
     transform: translateY(-10px);
   }
-
   to {
     opacity: 1;
     transform: none;
@@ -72,9 +58,8 @@
 @keyframes fade-up {
   0% {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(30px);
   }
-
   to {
     opacity: 1;
     transform: none;
@@ -87,7 +72,6 @@
   to {
     background-position: calc(-100% - var(--shimmer-width)) 0;
   }
-
   30%,
   60% {
     background-position: calc(100% + var(--shimmer-width)) 0;
@@ -98,7 +82,6 @@
   0% {
     transform: translate(0);
   }
-
   to {
     transform: translateX(calc(-100% - var(--gap)));
   }
@@ -108,81 +91,58 @@
   0% {
     transform: translateY(0);
   }
-
   to {
     transform: translateY(calc(-100% - var(--gap)));
   }
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 47.4% 11.2%;
+    --background: 270 20% 6%;
+    --foreground: 45 30% 92%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 270 15% 12%;
+    --muted-foreground: 45 15% 60%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
+    --popover: 270 20% 8%;
+    --popover-foreground: 45 30% 92%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 270 15% 18%;
+    --input: 270 15% 14%;
 
-    --card: transparent;
-    --card-foreground: 222.2 47.4% 11.2%;
+    --card: 270 18% 9%;
+    --card-foreground: 45 30% 92%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 43 74% 55%;
+    --primary-foreground: 270 20% 6%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 270 40% 25%;
+    --secondary-foreground: 45 30% 92%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 280 50% 55%;
+    --accent-foreground: 45 30% 92%;
 
-    --destructive: 0 100% 50%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 63% 40%;
+    --destructive-foreground: 45 30% 92%;
 
-    --ring: 215 20.2% 65.1%;
-
+    --ring: 43 74% 55%;
     --radius: 0.5rem;
-  }
 
-  .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-
-    --muted: 223 47% 11%;
-    --muted-foreground: 215.4 16.3% 56.9%;
-
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 98%;
-
-    --popover: 224 71% 4%;
-    --popover-foreground: 215 20.2% 65.1%;
-
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-
-    --card: transparent;
-    --card-foreground: 213 31% 91%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 1.2%;
-
-    --secondary: 222.2 47.4% 11.2%;
-    --secondary-foreground: 210 40% 98%;
-
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-
-    --ring: 216 34% 17%;
-
-    --radius: 0.5rem;
+    --gold: 43 74% 55%;
+    --gold-light: 43 74% 70%;
+    --ivory: 45 30% 92%;
+    --purple-deep: 270 40% 20%;
+    --purple-mid: 280 50% 40%;
+    --purple-accent: 280 60% 60%;
   }
 }
 
@@ -194,5 +154,107 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+    background-color: hsl(270, 20%, 6%);
+    color: hsl(45, 30%, 92%);
   }
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, hsl(43, 74%, 45%) 0%, hsl(43, 74%, 65%) 50%, hsl(43, 74%, 45%) 100%);
+}
+
+.gold-text {
+  background: linear-gradient(135deg, #c9a84c, #f0d080, #c9a84c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.purple-glow {
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.3), 0 0 80px rgba(139, 92, 246, 0.1);
+}
+
+.gold-glow {
+  box-shadow: 0 0 30px rgba(201, 168, 76, 0.4), 0 0 60px rgba(201, 168, 76, 0.15);
+}
+
+.hero-gradient {
+  background: radial-gradient(ellipse at top, hsl(280, 40%, 15%) 0%, hsl(270, 25%, 7%) 40%, hsl(270, 20%, 5%) 100%);
+}
+
+.card-gradient {
+  background: linear-gradient(135deg, hsl(270, 20%, 10%) 0%, hsl(280, 25%, 12%) 100%);
+}
+
+.section-divider {
+  background: linear-gradient(90deg, transparent, hsl(43, 74%, 55%), transparent);
+  height: 1px;
+  opacity: 0.4;
+}
+
+.nav-blur {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.text-gold {
+  color: hsl(43, 74%, 58%);
+}
+
+.text-ivory {
+  color: hsl(45, 30%, 92%);
+}
+
+.border-gold {
+  border-color: hsl(43, 74%, 55%);
+}
+
+.bg-gold {
+  background-color: hsl(43, 74%, 55%);
+}
+
+.hover-gold-border {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-gold-border:hover {
+  border-color: hsl(43, 74%, 55%);
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.2);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, hsl(43, 74%, 48%) 0%, hsl(43, 74%, 62%) 100%);
+  color: hsl(270, 20%, 6%);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, hsl(43, 74%, 55%) 0%, hsl(43, 74%, 70%) 100%);
+  box-shadow: 0 0 30px rgba(201, 168, 76, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-outline-gold {
+  border: 1px solid hsl(43, 74%, 55%);
+  color: hsl(43, 74%, 58%);
+  background: transparent;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-gold:hover {
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: 0 0 25px rgba(201, 168, 76, 0.3);
+  transform: translateY(-1px);
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+}
+
+h1, h2, h3, .serif {
+  font-family: 'Cormorant Garamond', serif;
 }
