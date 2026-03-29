@@ -14,6 +14,7 @@ import Blog from "@/pages/Blog";
 import Testimonials from "@/pages/Testimonials";
 import Portfolio from "@/pages/Portfolio";
 import Tickets from "@/pages/Tickets";
+import TicketSuccess from "@/pages/TicketSuccess";
 import Ebooks from "@/pages/Ebooks";
 import Contact from "@/pages/Contact";
 import BookACall from "@/pages/BookACall";
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/testimonials" component={Testimonials} />
       <Route path="/portfolio" component={Portfolio} />
       <Route path="/tickets" component={Tickets} />
+      <Route path="/tickets/success" component={TicketSuccess} />
       <Route path="/ebooks" component={Ebooks} />
       <Route path="/contact" component={Contact} />
       <Route path="/book-a-call" component={BookACall} />

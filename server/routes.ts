@@ -1,16 +1,199 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage } from "./storage";
+import { fulfillTicketOrder } from "./ticketService";
+import { getUncachableStripeClient } from "./stripeClient";
+import { z } from "zod";
 
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+/* ── Tier pricing (in cents) ──────────────────────── */
+const TIER_PRICES: Record<string, number> = {
+  General: 5000,   // $50
+  VIP: 10000,      // $100
+  Patron: 15000,   // $150
+};
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+const TIER_STRIPE_PRICE_IDS: Record<string, string> = {
+  General: process.env.STRIPE_PRICE_GENERAL || "",
+  VIP: process.env.STRIPE_PRICE_VIP || "",
+  Patron: process.env.STRIPE_PRICE_PATRON || "",
+};
+
+/* ── Request validation schemas ─────────────────── */
+const createCheckoutSchema = z.object({
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().optional(),
+  organization: z.string().optional(),
+  tier: z.enum(["General", "VIP", "Patron"]),
+  quantity: z.number().int().min(1).max(10),
+});
+
+export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+
+  /* ── POST /api/tickets/checkout ─────────────────── */
+  app.post("/api/tickets/checkout", async (req, res) => {
+    const parsed = createCheckoutSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
+    }
+
+    const { firstName, lastName, email, phone, organization, tier, quantity } = parsed.data;
+    const pricePerTicket = TIER_PRICES[tier];
+    const totalAmount = pricePerTicket * quantity;
+
+    try {
+      const stripe = await getUncachableStripeClient();
+
+      // Find or create user
+      let user = await storage.getUserByEmail(email);
+      if (!user) {
+        user = await storage.createUser({ email, firstName, lastName, phone: phone ?? null, stripeCustomerId: null });
+      }
+
+      // Find or create Stripe customer
+      let customerId = user.stripeCustomerId;
+      if (!customerId) {
+        const customer = await stripe.customers.create({
+          email,
+          name: `${firstName} ${lastName}`,
+          metadata: { userId: user.id },
+        });
+        user = await storage.updateUserStripeCustomerId(user.id, customer.id);
+        customerId = customer.id;
+      }
+
+      const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+      // Build line items — use price_data since these are one-time event tickets
+      const lineItems = [{
+        price_data: {
+          currency: "usd",
+          unit_amount: pricePerTicket,
+          product_data: {
+            name: `Powered by Purpose: The Launch — ${tier}`,
+            description: `Thursday, May 21, 2026 · UMass Club, Boston · ${tier} ticket`,
+            metadata: { tier, eventId: "powered-by-purpose-2026" },
+          },
+        },
+        quantity,
+      }];
+
+      // Create Stripe Checkout session
+      const session = await stripe.checkout.sessions.create({
+        customer: customerId,
+        payment_method_types: ["card"],
+        line_items: lineItems,
+        mode: "payment",
+        success_url: `${baseUrl}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${baseUrl}/tickets`,
+        metadata: {
+          userId: user.id,
+          tier,
+          quantity: String(quantity),
+          organization: organization ?? "",
+          firstName,
+          lastName,
+        },
+        customer_email: customerId ? undefined : email,
+      });
+
+      return res.json({ url: session.url, sessionId: session.id });
+    } catch (err: any) {
+      console.error("[checkout] Error:", err.message);
+      return res.status(500).json({ error: "Failed to create checkout session" });
+    }
+  });
+
+  /* ── GET /api/tickets/session/:sessionId ─────────── */
+  // Called from the success page to retrieve ticket details
+  app.get("/api/tickets/session/:sessionId", async (req, res) => {
+    const { sessionId } = req.params;
+
+    try {
+      // Check if ticket already exists for this session
+      let ticket = await storage.getTicketBySessionId(sessionId);
+
+      if (!ticket) {
+        // Fulfill from Stripe session data
+        const stripe = await getUncachableStripeClient();
+        const session = await stripe.checkout.sessions.retrieve(sessionId, {
+          expand: ["payment_intent"],
+        });
+
+        if (session.payment_status !== "paid") {
+          return res.status(402).json({ error: "Payment not completed" });
+        }
+
+        const meta = session.metadata || {};
+        const userId = meta.userId;
+        const tier = meta.tier || "General";
+        const quantity = parseInt(meta.quantity || "1", 10);
+        const organization = meta.organization || undefined;
+
+        if (!userId) return res.status(400).json({ error: "Missing session metadata" });
+
+        const user = await storage.getUserById(userId);
+        if (!user) return res.status(404).json({ error: "User not found" });
+
+        const totalPaid = (session.amount_total ?? 0);
+        const paymentIntentId = typeof session.payment_intent === "string"
+          ? session.payment_intent
+          : (session.payment_intent as any)?.id;
+
+        ticket = await fulfillTicketOrder({
+          user,
+          tier,
+          quantity,
+          totalPaid,
+          stripeSessionId: sessionId,
+          stripePaymentIntentId: paymentIntentId,
+          organization,
+        });
+      }
+
+      const user = await storage.getUserById(ticket.userId);
+
+      return res.json({
+        ticket: {
+          id: ticket.id,
+          tier: ticket.tier,
+          quantity: ticket.quantity,
+          totalPaid: ticket.totalPaid,
+          qrCode: ticket.qrCode,
+          qrCodeData: ticket.qrCodeData,
+          status: ticket.status,
+          createdAt: ticket.createdAt,
+        },
+        attendee: {
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+          email: user?.email,
+        },
+      });
+    } catch (err: any) {
+      console.error("[session] Error:", err.message);
+      return res.status(500).json({ error: "Failed to retrieve ticket" });
+    }
+  });
+
+  /* ── GET /api/tickets/verify/:qrCodeData ─────────── */
+  app.get("/api/tickets/verify/:qrCodeData", async (req, res) => {
+    try {
+      const result = await import("drizzle-orm").then(({ eq }) =>
+        import("@shared/schema").then(({ tickets }) =>
+          import("./db").then(({ db }) =>
+            db.select().from(tickets).where(eq(tickets.qrCodeData, req.params.qrCodeData))
+          )
+        )
+      );
+      const ticket = result[0];
+      if (!ticket) return res.status(404).json({ valid: false, error: "Ticket not found" });
+      return res.json({ valid: ticket.status === "paid", ticket: { id: ticket.id, tier: ticket.tier, status: ticket.status } });
+    } catch (err: any) {
+      return res.status(500).json({ valid: false, error: err.message });
+    }
+  });
 
   return httpServer;
 }

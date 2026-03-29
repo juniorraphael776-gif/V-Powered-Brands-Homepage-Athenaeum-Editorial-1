@@ -2,8 +2,9 @@ import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
-import { CheckCircle2, Ticket, MapPin, Clock, Calendar, ArrowRight, Building2 } from "lucide-react";
+import { CheckCircle2, Ticket, MapPin, Clock, Calendar, ArrowRight, Building2, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 
 const EVENT = {
   name: "Powered by Purpose: The Launch",
@@ -69,11 +70,44 @@ export default function Tickets() {
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "", quantity: "1", organization: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const checkoutMutation = useMutation({
+    mutationFn: async () => {
+      const tierName = selectedTier !== null ? tiers[selectedTier].name : "General";
+      const res = await fetch("/api/tickets/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          phone: form.phone || undefined,
+          organization: form.organization || undefined,
+          tier: tierName,
+          quantity: parseInt(form.quantity, 10),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Checkout failed");
+      return data as { url: string; sessionId: string };
+    },
+    onSuccess: (data) => {
+      window.location.href = data.url;
+    },
+    onError: (err: Error) => {
+      setCheckoutError(err.message);
+    },
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setCheckoutError(null);
+    if (selectedTier === null) {
+      setCheckoutError("Please select a ticket tier before continuing.");
+      return;
+    }
+    checkoutMutation.mutate();
   };
 
   const sel = selectedTier !== null ? tiers[selectedTier] : null;
@@ -329,29 +363,42 @@ export default function Tickets() {
                       </div>
                     </div>
 
+                    {checkoutError && (
+                      <p style={{ fontSize: "11px", color: "#ff4ecd", background: "rgba(255,78,205,0.08)", border: "1px solid rgba(255,78,205,0.2)", padding: "10px 14px", lineHeight: 1.5 }}>
+                        {checkoutError}
+                      </p>
+                    )}
+
                     <button
                       data-testid="ticket-submit"
                       type="submit"
+                      disabled={checkoutMutation.isPending}
                       style={{
                         width: "100%",
                         padding: "15px",
-                        background: `linear-gradient(135deg, ${selColor || "#ff4ecd"}cc, ${selColor || "#ff4ecd"}88)`,
+                        background: checkoutMutation.isPending
+                          ? "rgba(255,78,205,0.3)"
+                          : `linear-gradient(135deg, ${selColor || "#ff4ecd"}cc, ${selColor || "#ff4ecd"}88)`,
                         border: "none",
                         color: "#fff",
                         fontSize: "11px",
                         letterSpacing: "0.3em",
                         textTransform: "uppercase",
-                        cursor: "pointer",
+                        cursor: checkoutMutation.isPending ? "not-allowed" : "pointer",
                         fontWeight: 600,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
                         marginTop: "6px",
-                        transition: "opacity 0.2s ease",
+                        transition: "all 0.2s ease",
                       }}
                     >
-                      Reserve My Ticket <ArrowRight size={14} />
+                      {checkoutMutation.isPending ? (
+                        <>Redirecting to checkout...</>
+                      ) : (
+                        <>Reserve My Ticket <ArrowRight size={14} /></>
+                      )}
                     </button>
 
                     <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.28)", textAlign: "center", display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
