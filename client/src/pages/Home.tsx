@@ -4,6 +4,8 @@ import { Footer } from "@/components/Footer";
 import { useEffect, useRef, useState } from "react";
 import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
+import eventPhoto1 from "@assets/IMG_3243_1774758344284.jpg";
+import eventPhoto2 from "@assets/IMG_3244_1774758344287.jpg";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
   TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText,
@@ -232,6 +234,66 @@ const projects = [
   { title: "Women in Economic Development Network", category: "Community", description: "A growing network for women building equitable economies." },
 ];
 
+/* ── Event slideshow ──────────────────────────── */
+function EventSlideshow() {
+  const slides = [eventPhoto1, eventPhoto2];
+  const [current, setCurrent] = useState(0);
+  const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFading(true);
+      setTimeout(() => {
+        setCurrent((c) => (c + 1) % slides.length);
+        setFading(false);
+      }, 500);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="relative w-full h-full overflow-hidden" style={{ minHeight: "320px" }}>
+      {slides.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={`Event photo ${i + 1}`}
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{
+            opacity: i === current ? (fading ? 0 : 1) : 0,
+            transition: "opacity 0.6s ease-in-out",
+          }}
+        />
+      ))}
+      {/* Dark overlay for consistency with card theme */}
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(15,10,31,0.55) 0%, transparent 60%)" }} />
+      {/* Slide dots */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setCurrent(i)}
+            className="rounded-full transition-all duration-300"
+            style={{
+              width: i === current ? "20px" : "6px",
+              height: "6px",
+              background: i === current ? "#ff4ecd" : "rgba(255,255,255,0.35)",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+            }}
+          />
+        ))}
+      </div>
+      {/* Photo count badge */}
+      <div className="absolute top-4 right-4 px-2 py-1 rounded-sm text-[10px] tracking-widest"
+        style={{ background: "rgba(15,10,31,0.7)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,78,205,0.2)" }}>
+        {current + 1} / {slides.length}
+      </div>
+    </div>
+  );
+}
+
 /* ── Component ────────────────────────────────── */
 
 export default function Home() {
@@ -435,28 +497,8 @@ export default function Home() {
                   Reserve Your Spot <Ticket size={14} />
                 </Link>
               </div>
-              <div className="relative min-h-[280px]"
-                style={{ background: "linear-gradient(135deg, rgba(255,78,205,0.12) 0%, rgba(208,102,255,0.1) 50%, rgba(28,18,56,0.8) 100%)" }}>
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 p-10">
-                  <div className="w-24 h-24 rounded-full border-2 flex items-center justify-center pink-glow"
-                    style={{ borderColor: "rgba(255,78,205,0.4)" }}>
-                    <span className="serif text-4xl gold-text font-light">V</span>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-xs tracking-[0.5em] uppercase text-[#ff7be5] mb-2">Powered by Purpose</p>
-                    <p className="serif text-xl text-white font-light">The Launch · Boston 2026</p>
-                  </div>
-                  <div className="flex gap-6">
-                    {["$50", "$100", "$150"].map((price, i) => (
-                      <div key={i} className="text-center">
-                        <span className="serif text-2xl font-light text-[#ff7be5]">{price}</span>
-                        <span className="block text-[9px] tracking-widest uppercase mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-                          {["General", "VIP", "Patron"][i]}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="relative min-h-[320px] md:min-h-[380px]">
+                <EventSlideshow />
               </div>
             </div>
           </div>
