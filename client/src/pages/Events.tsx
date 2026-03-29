@@ -7,15 +7,15 @@ import { Calendar, MapPin, Clock, Ticket, Users, ArrowRight } from "lucide-react
 const events = [
   {
     title: "Powered by Purpose: The Launch",
-    date: "Coming Summer 2026",
-    time: "Doors open at 6:00 PM",
-    location: "Boston, Massachusetts",
-    description: "Our flagship debut event — an unforgettable evening of inspiration, connection, and community for entrepreneurs, leaders, and changemakers. This is where the V Powered Brands movement officially begins. Expect keynote speakers, networking, live entertainment, and a message that will stay with you long after you leave.",
+    date: "Thursday, May 21, 2026",
+    time: "6:30 PM — Doors open, networking begins",
+    location: "UMass Club — Beacon Street, Boston, MA",
+    description: "Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. This isn't just a launch party. It's the beginning of a movement dedicated to economic empowerment, sustainable communities, and purpose-driven leadership. Expect keynotes, networking, live energy, and the people who are shaping tomorrow.",
     price: "From $50",
     category: "Flagship Launch",
     status: "Open",
-    spots: "Limited capacity",
-    highlights: ["Keynote Speakers", "Networking Reception", "Live Entertainment", "Community Showcase", "VIP Dinner Experience"],
+    spots: "Limited seats",
+    highlights: ["Keynote Speakers", "Welcome Reception & Networking Mixer", "All Keynote Sessions", "V Powered Brands Welcome Kit", "VIP Experience Available"],
   },
   {
     title: "Small Business Strategy Workshop",

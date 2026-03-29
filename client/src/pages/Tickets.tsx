@@ -2,36 +2,73 @@ import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
-import { CheckCircle2, Ticket, MapPin, ArrowRight } from "lucide-react";
+import { CheckCircle2, Ticket, MapPin, Clock, Calendar, ArrowRight, Building2 } from "lucide-react";
 import { useState } from "react";
+
+const EVENT = {
+  name: "Powered by Purpose: The Launch",
+  date: "Thursday, May 21, 2026",
+  time: "6:30 PM — Doors open, networking begins",
+  location: "UMass Club — Beacon Street, Boston, MA",
+  description:
+    "Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. This isn't just a launch party. It's the beginning of a movement dedicated to economic empowerment, sustainable communities, and purpose-driven leadership. Expect keynotes, networking, live energy, and the people who are shaping tomorrow.",
+  stats: [
+    { value: "150+", label: "Guests Expected" },
+    { value: "3+",   label: "Keynote Speakers" },
+    { value: "1",    label: "Night. One Movement." },
+  ],
+};
 
 const tiers = [
   {
     name: "General",
     price: "$50",
-    description: "Full access to the Powered by Purpose: The Launch event. An evening you won't forget.",
-    includes: ["General Admission Access", "Welcome Kit", "Networking Session", "Digital Resources Package", "Event Program"],
+    perPerson: "/ person — General Admission",
+    includes: [
+      "General Event Access",
+      "Welcome Reception & Networking Mixer",
+      "All Keynote Sessions",
+      "V Powered Brands Welcome Kit",
+    ],
     highlighted: false,
   },
   {
     name: "VIP",
     price: "$100",
-    description: "An elevated experience — priority seating, speaker access, and exclusive spaces all evening.",
-    includes: ["Priority Seating", "Speaker Meet & Greet", "VIP Lounge Access", "Exclusive Gift Bag", "Post-Event Reception", "Commemorative Photo Opportunity"],
+    perPerson: "/ person — VIP Experience",
+    includes: [
+      "Priority Seating",
+      "Speaker Meet & Greet",
+      "VIP Lounge Access",
+      "Exclusive Gift Bag",
+      "Post-Event Private Reception",
+      "Commemorative Photo Opportunity",
+    ],
     highlighted: true,
   },
   {
     name: "Patron",
     price: "$150",
-    description: "The ultimate experience. Become a founding patron and supporter of the V Powered Brands movement.",
-    includes: ["Everything in VIP", "Name Listed in Program", "Private Roundtable Access", "1-on-1 with Founder", "Year-Round Digital Access", "Founding Patron Recognition"],
+    perPerson: "/ person — Founding Patron",
+    includes: [
+      "Everything in VIP",
+      "Name Listed in Program",
+      "Private Roundtable Access",
+      "1-on-1 with Founder",
+      "Year-Round Digital Access",
+      "Founding Patron Recognition",
+    ],
     highlighted: false,
   },
 ];
 
+const TIER_COLORS = ["#ff4ecd", "#d066ff", "#ff7be5"];
+
 export default function Tickets() {
   const [selectedTier, setSelectedTier] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", quantity: "1" });
+  const [form, setForm] = useState({
+    firstName: "", lastName: "", email: "", phone: "", quantity: "1", organization: "",
+  });
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -39,130 +76,293 @@ export default function Tickets() {
     setSubmitted(true);
   };
 
+  const sel = selectedTier !== null ? tiers[selectedTier] : null;
+  const selColor = selectedTier !== null ? TIER_COLORS[selectedTier] : "#ff4ecd";
+
   return (
-    <div className="min-h-screen bg-[hsl(270,20%,6%)]">
-      <Navigation />
+    <div style={{ background: "#0a061a", minHeight: "100vh" }}>
       <ParticleField />
+      <Navigation />
 
-      <section className="relative pt-40 pb-20 px-6 hero-gradient">
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/3 right-1/3 w-80 h-80 rounded-full bg-purple-900/20 blur-[100px]" />
-        </div>
-        <div className="relative max-w-4xl mx-auto text-center">
-          <p className="text-xs tracking-[0.5em] uppercase text-[hsl(43,74%,58%)] mb-6">Powered by Purpose: The Launch</p>
-          <h1 className="serif text-6xl md:text-7xl font-light text-[hsl(45,30%,92%)] leading-[0.95] mb-8">
-            Get Your <span className="gold-text italic">Tickets</span>
-          </h1>
-          <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
-            Join us for our flagship debut event in Boston. Choose the experience level that's right for you and secure your seat today.
-          </p>
-          <div className="flex items-center justify-center gap-6 mt-8">
-            <div className="flex items-center gap-2 text-sm text-[hsl(45,15%,55%)]">
-              <MapPin size={13} className="text-gold" /> Boston, Massachusetts
-            </div>
-            <div className="flex items-center gap-2 text-sm text-[hsl(45,15%,55%)]">
-              <Ticket size={13} className="text-gold" /> Limited Seats
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── Hero ──────────────────────────────────── */}
+      <section style={{ position: "relative", paddingTop: "130px", paddingBottom: "80px", overflow: "hidden" }}>
+        <div style={{ position: "absolute", width: "70vw", height: "70vw", maxWidth: "600px", maxHeight: "600px", borderRadius: "50%", top: "50%", left: "30%", transform: "translate(-50%,-50%)", background: "radial-gradient(circle, rgba(255,78,205,0.07) 0%, transparent 70%)", pointerEvents: "none" }} />
 
-      {/* TICKET TIERS */}
-      <section className="py-16 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-xs tracking-[0.4em] uppercase text-[hsl(43,74%,58%)] mb-3">Select Your Tier</p>
-            <h2 className="serif text-3xl font-light text-[hsl(45,30%,92%)]">Choose Your <span className="gold-text italic">Experience</span></h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-            {tiers.map((tier, i) => (
-              <button key={i} data-testid={`ticket-tier-${i}`} onClick={() => setSelectedTier(i)}
-                className={`text-left rounded-sm p-8 border transition-all duration-300 ${
-                  selectedTier === i
-                    ? "border-[hsl(43,74%,55%)]/60 bg-gradient-to-br from-[hsl(43,74%,50%)]/12 to-[hsl(280,50%,40%)]/12 gold-glow"
-                    : tier.highlighted
-                    ? "bg-gradient-to-br from-[hsl(43,74%,50%)]/8 to-[hsl(280,50%,40%)]/8 border-[hsl(43,74%,55%)]/30"
-                    : "card-gradient border-[hsl(270,15%,16%)] hover-gold-border"
-                }`}>
-                {tier.highlighted && <span className="text-[10px] tracking-[0.3em] uppercase bg-[hsl(43,74%,55%)] text-[hsl(270,20%,6%)] px-2.5 py-1 font-semibold rounded-sm inline-block mb-4">Most Popular</span>}
-                <h3 className="serif text-2xl font-medium text-[hsl(45,30%,92%)] mb-1">{tier.name}</h3>
-                <div className="mb-4"><span className="serif text-5xl gold-text font-light">{tier.price}</span></div>
-                <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed mb-5">{tier.description}</p>
-                <ul className="flex flex-col gap-2.5">
-                  {tier.includes.map((item, j) => (
-                    <li key={j} className="flex items-center gap-2.5 text-sm text-[hsl(45,15%,62%)]">
-                      <CheckCircle2 size={13} className="text-gold flex-shrink-0" />{item}
-                    </li>
-                  ))}
-                </ul>
-                <div className={`mt-5 pt-4 border-t border-[hsl(270,15%,18%)] text-xs tracking-widest uppercase font-medium transition-colors ${selectedTier === i ? "text-gold" : "text-[hsl(45,15%,50%)]"}`}>
-                  {selectedTier === i ? "✓ Selected" : "Click to Select"}
-                </div>
-              </button>
-            ))}
+        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 40px", position: "relative" }}>
+          {/* Badge */}
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "5px 14px", border: "1px solid rgba(255,78,205,0.35)", marginBottom: "28px" }}>
+            <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#4ade80", boxShadow: "0 0 8px #4ade80" }} />
+            <span style={{ fontSize: "9px", letterSpacing: "0.4em", textTransform: "uppercase", color: "rgba(255,255,255,0.6)" }}>
+              Debut Event — Boston, MA
+            </span>
           </div>
 
-          {/* PURCHASE FORM */}
-          <div className="max-w-xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="serif text-2xl font-light text-[hsl(45,30%,92%)]">
-                Complete Your <span className="gold-text italic">Registration</span>
-              </h2>
-              {selectedTier !== null && (
-                <p className="text-sm text-[hsl(43,74%,58%)] mt-2">
-                  Selected: {tiers[selectedTier].name} — {tiers[selectedTier].price}
-                </p>
-              )}
-            </div>
+          <div style={{ display: "flex", gap: "80px", alignItems: "flex-start", flexWrap: "wrap" }}>
 
-            {submitted ? (
-              <div className="card-gradient border border-[hsl(43,74%,55%)]/40 rounded-sm p-10 text-center gold-glow">
-                <CheckCircle2 size={48} className="text-gold mx-auto mb-4" />
-                <h3 className="serif text-2xl text-[hsl(45,30%,92%)] mb-3">You're Registered!</h3>
-                <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed">
-                  Thank you, {form.name}! A confirmation has been sent to {form.email}. We can't wait to see you at the event.
-                </p>
+            {/* LEFT — Event info */}
+            <div style={{ flex: "1 1 380px", minWidth: "300px" }}>
+              <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(52px, 9vw, 88px)", fontWeight: 300, color: "#f5f0e8", lineHeight: 0.92, marginBottom: "32px" }}>
+                Powered<br />
+                <em style={{ background: "linear-gradient(135deg, #ff4ecd, #ff7be5, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontStyle: "italic" }}>by Purpose</em>
+                <br />
+                <span style={{ fontSize: "0.45em", letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", fontFamily: "Montserrat, sans-serif", fontStyle: "normal" }}>
+                  The Launch
+                </span>
+              </h1>
+
+              {/* Event details */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginBottom: "32px" }}>
+                {[
+                  { Icon: Calendar, text: EVENT.date },
+                  { Icon: Clock,    text: EVENT.time },
+                  { Icon: MapPin,   text: EVENT.location },
+                  { Icon: Ticket,   text: "Tickets from $50 – $150 — Limited seats" },
+                ].map(({ Icon, text }, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "rgba(255,78,205,0.08)", border: "1px solid rgba(255,78,205,0.2)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <Icon size={13} style={{ color: "#ff4ecd" }} />
+                    </div>
+                    <span style={{ fontSize: "13.5px", color: "rgba(255,255,255,0.65)", lineHeight: 1.5 }}>{text}</span>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} data-testid="ticket-purchase-form" className="card-gradient border border-[hsl(270,15%,16%)] rounded-sm p-8 flex flex-col gap-5">
-                <div>
-                  <label className="text-xs tracking-widest uppercase text-[hsl(45,15%,55%)] block mb-2">Full Name</label>
-                  <input data-testid="ticket-input-name" type="text" required value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full bg-[hsl(270,18%,10%)] border border-[hsl(270,15%,20%)] rounded-sm px-4 py-3 text-sm text-[hsl(45,30%,88%)] focus:outline-none focus:border-[hsl(43,74%,55%)] transition-colors placeholder:text-[hsl(45,15%,35%)]"
-                    placeholder="Your full name" />
-                </div>
-                <div>
-                  <label className="text-xs tracking-widest uppercase text-[hsl(45,15%,55%)] block mb-2">Email Address</label>
-                  <input data-testid="ticket-input-email" type="email" required value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full bg-[hsl(270,18%,10%)] border border-[hsl(270,15%,20%)] rounded-sm px-4 py-3 text-sm text-[hsl(45,30%,88%)] focus:outline-none focus:border-[hsl(43,74%,55%)] transition-colors placeholder:text-[hsl(45,15%,35%)]"
-                    placeholder="your@email.com" />
-                </div>
-                <div>
-                  <label className="text-xs tracking-widest uppercase text-[hsl(45,15%,55%)] block mb-2">Phone Number</label>
-                  <input data-testid="ticket-input-phone" type="tel" value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full bg-[hsl(270,18%,10%)] border border-[hsl(270,15%,20%)] rounded-sm px-4 py-3 text-sm text-[hsl(45,30%,88%)] focus:outline-none focus:border-[hsl(43,74%,55%)] transition-colors placeholder:text-[hsl(45,15%,35%)]"
-                    placeholder="(optional)" />
-                </div>
-                <div>
-                  <label className="text-xs tracking-widest uppercase text-[hsl(45,15%,55%)] block mb-2">Number of Tickets</label>
-                  <select data-testid="ticket-input-quantity" value={form.quantity}
-                    onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    className="w-full bg-[hsl(270,18%,10%)] border border-[hsl(270,15%,20%)] rounded-sm px-4 py-3 text-sm text-[hsl(45,30%,88%)] focus:outline-none focus:border-[hsl(43,74%,55%)] transition-colors">
-                    {["1","2","3","4","5"].map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <button data-testid="ticket-submit" type="submit"
-                  className="btn-gold w-full py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center justify-center gap-2 mt-2">
-                  <Ticket size={16} /> Reserve My Seat{selectedTier !== null ? ` — ${tiers[selectedTier].price}` : ""}
-                </button>
-                <p className="text-xs text-[hsl(45,15%,40%)] text-center">
-                  Secure checkout. Confirmation email sent immediately.
+
+              <p style={{ fontSize: "13.5px", color: "rgba(255,255,255,0.5)", lineHeight: 1.9, marginBottom: "40px", maxWidth: "480px" }}>
+                {EVENT.description}
+              </p>
+
+              {/* Stats */}
+              <div style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
+                {EVENT.stats.map((s, i) => (
+                  <div key={i}>
+                    <div style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(32px, 5vw, 52px)", fontWeight: 300, background: "linear-gradient(135deg, #ff4ecd, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1 }}>
+                      {s.value}
+                    </div>
+                    <div style={{ fontSize: "9px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.38)", marginTop: "4px" }}>
+                      {s.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* RIGHT — Ticket selection + form */}
+            <div style={{ flex: "1 1 420px", minWidth: "320px" }}>
+              {/* Ticket purchase panel */}
+              <div style={{
+                background: "rgba(22,12,42,0.94)",
+                border: `1px solid ${selColor}28`,
+                padding: "36px",
+                backdropFilter: "blur(40px)",
+                WebkitBackdropFilter: "blur(40px)",
+                boxShadow: `0 0 80px ${selColor}10, 0 40px 80px rgba(0,0,0,0.8)`,
+                transition: "border-color 0.4s ease, box-shadow 0.4s ease",
+              }}>
+                {/* Panel header */}
+                <p style={{ fontSize: "8px", letterSpacing: "0.5em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: "8px" }}>
+                  Official Ticket Purchase
                 </p>
-              </form>
-            )}
+                <h2 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(20px, 2.5vw, 28px)", fontWeight: 500, color: "#f5f0e8", lineHeight: 1.1, marginBottom: "4px" }}>
+                  Powered by Purpose: The Launch
+                </h2>
+                <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", marginBottom: "24px" }}>
+                  Thu, May 21, 2026 · 6:30 PM · UMass Club, Boston
+                </p>
+
+                {/* Tier selector */}
+                <div style={{ display: "flex", gap: "8px", marginBottom: "28px" }}>
+                  {tiers.map((tier, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedTier(i)}
+                      data-testid={`ticket-tier-${i}`}
+                      style={{
+                        flex: 1,
+                        padding: "12px 8px",
+                        border: `1px solid ${selectedTier === i ? TIER_COLORS[i] : "rgba(255,255,255,0.12)"}`,
+                        background: selectedTier === i ? `${TIER_COLORS[i]}14` : "transparent",
+                        cursor: "pointer",
+                        textAlign: "center",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <div style={{ fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase", color: selectedTier === i ? TIER_COLORS[i] : "rgba(255,255,255,0.45)", fontWeight: 600, marginBottom: "2px" }}>
+                        {tier.name}
+                      </div>
+                      <div style={{ fontSize: "13px", color: selectedTier === i ? "#fff" : "rgba(255,255,255,0.55)", fontWeight: 300 }}>
+                        {tier.price}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Price + includes */}
+                {sel && (
+                  <div style={{ marginBottom: "24px" }}>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginBottom: "4px" }}>
+                      <span style={{ fontSize: "14px", color: selColor }}>$</span>
+                      <span style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "52px", fontWeight: 300, color: "#fff", lineHeight: 1 }}>
+                        {sel.price.replace("$", "")}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.35)", marginBottom: "16px" }}>{sel.perPerson}</p>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      {sel.includes.map((item, j) => (
+                        <div key={j} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "rgba(255,255,255,0.55)" }}>
+                          <CheckCircle2 size={11} style={{ color: selColor, flexShrink: 0 }} />
+                          {item}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ height: "1px", background: "rgba(255,255,255,0.08)", margin: "20px 0" }} />
+                  </div>
+                )}
+
+                {/* Form */}
+                {submitted ? (
+                  <div style={{ textAlign: "center", padding: "24px 0" }}>
+                    <CheckCircle2 size={40} style={{ color: selColor || "#ff4ecd", margin: "0 auto 16px" }} />
+                    <h3 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "26px", fontWeight: 300, color: "#f5f0e8", marginBottom: "10px" }}>
+                      You're In!
+                    </h3>
+                    <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.5)", lineHeight: 1.7 }}>
+                      A confirmation has been sent to <strong style={{ color: "rgba(255,255,255,0.75)" }}>{form.email}</strong>.<br />
+                      We can't wait to see you May 21st.
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} data-testid="ticket-purchase-form" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                    {/* First + Last name row */}
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                      <div>
+                        <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                          First Name
+                        </label>
+                        <input
+                          data-testid="ticket-input-first-name"
+                          type="text" required
+                          value={form.firstName}
+                          onChange={e => setForm({ ...form, firstName: e.target.value })}
+                          placeholder="Jane"
+                          style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                          onFocus={e => { e.target.style.borderColor = selColor || "#ff4ecd"; }}
+                          onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                          Last Name
+                        </label>
+                        <input
+                          data-testid="ticket-input-last-name"
+                          type="text" required
+                          value={form.lastName}
+                          onChange={e => setForm({ ...form, lastName: e.target.value })}
+                          placeholder="Doe"
+                          style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                          onFocus={e => { e.target.style.borderColor = selColor || "#ff4ecd"; }}
+                          onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                        Email Address
+                      </label>
+                      <input
+                        data-testid="ticket-input-email"
+                        type="email" required
+                        value={form.email}
+                        onChange={e => setForm({ ...form, email: e.target.value })}
+                        placeholder="jane@example.com"
+                        style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                        onFocus={e => { e.target.style.borderColor = selColor || "#ff4ecd"; }}
+                        onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                      />
+                    </div>
+
+                    <div>
+                      <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                        Phone Number
+                      </label>
+                      <input
+                        data-testid="ticket-input-phone"
+                        type="tel"
+                        value={form.phone}
+                        onChange={e => setForm({ ...form, phone: e.target.value })}
+                        placeholder="+1 (617) 000-0000"
+                        style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                        onFocus={e => { e.target.style.borderColor = selColor || "#ff4ecd"; }}
+                        onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                      />
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                      <div>
+                        <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                          Quantity
+                        </label>
+                        <select
+                          data-testid="ticket-input-quantity"
+                          value={form.quantity}
+                          onChange={e => setForm({ ...form, quantity: e.target.value })}
+                          style={{ width: "100%", background: "rgba(15,8,31,0.95)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box" }}
+                        >
+                          {["1","2","3","4","5"].map(n => <option key={n} value={n}>{n} Ticket{n !== "1" ? "s" : ""}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label style={{ fontSize: "8.5px", letterSpacing: "0.35em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", display: "block", marginBottom: "6px" }}>
+                          Organization <span style={{ opacity: 0.5 }}>(Optional)</span>
+                        </label>
+                        <input
+                          data-testid="ticket-input-org"
+                          type="text"
+                          value={form.organization}
+                          onChange={e => setForm({ ...form, organization: e.target.value })}
+                          placeholder="Company / Org"
+                          style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", padding: "10px 12px", fontSize: "12px", color: "#f5f0e8", outline: "none", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                          onFocus={e => { e.target.style.borderColor = selColor || "#ff4ecd"; }}
+                          onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      data-testid="ticket-submit"
+                      type="submit"
+                      style={{
+                        width: "100%",
+                        padding: "15px",
+                        background: `linear-gradient(135deg, ${selColor || "#ff4ecd"}cc, ${selColor || "#ff4ecd"}88)`,
+                        border: "none",
+                        color: "#fff",
+                        fontSize: "11px",
+                        letterSpacing: "0.3em",
+                        textTransform: "uppercase",
+                        cursor: "pointer",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        marginTop: "6px",
+                        transition: "opacity 0.2s ease",
+                      }}
+                    >
+                      Reserve My Ticket <ArrowRight size={14} />
+                    </button>
+
+                    <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.28)", textAlign: "center", display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+                      <span>🔒 Secure checkout</span>
+                      <span>· Instant confirmation</span>
+                      <span>· Refundable 14 days prior</span>
+                    </p>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
