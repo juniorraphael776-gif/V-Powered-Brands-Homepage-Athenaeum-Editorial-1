@@ -7,8 +7,8 @@ const footerLinks = [
   { label: "Events", href: "/events" },
   { label: "Projects", href: "/projects" },
   { label: "Blog", href: "/blog" },
-  { label: "Testimonials", href: "/testimonials" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Testimonials", href: "/testimonials" },
   { label: "Tickets", href: "/tickets" },
   { label: "Ebooks", href: "/ebooks" },
   { label: "Contact", href: "/contact" },
@@ -16,34 +16,47 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="bg-[hsl(270,22%,4%)] border-t border-[hsl(270,15%,14%)]">
+    <footer style={{ background: "#080514", borderTop: "1px solid rgba(255,78,205,0.15)" }}>
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
           <div>
             <div className="mb-4">
               <span className="text-2xl font-bold gold-text serif tracking-widest">V POWERED</span>
-              <span className="block text-xs tracking-[0.35em] text-[hsl(45,15%,55%)] uppercase mt-1">Brands</span>
+              <span className="block text-xs tracking-[0.35em] uppercase mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Brands</span>
             </div>
-            <p className="text-sm text-[hsl(45,15%,55%)] leading-relaxed max-w-xs">
-              An economic development consulting firm based in Boston, empowering individuals, organizations, and communities to unlock their full potential.
+            <p className="text-sm leading-relaxed max-w-xs mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
+              An economic development consulting firm based in Boston — empowering individuals, organizations, and communities to unlock their full economic potential.
             </p>
-            <div className="flex gap-4 mt-6">
-              <a href="#" data-testid="footer-instagram" className="text-[hsl(45,15%,50%)] hover:text-gold transition-colors"><Instagram size={18} /></a>
-              <a href="#" data-testid="footer-twitter" className="text-[hsl(45,15%,50%)] hover:text-gold transition-colors"><Twitter size={18} /></a>
-              <a href="#" data-testid="footer-linkedin" className="text-[hsl(45,15%,50%)] hover:text-gold transition-colors"><Linkedin size={18} /></a>
-              <a href="#" data-testid="footer-email" className="text-[hsl(45,15%,50%)] hover:text-gold transition-colors"><Mail size={18} /></a>
+            <div className="flex gap-4">
+              {[
+                { Icon: Instagram, id: "instagram" },
+                { Icon: Twitter, id: "twitter" },
+                { Icon: Linkedin, id: "linkedin" },
+                { Icon: Mail, id: "email" },
+              ].map(({ Icon, id }) => (
+                <a key={id} href="#" data-testid={`footer-${id}`}
+                  className="transition-colors"
+                  style={{ color: "rgba(255,255,255,0.4)" }}
+                  onMouseEnter={e => { e.currentTarget.style.color = "#ff4ecd"; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}>
+                  <Icon size={18} />
+                </a>
+              ))}
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-5 font-medium">Navigation</h4>
+            <h4 className="text-xs tracking-[0.3em] uppercase mb-5 font-medium text-[#ff4ecd]">Navigation</h4>
             <div className="grid grid-cols-2 gap-y-3 gap-x-4">
               {footerLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  data-testid={`footer-link-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  className="text-sm text-[hsl(45,15%,55%)] hover:text-[hsl(43,74%,58%)] transition-colors tracking-wide"
+                  data-testid={`footer-link-${link.label.toLowerCase()}`}
+                  className="text-sm tracking-wide transition-colors"
+                  style={{ color: "rgba(255,255,255,0.5)" }}
+                  onMouseEnter={e => { (e.target as HTMLElement).style.color = "#ff7be5"; }}
+                  onMouseLeave={e => { (e.target as HTMLElement).style.color = "rgba(255,255,255,0.5)"; }}
                 >
                   {link.label}
                 </Link>
@@ -52,10 +65,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs tracking-[0.3em] uppercase text-[hsl(43,74%,58%)] mb-5 font-medium">Boston, Massachusetts</h4>
-            <p className="text-sm text-[hsl(45,15%,55%)] leading-relaxed mb-4">
+            <h4 className="text-xs tracking-[0.3em] uppercase mb-5 font-medium text-[#ff4ecd]">Boston, Massachusetts</h4>
+            <p className="text-sm leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>
               Building equitable economies and stronger communities — one organization, one neighborhood, one future at a time.
             </p>
+            <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.4)" }}>hello@vpoweredbrands.com</p>
             <Link
               href="/contact"
               data-testid="footer-cta"
@@ -69,10 +83,10 @@ export function Footer() {
         <div className="section-divider mb-8" />
 
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-[hsl(45,15%,40%)] tracking-wide">
+          <p className="text-xs tracking-wide" style={{ color: "rgba(255,255,255,0.35)" }}>
             © 2026 V Powered Brands. All rights reserved.
           </p>
-          <p className="text-xs text-[hsl(45,15%,40%)] tracking-widest uppercase">
+          <p className="text-xs tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.35)" }}>
             Empower · Build · Transform
           </p>
         </div>
