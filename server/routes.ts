@@ -5,6 +5,24 @@ import { fulfillTicketOrder } from "./ticketService";
 import { getUncachableStripeClient } from "./stripeClient";
 import { z } from "zod";
 
+async function getSendGrid() {
+  const sgMail = (await import("@sendgrid/mail")).default;
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY
+    ? "repl " + process.env.REPL_IDENTITY
+    : process.env.WEB_REPL_RENEWAL
+    ? "depl " + process.env.WEB_REPL_RENEWAL
+    : null;
+  if (!xReplitToken) throw new Error("X-Replit-Token not found");
+  const settings = await fetch(
+    "https://" + hostname + "/api/v2/connection?include_secrets=true&connector_names=sendgrid",
+    { headers: { Accept: "application/json", "X-Replit-Token": xReplitToken } }
+  ).then(r => r.json()).then(d => d.items?.[0]);
+  if (!settings?.settings?.api_key) throw new Error("SendGrid not connected");
+  sgMail.setApiKey(settings.settings.api_key);
+  return { client: sgMail, fromEmail: settings.settings.from_email };
+}
+
 /* ── Tier pricing (in cents) ──────────────────────── */
 const TIER_PRICES: Record<string, number> = {
   General: 5000,   // $50
@@ -30,6 +48,27 @@ const createCheckoutSchema = z.object({
 });
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+
+  /* ── GET /test-email ─────────────────────────────── */
+  app.get("/test-email", async (_req, res) => {
+    const TO = "juniorraphael776@gmail.com";
+    try {
+      const { client, fromEmail } = await getSendGrid();
+      await client.send({
+        to: TO,
+        from: { email: fromEmail, name: "V Powered Brands" },
+        subject: "Test email — V Powered Brands",
+        text: "Test email working",
+        html: "<p>Test email working</p>",
+      });
+      console.log(`[test-email] ✓ Sent to ${TO}`);
+      return res.send("✓ Test email sent to " + TO);
+    } catch (err: any) {
+      const detail = err.response?.body ? JSON.stringify(err.response.body) : err.message;
+      console.error("[test-email] ✗ Error:", detail);
+      return res.status(500).send("✗ Failed: " + detail);
+    }
+  });
 
   /* ── POST /api/tickets/checkout ─────────────────── */
   app.post("/api/tickets/checkout", async (req, res) => {
