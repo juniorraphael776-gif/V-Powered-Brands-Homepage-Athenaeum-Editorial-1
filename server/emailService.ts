@@ -1,30 +1,13 @@
 import sgMail from '@sendgrid/mail';
 import type { Ticket, User } from "@shared/schema";
 
-// SendGrid client via Replit integration — WARNING: Never cache this
-async function getUncachableSendGridClient() {
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY
-    ? 'repl ' + process.env.REPL_IDENTITY
-    : process.env.WEB_REPL_RENEWAL
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL
-    : null;
+function getSendGridClient() {
+  const apiKey = process.env.SENDGRID_API_KEY;
+  if (!apiKey) throw new Error('SENDGRID_API_KEY not set');
 
-  if (!xReplitToken) throw new Error('X-Replit-Token not found for repl/depl');
-
-  const settings = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=sendgrid',
-    {
-      headers: { 'Accept': 'application/json', 'X-Replit-Token': xReplitToken },
-    }
-  ).then(res => res.json()).then(data => data.items?.[0]);
-
-  if (!settings || !settings.settings.api_key || !settings.settings.from_email) {
-    throw new Error('SendGrid not connected');
-  }
-
-  sgMail.setApiKey(settings.settings.api_key);
-  return { client: sgMail, fromEmail: settings.settings.from_email };
+  const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'hello@vpoweredbrands.com';
+  sgMail.setApiKey(apiKey);
+  return { client: sgMail, fromEmail };
 }
 
 export async function sendTicketConfirmation(user: User, ticket: Ticket): Promise<void> {
@@ -80,7 +63,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
   `;
 
   try {
-    const { client, fromEmail } = await getUncachableSendGridClient();
+    const { client, fromEmail } = getSendGridClient();
 
     const msg: any = {
       to: user.email,
@@ -104,10 +87,10 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     await client.send(msg);
     console.log(`[email] Confirmation sent to ${user.email}`);
   } catch (err: any) {
-    // Dev fallback: just log if SendGrid isn't configured
-    if (err.message?.includes('SendGrid not connected') || err.message?.includes('X-Replit-Token')) {
-      console.log(`[email] Dev mode — confirmation would be sent to ${user.email} (SendGrid not configured)`);
+    if (err.message?.includes('SENDGRID_API_KEY not set')) {
+      console.log(`[email] Skipped — SENDGRID_API_KEY not configured`);
     } else {
+      console.error(`[email] Failed to send to ${user.email}:`, err.response?.body || err.message);
       throw err;
     }
   }

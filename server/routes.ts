@@ -8,20 +8,11 @@ import { z } from "zod";
 
 async function getSendGrid() {
   const sgMail = (await import("@sendgrid/mail")).default;
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY
-    ? "repl " + process.env.REPL_IDENTITY
-    : process.env.WEB_REPL_RENEWAL
-    ? "depl " + process.env.WEB_REPL_RENEWAL
-    : null;
-  if (!xReplitToken) throw new Error("X-Replit-Token not found");
-  const settings = await fetch(
-    "https://" + hostname + "/api/v2/connection?include_secrets=true&connector_names=sendgrid",
-    { headers: { Accept: "application/json", "X-Replit-Token": xReplitToken } }
-  ).then(r => r.json()).then(d => d.items?.[0]);
-  if (!settings?.settings?.api_key) throw new Error("SendGrid not connected");
-  sgMail.setApiKey(settings.settings.api_key);
-  return { client: sgMail, fromEmail: settings.settings.from_email };
+  const apiKey = process.env.SENDGRID_API_KEY;
+  if (!apiKey) throw new Error("SENDGRID_API_KEY not set");
+  sgMail.setApiKey(apiKey);
+  const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+  return { client: sgMail, fromEmail };
 }
 
 /* ── Tier pricing (in cents) ──────────────────────── */
