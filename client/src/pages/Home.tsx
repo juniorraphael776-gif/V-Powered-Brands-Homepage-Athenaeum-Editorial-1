@@ -94,7 +94,7 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
       {/* Grid texture */}
       <div className="absolute inset-0 bg-grid opacity-25 pointer-events-none" />
 
-      {/* "Boston" label — appears on globe video at East Coast position */}
+      {/* "Boston" label — map-style pin at East Coast */}
       {!bostonVisible && (
         <div
           className="absolute pointer-events-none select-none"
@@ -102,40 +102,55 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
             left: "62%",
             top: "38%",
             opacity: bostonLabel ? 1 : 0,
-            transform: bostonLabel ? "scale(1) translateY(0)" : "scale(0.8) translateY(8px)",
-            transition: "opacity 0.9s ease, transform 0.9s ease",
+            transform: bostonLabel ? "translateY(0px)" : "translateY(6px)",
+            transition: "opacity 0.8s ease, transform 0.8s ease",
           }}
         >
-          {/* Pulse dot */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-shrink-0">
-              <div className="w-3 h-3 rounded-full" style={{ background: "#ff4ecd", boxShadow: "0 0 10px 3px rgba(255,78,205,0.7)" }} />
-              <div className="absolute inset-0 rounded-full animate-ping" style={{ background: "rgba(255,78,205,0.4)" }} />
+          {/* Marker + label in one tight row */}
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+
+            {/* Glowing pin dot */}
+            <div style={{ position: "relative", flexShrink: 0, width: "10px", height: "10px" }}>
+              <div style={{
+                width: "10px", height: "10px", borderRadius: "50%",
+                background: "#ff4ecd",
+                boxShadow: "0 0 8px 2px rgba(255,78,205,0.85)",
+              }} />
+              <div className="animate-ping" style={{
+                position: "absolute", inset: 0, borderRadius: "50%",
+                background: "rgba(255,78,205,0.35)",
+              }} />
             </div>
-            {/* Label */}
-            <div
-              className="px-3 py-1 rounded-sm"
-              style={{
-                background: "rgba(15,10,31,0.75)",
-                border: "1px solid rgba(255,78,205,0.5)",
-                backdropFilter: "blur(8px)",
-                boxShadow: "0 0 18px rgba(255,78,205,0.3)",
-              }}
-            >
+
+            {/* Thin connector line */}
+            <div style={{ width: "12px", height: "1px", background: "rgba(255,78,205,0.55)", flexShrink: 0 }} />
+
+            {/* Label chip */}
+            <div style={{
+              padding: "3px 8px",
+              borderRadius: "3px",
+              background: "rgba(12,8,28,0.78)",
+              border: "1px solid rgba(255,78,205,0.45)",
+              backdropFilter: "blur(10px)",
+              boxShadow: "0 0 12px rgba(255,78,205,0.25)",
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
+            }}>
               <span style={{
                 fontFamily: "'Inter', 'Poppins', sans-serif",
-                fontSize: "13px",
-                fontWeight: 600,
-                letterSpacing: "0.18em",
+                fontSize: "11px",
+                fontWeight: 700,
+                letterSpacing: "0.15em",
                 color: "#ffffff",
-                textShadow: "0 0 12px rgba(255,78,205,0.8)",
+                textShadow: "0 0 8px rgba(255,78,205,0.7)",
+                lineHeight: 1,
               }}>
                 BOSTON
               </span>
+              <span style={{ width: "4px", height: "4px", borderRadius: "50%", background: "#ff4ecd", flexShrink: 0 }} />
             </div>
           </div>
-          {/* Connector line down */}
-          <div className="ml-1.5 mt-0.5 w-px h-5" style={{ background: "linear-gradient(to bottom, rgba(255,78,205,0.6), transparent)" }} />
         </div>
       )}
 
