@@ -106,7 +106,7 @@ async function initStripe() {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
-        email TEXT NOT NULL UNIQUE,
+        email TEXT,
         first_name TEXT,
         last_name TEXT,
         phone TEXT,
@@ -114,6 +114,15 @@ async function initStripe() {
         created_at TIMESTAMP DEFAULT NOW() NOT NULL
       )
     `);
+    /* Add columns that may be missing if the template users table already existed */
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
+    await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()`);
+    /* Ensure email uniqueness index exists */
+    await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL`);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS tickets (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
