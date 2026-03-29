@@ -1,0 +1,250 @@
+Create a premium, modern website for a brand called:
+
+"V Powered Brands"
+
+TECH STACK:
+- HTML
+- Tailwind CSS
+- Vanilla JavaScript (no heavy libraries)
+
+---------------------------------------
+GLOBAL DESIGN SYSTEM
+---------------------------------------
+
+COLOR PALETTE:
+- Primary: Deep Violet (#0f0a1f)
+- Secondary: Soft Violet (#1c1238)
+- Accent: Pink (#ff4ecd)
+- Soft Pink Glow (#ff7be5)
+- White (#ffffff)
+
+STYLE:
+- Premium, minimal, elegant
+- Clean spacing, no clutter
+- Soft gradients and glow effects
+- Smooth animations (no aggressive motion)
+
+TYPOGRAPHY:
+- Headings: bold, modern, luxury feel
+- Body: clean sans-serif
+- Big titles, airy spacing
+
+---------------------------------------
+NAVBAR
+---------------------------------------
+
+Sticky top navbar with:
+- Logo: V Powered Brands
+- Links:
+  Home
+  Vision
+  Services
+  Events
+  Projects
+  Blog
+  Portfolio
+  Testimonials
+  Tickets
+  Contact
+
+Right side:
+- Button: "Book a Call"
+
+Each link should scroll or redirect to its section/page.
+
+---------------------------------------
+HERO SECTION (MAIN FOCUS)
+---------------------------------------
+
+Layout:
+- 2 columns (text left, animation right)
+
+LEFT SIDE:
+
+Title:
+"EMPOWER PEOPLE.
+BUILD FUTURES."
+
+Subtitle:
+"Unlock economic potential. Build sustainable communities. Create lasting impact."
+
+Buttons:
+- "Explore Services"
+- "Join the Movement"
+
+Fade-in animation on load.
+
+---------------------------------------
+RIGHT SIDE (ANIMATION)
+---------------------------------------
+
+Create a layered animation WITHOUT Spline:
+
+ELEMENTS:
+1. Globe (Earth image or SVG)
+2. USA map overlay
+3. Boston map point
+4. Transition to video
+
+ANIMATION SEQUENCE:
+
+STEP 1 (0–3s):
+- Globe slowly rotates
+- Soft glow behind it (pink/violet)
+
+STEP 2 (3–6s):
+- Camera effect: zoom into USA
+- Fade in USA map overlay
+- Slight highlight on USA
+
+STEP 3 (6–9s):
+- Zoom into Boston
+- Add glowing point (pink pulse effect)
+
+STEP 4 (9–12s):
+- Fade globe out
+- Replace with video container (Boston aerial video placeholder)
+- Smooth transition (blur + fade)
+
+---------------------------------------
+ANIMATION IMPLEMENTATION
+---------------------------------------
+
+Use:
+- CSS keyframes (rotate, scale)
+- opacity transitions
+- transform: scale()
+
+Create classes:
+.globe
+.zoom-usa
+.zoom-boston
+.fade-out
+.fade-in
+
+Use JavaScript timeline with setTimeout to trigger steps.
+
+---------------------------------------
+BACKGROUND
+---------------------------------------
+
+- Dark gradient (violet → black)
+- Subtle grid pattern
+- Glow elements (blurred pink gradients)
+
+---------------------------------------
+VISION SECTION
+---------------------------------------
+
+Title:
+"POWERED BY PURPOSE"
+
+Text:
+Explain mission of economic empowerment, community building, and long-term impact.
+
+---------------------------------------
+SERVICES SECTION
+---------------------------------------
+
+Create 6 cards:
+
+- Economic Development Strategy
+- Small Business Development
+- Brand Strategy
+- Workforce Development
+- Community Engagement
+- Funding & Grants
+
+Each card:
+- icon
+- title
+- short description
+- hover glow effect
+
+---------------------------------------
+EVENT SECTION
+---------------------------------------
+
+Highlight:
+
+"DEBUT EVENT — BOSTON"
+
+Include:
+- Date
+- Location
+- Ticket CTA button
+
+---------------------------------------
+PROJECTS / PORTFOLIO
+---------------------------------------
+
+Grid layout with cards:
+- project name
+- short description
+- hover animation
+
+---------------------------------------
+TESTIMONIALS
+---------------------------------------
+
+3–5 testimonials:
+- photo
+- name
+- quote
+
+---------------------------------------
+BLOG SECTION
+---------------------------------------
+
+Simple cards:
+- title
+- category
+- read more
+
+---------------------------------------
+TICKET SALES SECTION
+---------------------------------------
+
+Pricing cards:
+
+- General ($50)
+- VIP ($100)
+- Patron ($150)
+
+Each:
+- features
+- button "Reserve"
+
+---------------------------------------
+CALL BOOKING SECTION
+---------------------------------------
+
+Form:
+- Name
+- Email
+- Organization
+- Message
+
+Button:
+"Book a Call"
+
+---------------------------------------
+FOOTER
+---------------------------------------
+
+- Logo
+- Links
+- Social media
+- Contact info
+
+---------------------------------------
+FINAL REQUIREMENTS
+---------------------------------------
+
+- Smooth animations only
+- Clean UI (no clutter)
+- Responsive mobile
+- Premium look (like a startup / consulting firm)
+
+The entire site must feel:
+modern, powerful, elegant, and purpose-driven.
