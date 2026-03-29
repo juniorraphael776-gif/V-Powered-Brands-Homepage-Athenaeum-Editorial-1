@@ -68,6 +68,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     const msg: any = {
       to: user.email,
       from: { email: fromEmail, name: "V Powered Brands" },
+      replyTo: process.env.SENDGRID_REPLY_TO || fromEmail,
       subject: `You're in — Powered by Purpose: The Launch (${tierName})`,
       html,
     };
