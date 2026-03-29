@@ -180,35 +180,49 @@ export default function Home() {
           {/* Text content — rendered inside CinematicHero's overlay */}
           <div className="max-w-7xl mx-auto px-6 w-full pointer-events-auto">
             <div className="max-w-2xl">
-              <span className="text-xs tracking-[0.6em] uppercase font-medium mb-6 block" style={{ color: "#ff4ecd" }}>
-                Economic Development · Boston, MA
+              {/* Eyebrow */}
+              <span className="text-xs tracking-[0.55em] uppercase font-semibold mb-5 block" style={{ color: "#ff4ecd" }}>
+                Economic Development Consulting
               </span>
-              <h1 className="serif font-light leading-[1.0] mb-7 text-white"
-                style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)" }}>
-                Empower People.
-                <span className="block gold-text italic">Build Futures.</span>
+
+              {/* Headline */}
+              <h1 className="serif font-light leading-[0.95] mb-7 text-white"
+                style={{ fontSize: "clamp(3rem, 6.5vw, 6rem)" }}>
+                <span className="block">EMPOWER</span>
+                <span className="block">PEOPLE.</span>
+                <span className="block gold-text italic">BUILD FUTURES.</span>
               </h1>
-              <p className="text-base leading-relaxed mb-10"
-                style={{ color: "rgba(255,255,255,0.72)", maxWidth: "460px" }}>
-                Building economic pathways from Boston to the world.
+
+              {/* Description */}
+              <p className="text-base leading-relaxed mb-9"
+                style={{ color: "rgba(255,255,255,0.70)", maxWidth: "500px" }}>
+                V Powered Brands helps individuals, organizations, and communities unlock their economic potential — building sustainable pathways from the ground up.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 mb-14">
-                <Link href="/services" data-testid="hero-cta-services"
-                  className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                  Explore Services <ArrowRight size={16} />
-                </Link>
-                <Link href="/events" data-testid="hero-cta-movement"
-                  className="btn-outline-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                  Join the Movement <ChevronRight size={16} />
-                </Link>
-              </div>
-              <div className="flex items-center gap-8">
-                {["100% Purpose Driven", "Boston Based", "Community Led"].map((tag, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <div className="w-1 h-1 rounded-full bg-[#ff4ecd]" />
-                    <span className="text-[10px] tracking-[0.3em] uppercase" style={{ color: "rgba(255,255,255,0.45)" }}>{tag}</span>
-                  </div>
-                ))}
+
+              {/* Buttons — 2 rows of 2 */}
+              <div className="flex flex-col gap-3">
+                {/* Row 1 */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link href="/services" data-testid="hero-cta-services"
+                    className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                    Explore Services <ArrowRight size={14} />
+                  </Link>
+                  <Link href="/vision" data-testid="hero-cta-vision"
+                    className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                    Notre Vision <ChevronRight size={14} />
+                  </Link>
+                </div>
+                {/* Row 2 */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link href="/events" data-testid="hero-cta-movement"
+                    className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                    Join the Movement <ChevronRight size={14} />
+                  </Link>
+                  <Link href="/tickets" data-testid="hero-cta-tickets"
+                    className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
+                    <Ticket size={14} /> Participer à l'Évènement
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
