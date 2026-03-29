@@ -121,6 +121,9 @@ async function initStripe() {
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()`);
+    /* Make legacy template columns nullable — ticket buyers are not app users */
+    await db.execute(sql`ALTER TABLE users ALTER COLUMN username DROP NOT NULL`);
+    await db.execute(sql`ALTER TABLE users ALTER COLUMN password DROP NOT NULL`);
     /* Ensure email uniqueness index exists */
     await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL`);
     await db.execute(sql`
