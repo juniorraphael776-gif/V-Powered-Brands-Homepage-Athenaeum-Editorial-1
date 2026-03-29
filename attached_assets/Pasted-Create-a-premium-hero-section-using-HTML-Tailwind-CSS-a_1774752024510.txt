@@ -1,0 +1,105 @@
+Create a premium hero section using HTML, Tailwind CSS, and JavaScript.
+
+GOAL:
+Seamlessly transition between two videos:
+1. A 3D Earth animation (globe zoom USA → Boston)
+2. A Boston drone night video
+
+---------------------------------------
+LAYOUT
+---------------------------------------
+
+Full-screen hero section.
+
+- Background = video container
+- Overlay = text content (center-left)
+
+---------------------------------------
+VIDEO SEQUENCE
+---------------------------------------
+
+STEP 1:
+- Play the first video (Earth animation)
+- This video already shows:
+  globe → zoom USA → zoom Boston
+
+STEP 2:
+- At the end of the first video (around 9–10s):
+  smoothly fade it out
+
+STEP 3:
+- Immediately fade in the second video:
+  Boston drone night view
+
+---------------------------------------
+TRANSITION EFFECT
+---------------------------------------
+
+- Use opacity fade (1s smooth transition)
+- Optional: slight blur during transition
+- No hard cut
+
+---------------------------------------
+TEXT OVERLAY (APPEARS DURING 2ND VIDEO)
+---------------------------------------
+
+Title:
+"EMPOWER PEOPLE.
+BUILD FUTURES."
+
+Subtitle:
+"Building economic pathways from Boston to the world."
+
+Buttons:
+- "Explore Services"
+- "Join the Movement"
+
+Text animation:
+- Fade in + slight upward motion
+- Starts when Boston video appears
+
+---------------------------------------
+STYLE
+---------------------------------------
+
+- Background overlay gradient (dark violet → transparent)
+- Glow accents in pink (#ff4ecd)
+- Clean, minimal, premium
+
+---------------------------------------
+VIDEO SETTINGS
+---------------------------------------
+
+- Autoplay both videos
+- Muted
+- Loop ONLY the Boston video
+- First video plays once
+
+---------------------------------------
+RESPONSIVE
+---------------------------------------
+
+- Videos cover full screen (object-fit: cover)
+- Text stacks properly on mobile
+
+---------------------------------------
+TECH IMPLEMENTATION
+---------------------------------------
+
+Use:
+- Two <video> elements stacked
+- Control with JavaScript
+
+Logic:
+- When first video ends → fade out
+- Start second video → fade in
+- Add class transitions for smooth effect
+
+---------------------------------------
+GOAL RESULT
+---------------------------------------
+
+A cinematic experience:
+Earth → USA → Boston → real Boston video → text appears
+
+Smooth, premium, modern, and impactful.

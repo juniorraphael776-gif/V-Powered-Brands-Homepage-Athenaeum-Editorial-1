@@ -1,145 +1,91 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
-import { useEffect, useState } from "react";
-import heroVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
+import { useEffect, useRef, useState } from "react";
+import globeVideo from "@assets/Meshy_AI_video_1774752016174.mp4";
+import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
   TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText,
   Users, Lightbulb, Scale, Leaf, Star, Quote
 } from "lucide-react";
 
-/* ── Globe animation phases ───────────────────── */
-type Phase = "globe" | "zoom-usa" | "zoom-boston" | "video";
-
-function GlobeHero() {
-  const [phase, setPhase] = useState<Phase>("globe");
-  const [videoReady, setVideoReady] = useState(false);
+/* ── Cinematic two-video hero ─────────────────── */
+function CinematicHero({ children }: { children: React.ReactNode }) {
+  const [bostonVisible, setBostonVisible] = useState(false);
+  const [textVisible, setTextVisible] = useState(false);
+  const globeRef = useRef<HTMLVideoElement>(null);
+  const bostonRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("zoom-usa"), 3000);
-    const t2 = setTimeout(() => setPhase("zoom-boston"), 6000);
-    const t3 = setTimeout(() => { setPhase("video"); setVideoReady(true); }, 9000);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    const globe = globeRef.current;
+    if (!globe) return;
+
+    const handleEnd = () => {
+      setBostonVisible(true);
+      bostonRef.current?.play();
+      const t = setTimeout(() => setTextVisible(true), 600);
+      return () => clearTimeout(t);
+    };
+
+    globe.addEventListener("ended", handleEnd);
+    return () => globe.removeEventListener("ended", handleEnd);
   }, []);
 
-  const globeScale =
-    phase === "globe"       ? "scale-100 opacity-100" :
-    phase === "zoom-usa"    ? "scale-[1.6] opacity-100" :
-    phase === "zoom-boston" ? "scale-[2.6] opacity-100" :
-    "scale-[3] opacity-0";
-
   return (
-    <div className="relative w-full h-full flex items-center justify-center select-none" data-testid="globe-animation">
-      {/* Outer glow ring */}
-      <div className={`absolute w-[420px] h-[420px] rounded-full transition-all duration-[2000ms] ease-in-out ${
-        phase === "video" ? "opacity-0" : "opacity-100"
-      }`}
-        style={{ background: "radial-gradient(circle, rgba(255,78,205,0.18) 0%, rgba(208,102,255,0.12) 50%, transparent 70%)", transform: "scale(1.25)" }} />
+    <div className="relative w-full h-full" data-testid="cinematic-hero">
+      {/* VIDEO 1 — 3D Globe animation (plays once) */}
+      <video
+        ref={globeRef}
+        src={globeVideo}
+        autoPlay
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ease-in-out"
+        style={{ opacity: bostonVisible ? 0 : 1, filter: bostonVisible ? "blur(4px)" : "none" }}
+      />
 
-      {/* Globe wrapper — applies zoom transforms */}
-      <div className={`relative w-[360px] h-[360px] transition-all duration-[2500ms] ease-in-out ${globeScale}`}
-        style={{ transformOrigin: phase === "zoom-usa" ? "55% 45%" : phase === "zoom-boston" ? "60% 38%" : "center" }}>
+      {/* VIDEO 2 — Boston drone (fades in, loops) */}
+      <video
+        ref={bostonRef}
+        src={bostonVideo}
+        muted
+        loop
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ease-in-out"
+        style={{ opacity: bostonVisible ? 1 : 0 }}
+      />
 
-        {/* Earth sphere */}
-        <div className="globe-earth absolute inset-0 overflow-hidden">
-          {/* Ocean base handled by .globe-earth CSS */}
+      {/* Dark gradient overlay (always visible for readability) */}
+      <div className="absolute inset-0 pointer-events-none"
+        style={{ background: "linear-gradient(105deg, rgba(15,10,31,0.88) 0%, rgba(15,10,31,0.6) 45%, rgba(15,10,31,0.3) 100%)" }} />
 
-          {/* Land masses — simplified CSS continents */}
-          {/* North America */}
-          <div className="absolute" style={{ top: "18%", left: "10%", width: "22%", height: "28%",
-            background: "rgba(62,120,55,0.65)", borderRadius: "35% 55% 60% 40%", filter: "blur(1px)" }} />
-          {/* South America */}
-          <div className="absolute" style={{ top: "45%", left: "20%", width: "14%", height: "22%",
-            background: "rgba(58,110,50,0.6)", borderRadius: "40% 50% 55% 35%", filter: "blur(1px)" }} />
-          {/* Europe */}
-          <div className="absolute" style={{ top: "16%", left: "44%", width: "10%", height: "14%",
-            background: "rgba(68,130,60,0.6)", borderRadius: "50%", filter: "blur(1px)" }} />
-          {/* Africa */}
-          <div className="absolute" style={{ top: "28%", left: "46%", width: "13%", height: "24%",
-            background: "rgba(140,100,40,0.6)", borderRadius: "38% 48% 55% 42%", filter: "blur(1px)" }} />
-          {/* Asia */}
-          <div className="absolute" style={{ top: "12%", left: "55%", width: "30%", height: "30%",
-            background: "rgba(72,125,58,0.65)", borderRadius: "40% 55% 45% 50%", filter: "blur(1.5px)" }} />
-          {/* Australia */}
-          <div className="absolute" style={{ top: "55%", left: "72%", width: "14%", height: "12%",
-            background: "rgba(160,120,50,0.6)", borderRadius: "50%", filter: "blur(1px)" }} />
+      {/* Pink glow accents */}
+      <div className="absolute inset-0 pointer-events-none"
+        style={{ background: "radial-gradient(ellipse at 15% 60%, rgba(255,78,205,0.14) 0%, transparent 55%)" }} />
 
-          {/* Ice caps */}
-          <div className="absolute inset-x-0 top-0 h-[10%]"
-            style={{ background: "rgba(220,240,255,0.35)", borderRadius: "50%", filter: "blur(3px)" }} />
-          <div className="absolute inset-x-0 bottom-0 h-[8%]"
-            style={{ background: "rgba(220,240,255,0.25)", borderRadius: "50%", filter: "blur(3px)" }} />
+      {/* Grid texture */}
+      <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
 
-          {/* Atmosphere shimmer */}
-          <div className="globe-shimmer absolute inset-0" />
-        </div>
-
-        {/* USA highlight overlay */}
-        <div className={`absolute inset-0 rounded-full transition-all duration-1000 pointer-events-none ${
-          phase === "zoom-usa" || phase === "zoom-boston" ? "opacity-100" : "opacity-0"
-        }`}>
-          <div className="absolute" style={{ top: "18%", left: "10%", width: "22%", height: "28%",
-            background: "rgba(255,78,205,0.3)", borderRadius: "35% 55% 60% 40%", filter: "blur(2px)",
-            boxShadow: "0 0 20px rgba(255,78,205,0.5)" }} />
-        </div>
-
-        {/* Boston point */}
-        <div className={`absolute transition-all duration-700 pointer-events-none ${
-          phase === "zoom-boston" || phase === "video" ? "opacity-100" : "opacity-0"
-        }`} style={{ top: "24%", left: "21%" }}>
-          {/* Pulse rings */}
-          <div className="absolute -inset-3 rounded-full bg-pink-500/30 globe-pulse-ring" />
-          <div className="absolute -inset-3 rounded-full bg-pink-500/20 globe-pulse-ring" style={{ animationDelay: "0.5s" }} />
-          {/* Core dot */}
-          <div className="w-3 h-3 rounded-full bg-[#ff4ecd]"
-            style={{ boxShadow: "0 0 12px 4px rgba(255,78,205,0.8)", animation: "boston-pulse 1.5s ease-in-out infinite" }} />
-          {/* Label */}
-          <div className={`absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap transition-opacity duration-500 ${
-            phase === "zoom-boston" ? "opacity-100" : "opacity-0"
-          }`}>
-            <span className="text-[9px] text-white bg-[rgba(255,78,205,0.9)] px-1.5 py-0.5 rounded font-semibold tracking-wide">
-              BOSTON
-            </span>
-          </div>
-        </div>
+      {/* TEXT OVERLAY — fades in with Boston video */}
+      <div className={`absolute inset-0 flex items-center pointer-events-none transition-all duration-[1000ms] ${
+        textVisible ? "opacity-100" : "opacity-0"
+      }`} style={{ transform: textVisible ? "translateY(0)" : "translateY(24px)" }}>
+        {children}
       </div>
 
-      {/* Video fade-in overlay */}
-      <div className={`absolute inset-0 rounded-2xl overflow-hidden transition-all duration-[1500ms] ${
-        videoReady ? "opacity-100" : "opacity-0 pointer-events-none"
+      {/* Progress dots */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
+        <div className={`rounded-full transition-all duration-700 ${!bostonVisible ? "w-5 h-1.5 bg-[#ff4ecd]" : "w-1.5 h-1.5 bg-white/30"}`} />
+        <div className={`rounded-full transition-all duration-700 ${bostonVisible ? "w-5 h-1.5 bg-[#ff4ecd]" : "w-1.5 h-1.5 bg-white/30"}`} />
+      </div>
+
+      {/* Scroll hint — show after boston appears */}
+      <div className={`absolute bottom-8 right-8 flex flex-col items-center gap-2 transition-opacity duration-[800ms] z-10 ${
+        textVisible ? "opacity-100" : "opacity-0"
       }`}>
-        <video
-          src={heroVideo}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        {/* Overlay gradient on video */}
-        <div className="absolute inset-0"
-          style={{ background: "linear-gradient(180deg, rgba(15,10,31,0.35) 0%, rgba(15,10,31,0.1) 50%, rgba(15,10,31,0.5) 100%)" }} />
-        {/* Bottom label */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center">
-          <div className="flex items-center gap-3 justify-center">
-            <div className="h-px w-8 bg-[#ff4ecd]/60" />
-            <span className="text-[10px] tracking-[0.5em] uppercase text-white/80 font-medium">Boston, MA</span>
-            <div className="h-px w-8 bg-[#ff4ecd]/60" />
-          </div>
-        </div>
-        {/* Pink corner glow */}
-        <div className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full"
-          style={{ background: "radial-gradient(circle, rgba(255,78,205,0.3) 0%, transparent 70%)", filter: "blur(20px)" }} />
-      </div>
-
-      {/* Phase label */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {(["globe", "zoom-usa", "zoom-boston", "video"] as Phase[]).map((p) => (
-          <div key={p} className={`rounded-full transition-all duration-500 ${
-            phase === p ? "w-5 h-1.5 bg-[#ff4ecd]" : "w-1.5 h-1.5 bg-white/20"
-          }`} />
-        ))}
+        <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: "rgba(255,255,255,0.4)" }}>Scroll</span>
+        <div className="w-px h-8 bg-gradient-to-b from-[#ff4ecd] to-transparent" />
       </div>
     </div>
   );
@@ -203,49 +149,24 @@ export default function Home() {
       <Navigation />
 
       {/* ── HERO ───────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center overflow-hidden" data-testid="section-hero">
-        {/* Full-screen background video */}
-        <video
-          src={heroVideo}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: 0.45 }}
-        />
-
-        {/* Gradient overlays for legibility */}
-        <div className="absolute inset-0"
-          style={{ background: "linear-gradient(135deg, rgba(15,10,31,0.92) 0%, rgba(15,10,31,0.7) 40%, rgba(15,10,31,0.5) 100%)" }} />
-        <div className="absolute inset-0"
-          style={{ background: "radial-gradient(ellipse at top left, rgba(255,78,205,0.12) 0%, transparent 55%)" }} />
-        <div className="absolute inset-0 bg-grid opacity-50" />
-
-        {/* Pink ambient glow */}
-        <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(255,78,205,0.1) 0%, transparent 65%)", filter: "blur(60px)" }} />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-16 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[calc(100vh-7rem)]">
-
-            {/* LEFT — Text */}
-            <div className="flex flex-col justify-center">
-              <div className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
-                <span className="text-xs tracking-[0.6em] uppercase text-[#ff4ecd] font-medium mb-6 block">
-                  Economic Development · Boston, MA
-                </span>
-              </div>
-              <h1 className="serif font-light leading-[1.0] mb-7 animate-fade-up text-white"
-                style={{ fontSize: "clamp(3rem, 6vw, 5.5rem)", animationDelay: "0.15s" }}>
+      <section className="relative min-h-screen overflow-hidden" data-testid="section-hero">
+        <CinematicHero>
+          {/* Text content — rendered inside CinematicHero's overlay */}
+          <div className="max-w-7xl mx-auto px-6 pt-28 w-full pointer-events-auto">
+            <div className="max-w-2xl">
+              <span className="text-xs tracking-[0.6em] uppercase font-medium mb-6 block" style={{ color: "#ff4ecd" }}>
+                Economic Development · Boston, MA
+              </span>
+              <h1 className="serif font-light leading-[1.0] mb-7 text-white"
+                style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)" }}>
                 Empower People.
                 <span className="block gold-text italic">Build Futures.</span>
               </h1>
-              <p className="text-base leading-relaxed mb-10 animate-fade-up"
-                style={{ color: "rgba(255,255,255,0.7)", maxWidth: "480px", animationDelay: "0.3s" }}>
-                Unlock economic potential. Build sustainable communities. Create lasting impact.
+              <p className="text-base leading-relaxed mb-10"
+                style={{ color: "rgba(255,255,255,0.72)", maxWidth: "460px" }}>
+                Building economic pathways from Boston to the world.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 animate-fade-up" style={{ animationDelay: "0.45s" }}>
+              <div className="flex flex-col sm:flex-row gap-4 mb-14">
                 <Link href="/services" data-testid="hero-cta-services"
                   className="btn-gold px-8 py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
                   Explore Services <ArrowRight size={16} />
@@ -255,7 +176,7 @@ export default function Home() {
                   Join the Movement <ChevronRight size={16} />
                 </Link>
               </div>
-              <div className="flex items-center gap-8 mt-14 animate-fade-up" style={{ animationDelay: "0.6s" }}>
+              <div className="flex items-center gap-8">
                 {["100% Purpose Driven", "Boston Based", "Community Led"].map((tag, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <div className="w-1 h-1 rounded-full bg-[#ff4ecd]" />
@@ -264,19 +185,8 @@ export default function Home() {
                 ))}
               </div>
             </div>
-
-            {/* RIGHT — Globe animation on top of video */}
-            <div className="relative h-[480px] lg:h-[560px] animate-fade-in hidden lg:block" style={{ animationDelay: "0.2s" }}>
-              <GlobeHero />
-            </div>
           </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-float">
-          <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: "rgba(255,255,255,0.4)" }}>Scroll</span>
-          <div className="w-px h-8 bg-gradient-to-b from-[#ff4ecd] to-transparent" />
-        </div>
+        </CinematicHero>
       </section>
 
       {/* ── MARQUEE ─────────────────────────────── */}
