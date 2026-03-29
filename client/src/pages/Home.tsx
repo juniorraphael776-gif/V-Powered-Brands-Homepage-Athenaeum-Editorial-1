@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
+import { ParticleField } from "@/components/ParticleField";
 import { useEffect, useRef, useState } from "react";
 import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
@@ -328,17 +329,32 @@ const impactStats = [
 /* ── Component ────────────────────────────────── */
 
 export default function Home() {
+  const [particleOpacity, setParticleOpacity] = useState(0);
+
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("is-visible"); }),
       { threshold: 0.10, rootMargin: "0px 0px -50px 0px" }
     );
     document.querySelectorAll(".reveal, .reveal-left, .reveal-scale").forEach(el => io.observe(el));
-    return () => io.disconnect();
+
+    const onScroll = () => {
+      const heroH = window.innerHeight;
+      const scrolled = window.scrollY;
+      const progress = Math.min(1, Math.max(0, (scrolled - heroH * 0.65) / (heroH * 0.35)));
+      setParticleOpacity(progress);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <div className="min-h-screen" style={{ background: "#0f0a1f" }}>
+      <ParticleField count={110} opacity={particleOpacity} />
       <Navigation />
 
       {/* ── HERO ───────────────────────────────── */}

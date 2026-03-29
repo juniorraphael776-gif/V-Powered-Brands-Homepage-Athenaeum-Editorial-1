@@ -1,4 +1,5 @@
 import { Navigation } from "@/components/Navigation";
+import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { CheckCircle2, Ticket, MapPin, ArrowRight } from "lucide-react";
@@ -41,6 +42,7 @@ export default function Tickets() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
       <Navigation />
+      <ParticleField />
 
       <section className="relative pt-40 pb-20 px-6 hero-gradient">
         <div className="absolute inset-0 overflow-hidden">
