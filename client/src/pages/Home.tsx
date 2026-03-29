@@ -234,9 +234,33 @@ const projects = [
   { title: "Women in Economic Development Network", category: "Community", description: "A growing network for women building equitable economies." },
 ];
 
+/* ── Pixieset photo bank ─────────────────────── */
+const pix = (hash: string) => `https://images.pixieset.com/64040998/${hash}-large.jpg`;
+const pixiePhotos = {
+  p1:  pix("1e69173e10a5f35a1d4ee86dc6de2cbc"),
+  p2:  pix("fe7c32e9e73ca51778554d4e12d9b5ad"),
+  p3:  pix("cd901a6ad69fad0946da99f5c74e4b50"),
+  p4:  pix("a7326caae165a9145486e95cd3ae9862"),
+  p5:  pix("ad902a4929ce1dceb2626f474571258c"),
+  p6:  pix("3f53552d6f7c99966c285851e601506e"),
+  p7:  pix("a605f487c45c87550f1d6c74c91670c9"),
+  p8:  pix("f7fcebd130b5456028908782f5d6f6bf"),
+  p9:  pix("33c348be43985379513448152b808fd0"),
+  p10: pix("fe561c8b6058438d4b59a878af03d2b7"),
+  p11: pix("37244fd356b7b697593665e21da9da54"),
+  p12: pix("f667bf0ff0d1d09007eb07847bbee836"),
+  p13: pix("141eb0a330eb1f8d245a551060521794"),
+  p14: pix("6e3f5a3324bd22043d6e3dff3fb95898"),
+  p15: pix("75dc3ed977cfd6cde92f219dc396bbd2"),
+  p16: pix("a7f292e53df27a3de5361bbc94884c0b"),
+};
+
 /* ── Event slideshow ──────────────────────────── */
 function EventSlideshow() {
-  const slides = [eventPhoto1, eventPhoto2];
+  const slides = [
+    eventPhoto1, eventPhoto2,
+    pixiePhotos.p1, pixiePhotos.p3, pixiePhotos.p7, pixiePhotos.p9,
+  ];
   const [current, setCurrent] = useState(0);
   const [fading, setFading] = useState(false);
 
@@ -514,23 +538,36 @@ export default function Home() {
             <h2 className="serif text-4xl md:text-5xl font-light text-white">Projects & <span className="gold-text italic">Portfolio</span></h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {projects.map((p, i) => (
-              <div key={i} data-testid={`project-card-${i}`}
-                className="card-gradient rounded-sm p-7 hover-gold-border transition-all duration-300 group cursor-pointer"
-                style={{ border: "1px solid rgba(255,78,205,0.12)" }}>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-xs tracking-[0.4em] text-[#ff4ecd] font-medium">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-[10px] tracking-[0.3em] uppercase px-2.5 py-1 rounded-sm"
-                    style={{ border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)" }}>
-                    {p.category}
-                  </span>
+            {projects.map((p, i) => {
+              const photos = [pixiePhotos.p2, pixiePhotos.p6, pixiePhotos.p11, pixiePhotos.p14];
+              return (
+                <div key={i} data-testid={`project-card-${i}`}
+                  className="rounded-sm overflow-hidden hover-gold-border transition-all duration-300 group cursor-pointer"
+                  style={{ border: "1px solid rgba(255,78,205,0.12)", background: "#1c1238" }}>
+                  {/* Photo header */}
+                  <div className="relative h-44 overflow-hidden">
+                    <img src={photos[i]} alt={p.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      style={{ filter: "brightness(0.75)" }} />
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 40%, rgba(28,18,56,0.95) 100%)" }} />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+                      <span className="text-xs tracking-[0.4em] text-[#ff4ecd] font-semibold">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[10px] tracking-[0.3em] uppercase px-2.5 py-1 rounded-sm"
+                        style={{ background: "rgba(15,10,31,0.7)", border: "1px solid rgba(255,78,205,0.25)", color: "#ff7be5" }}>
+                        {p.category}
+                      </span>
+                    </div>
+                  </div>
+                  {/* Content */}
+                  <div className="p-6">
+                    <h3 className="serif text-xl font-medium text-white mb-2">{p.title}</h3>
+                    <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{p.description}</p>
+                  </div>
                 </div>
-                <h3 className="serif text-xl font-medium text-white mb-2">{p.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{p.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="text-center mt-10">
             <Link href="/projects" data-testid="projects-view-all"
@@ -556,10 +593,16 @@ export default function Home() {
                 <Quote size={20} className="text-[#ff4ecd] mb-4 opacity-60" />
                 <p className="text-sm leading-relaxed italic mb-6" style={{ color: "rgba(255,255,255,0.65)" }}>"{t.quote}"</p>
                 <div className="flex items-center gap-3 pt-5" style={{ borderTop: "1px solid rgba(255,78,205,0.12)" }}>
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white"
-                    style={{ background: "linear-gradient(135deg, #c8009b, #ff4ecd)" }}>
-                    {t.name[0]}
-                  </div>
+                  {(() => {
+                    const avatarPhotos = [pixiePhotos.p5, pixiePhotos.p12, pixiePhotos.p16];
+                    return (
+                      <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0"
+                        style={{ border: "2px solid rgba(255,78,205,0.4)" }}>
+                        <img src={avatarPhotos[i]} alt={t.name}
+                          className="w-full h-full object-cover" />
+                      </div>
+                    );
+                  })()}
                   <div>
                     <p className="text-sm font-semibold text-white">{t.name}</p>
                     <p className="text-xs text-[#ff7be5]">{t.title}</p>
@@ -609,6 +652,45 @@ export default function Home() {
               className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
               Read the Blog <ArrowRight size={14} />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── PHOTO GALLERY ───────────────────────── */}
+      <section className="py-20 px-6" data-testid="section-gallery" style={{ background: "#0f0a1f" }}>
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-xs tracking-[0.4em] uppercase text-[#ff4ecd] mb-4">Behind the Scenes</p>
+            <h2 className="serif text-4xl md:text-5xl font-light text-white">In the <span className="gold-text italic">Room</span></h2>
+          </div>
+          {/* Masonry-style 3-col grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {/* Large left */}
+            <div className="col-span-2 row-span-2 rounded-sm overflow-hidden group" style={{ height: "380px" }}>
+              <img src={pixiePhotos.p4} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            {/* Top right 2 */}
+            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
+              <img src={pixiePhotos.p8} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
+              <img src={pixiePhotos.p10} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            {/* Bottom right 2 */}
+            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
+              <img src={pixiePhotos.p13} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
+              <img src={pixiePhotos.p15} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+          </div>
+          {/* Second row — 4 equal */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+            {[pixiePhotos.p1, pixiePhotos.p7, pixiePhotos.p9, pixiePhotos.p16].map((src, i) => (
+              <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
+                <img src={src} alt={`Gallery ${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              </div>
+            ))}
           </div>
         </div>
       </section>
