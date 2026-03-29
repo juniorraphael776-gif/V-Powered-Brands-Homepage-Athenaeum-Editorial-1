@@ -39,11 +39,11 @@ export function Navigation() {
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
         background: isScrolled
-          ? "rgba(10, 8, 22, 0.82)"
-          : "rgba(10, 8, 22, 0.30)",
-        borderBottom: "1px solid rgba(255,78,205,0.10)",
-        transition: "background 0.3s ease, box-shadow 0.3s ease",
-        boxShadow: isScrolled ? "0 4px 32px rgba(0,0,0,0.4)" : "none",
+          ? "rgba(10, 10, 20, 0.60)"
+          : "rgba(10, 10, 20, 0.25)",
+        borderBottom: "1px solid rgba(255,78,205,0.08)",
+        transition: "all 0.3s ease",
+        boxShadow: isScrolled ? "0 4px 24px rgba(0,0,0,0.3)" : "none",
       }}
     >
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
