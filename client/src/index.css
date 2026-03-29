@@ -431,3 +431,51 @@ h1, h2, h3, .serif {
   );
   pointer-events: none;
 }
+
+/* ─── Constellation System ────────────────────────────────────── */
+
+@keyframes node-orbit {
+  0%   { transform: translate(0px, 0px);  }
+  20%  { transform: translate(3px, -6px); }
+  45%  { transform: translate(-4px, -9px); }
+  65%  { transform: translate(2px, -4px); }
+  80%  { transform: translate(-2px, 3px); }
+  100% { transform: translate(0px, 0px);  }
+}
+
+@keyframes pulse-ring-out {
+  0%   { transform: scale(1);   opacity: 0.55; }
+  100% { transform: scale(3.2); opacity: 0;    }
+}
+
+@keyframes panel-emerge {
+  from { opacity: 0; transform: scale(0.93) translateY(14px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+
+@keyframes bg-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes constellation-hint {
+  0%, 100% { opacity: 0.45; transform: translateY(0);  }
+  50%       { opacity: 0.9;  transform: translateY(4px); }
+}
+
+@keyframes line-pulse-0 {
+  0%, 100% { opacity: 0.18; }
+  50%       { opacity: 0.48; }
+}
+@keyframes line-pulse-1 {
+  0%, 100% { opacity: 0.12; }
+  50%       { opacity: 0.42; }
+}
+@keyframes line-pulse-2 {
+  0%, 100% { opacity: 0.20; }
+  50%       { opacity: 0.52; }
+}
+@keyframes line-pulse-3 {
+  0%, 100% { opacity: 0.14; }
+  50%       { opacity: 0.38; }
+}
