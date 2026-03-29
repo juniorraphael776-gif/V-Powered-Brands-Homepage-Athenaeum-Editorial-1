@@ -1,0 +1,279 @@
+import type { Express, Request, Response, NextFunction } from "express";
+import bcrypt from "bcryptjs";
+import { db } from "./db";
+import { sql, eq, desc } from "drizzle-orm";
+import { adminUsers, users, tickets, blogPosts, events } from "@shared/schema";
+
+/* ── Auth middleware ─────────────────────────────── */
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (req.session?.adminId) return next();
+  return res.status(401).json({ error: "Unauthorized" });
+}
+
+/* ── Register all admin routes ───────────────────── */
+export function registerAdminRoutes(app: Express) {
+
+  /* ── POST /api/admin/login ────────────────────── */
+  app.post("/api/admin/login", async (req, res) => {
+    const { username, password } = req.body;
+    if (!username || !password)
+      return res.status(400).json({ error: "Username and password required" });
+
+    try {
+      const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.username, username));
+      if (!admin) return res.status(401).json({ error: "Invalid credentials" });
+
+      const valid = await bcrypt.compare(password, admin.passwordHash);
+      if (!valid) return res.status(401).json({ error: "Invalid credentials" });
+
+      req.session.adminId = admin.id;
+      req.session.adminUsername = admin.username;
+      return res.json({ ok: true, username: admin.username });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/admin/logout ───────────────────── */
+  app.post("/api/admin/logout", (req, res) => {
+    req.session.destroy(() => {});
+    return res.json({ ok: true });
+  });
+
+  /* ── GET /api/admin/me ────────────────────────── */
+  app.get("/api/admin/me", requireAdmin, (req, res) => {
+    return res.json({ username: req.session.adminUsername });
+  });
+
+  /* ── GET /api/admin/stats ─────────────────────── */
+  app.get("/api/admin/stats", requireAdmin, async (_req, res) => {
+    try {
+      const allTickets = await db.select().from(tickets).orderBy(desc(tickets.createdAt));
+      const allUsers = await db.select().from(users);
+
+      const totalTickets = allTickets.reduce((s, t) => s + t.quantity, 0);
+      const totalRevenue = allTickets.filter(t => t.status === "paid").reduce((s, t) => s + t.totalPaid, 0);
+      const byTier = { General: 0, VIP: 0, Patron: 0 } as Record<string, number>;
+      const byStatus = { paid: 0, pending: 0, used: 0, cancelled: 0 } as Record<string, number>;
+
+      for (const t of allTickets) {
+        byTier[t.tier] = (byTier[t.tier] || 0) + t.quantity;
+        byStatus[t.status] = (byStatus[t.status] || 0) + 1;
+      }
+
+      const revenueByTier = {
+        General: allTickets.filter(t => t.tier === "General" && t.status === "paid").reduce((s, t) => s + t.totalPaid, 0),
+        VIP: allTickets.filter(t => t.tier === "VIP" && t.status === "paid").reduce((s, t) => s + t.totalPaid, 0),
+        Patron: allTickets.filter(t => t.tier === "Patron" && t.status === "paid").reduce((s, t) => s + t.totalPaid, 0),
+      };
+
+      return res.json({
+        totalTickets,
+        totalRevenue,
+        totalAttendees: allUsers.length,
+        totalOrders: allTickets.length,
+        byTier,
+        byStatus,
+        revenueByTier,
+        recentTickets: allTickets.slice(0, 5),
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/tickets ───────────────────── */
+  app.get("/api/admin/tickets", requireAdmin, async (req, res) => {
+    try {
+      const rows = await db.execute(sql`
+        SELECT t.*, u.first_name, u.last_name, u.email, u.phone, u.organization as user_org
+        FROM tickets t
+        LEFT JOIN users u ON t.user_id = u.id
+        ORDER BY t.created_at DESC
+      `);
+      return res.json(rows.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── PATCH /api/admin/tickets/:id ─────────────── */
+  app.patch("/api/admin/tickets/:id", requireAdmin, async (req, res) => {
+    const { status } = req.body;
+    if (!status) return res.status(400).json({ error: "status required" });
+    try {
+      const [updated] = await db
+        .update(tickets)
+        .set({ status })
+        .where(eq(tickets.id, req.params.id))
+        .returning();
+      return res.json(updated);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/users ─────────────────────── */
+  app.get("/api/admin/users", requireAdmin, async (_req, res) => {
+    try {
+      const rows = await db.execute(sql`
+        SELECT u.*, COUNT(t.id)::int as ticket_count,
+               SUM(CASE WHEN t.status = 'paid' THEN t.total_paid ELSE 0 END)::int as total_spent
+        FROM users u
+        LEFT JOIN tickets t ON t.user_id = u.id
+        WHERE u.email IS NOT NULL
+        GROUP BY u.id
+        ORDER BY u.created_at DESC
+      `);
+      return res.json(rows.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/blog ──────────────────────── */
+  app.get("/api/admin/blog", requireAdmin, async (_req, res) => {
+    try {
+      const posts = await db.select().from(blogPosts).orderBy(desc(blogPosts.createdAt));
+      return res.json(posts);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/admin/blog ─────────────────────── */
+  app.post("/api/admin/blog", requireAdmin, async (req, res) => {
+    const { title, slug, excerpt, content, author, status, tags, imageUrl } = req.body;
+    if (!title || !content) return res.status(400).json({ error: "title and content required" });
+    const safeSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    try {
+      const [post] = await db.insert(blogPosts).values({
+        title, excerpt, content, author, tags, imageUrl,
+        slug: safeSlug,
+        status: status || "draft",
+        publishedAt: status === "published" ? new Date() : null,
+      }).returning();
+      return res.json(post);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── PATCH /api/admin/blog/:id ────────────────── */
+  app.patch("/api/admin/blog/:id", requireAdmin, async (req, res) => {
+    const { title, slug, excerpt, content, author, status, tags, imageUrl } = req.body;
+    try {
+      const current = await db.select().from(blogPosts).where(eq(blogPosts.id, req.params.id));
+      if (!current[0]) return res.status(404).json({ error: "Not found" });
+
+      const [updated] = await db
+        .update(blogPosts)
+        .set({
+          ...(title && { title }),
+          ...(slug && { slug }),
+          ...(excerpt !== undefined && { excerpt }),
+          ...(content && { content }),
+          ...(author && { author }),
+          ...(tags !== undefined && { tags }),
+          ...(imageUrl !== undefined && { imageUrl }),
+          ...(status && {
+            status,
+            publishedAt: status === "published" && !current[0].publishedAt ? new Date() : current[0].publishedAt,
+          }),
+        })
+        .where(eq(blogPosts.id, req.params.id))
+        .returning();
+      return res.json(updated);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── DELETE /api/admin/blog/:id ───────────────── */
+  app.delete("/api/admin/blog/:id", requireAdmin, async (req, res) => {
+    try {
+      await db.delete(blogPosts).where(eq(blogPosts.id, req.params.id));
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/events ────────────────────── */
+  app.get("/api/admin/events", requireAdmin, async (_req, res) => {
+    try {
+      const evts = await db.select().from(events).orderBy(desc(events.createdAt));
+      return res.json(evts);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/admin/events ───────────────────── */
+  app.post("/api/admin/events", requireAdmin, async (req, res) => {
+    const { name, date, time, location, description, capacity, ticketUrl, status, imageUrl } = req.body;
+    if (!name || !date) return res.status(400).json({ error: "name and date required" });
+    try {
+      const [evt] = await db.insert(events).values({
+        name, date, time, location, description, capacity: capacity ? parseInt(capacity) : null,
+        ticketUrl, status: status || "draft", imageUrl,
+      }).returning();
+      return res.json(evt);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── PATCH /api/admin/events/:id ─────────────── */
+  app.patch("/api/admin/events/:id", requireAdmin, async (req, res) => {
+    const { name, date, time, location, description, capacity, ticketUrl, status, imageUrl } = req.body;
+    try {
+      const [updated] = await db
+        .update(events)
+        .set({
+          ...(name && { name }),
+          ...(date && { date }),
+          ...(time !== undefined && { time }),
+          ...(location !== undefined && { location }),
+          ...(description !== undefined && { description }),
+          ...(capacity !== undefined && { capacity: capacity ? parseInt(capacity) : null }),
+          ...(ticketUrl !== undefined && { ticketUrl }),
+          ...(status && { status }),
+          ...(imageUrl !== undefined && { imageUrl }),
+        })
+        .where(eq(events.id, req.params.id))
+        .returning();
+      return res.json(updated);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── DELETE /api/admin/events/:id ────────────── */
+  app.delete("/api/admin/events/:id", requireAdmin, async (req, res) => {
+    try {
+      await db.delete(events).where(eq(events.id, req.params.id));
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/admin/change-password ─────────── */
+  app.post("/api/admin/change-password", requireAdmin, async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword)
+      return res.status(400).json({ error: "Both passwords required" });
+    try {
+      const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.id, req.session.adminId!));
+      if (!admin) return res.status(404).json({ error: "Admin not found" });
+      const valid = await bcrypt.compare(currentPassword, admin.passwordHash);
+      if (!valid) return res.status(401).json({ error: "Current password incorrect" });
+      const hash = await bcrypt.hash(newPassword, 10);
+      await db.update(adminUsers).set({ passwordHash: hash }).where(eq(adminUsers.id, admin.id));
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+}
