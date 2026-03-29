@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { useEffect, useRef, useState } from "react";
-import globeVideo from "@assets/Meshy_AI_video_1774752016174.mp4";
+import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
@@ -13,10 +13,12 @@ import {
 /* ── Cinematic two-video hero ─────────────────── */
 function CinematicHero({ children }: { children: React.ReactNode }) {
   const [bostonVisible, setBostonVisible] = useState(false);
+  const [bostonLabel, setBostonLabel] = useState(false);
   const globeRef = useRef<HTMLVideoElement>(null);
   const bostonRef = useRef<HTMLVideoElement>(null);
 
   const switchToBoston = () => {
+    setBostonLabel(false);
     setBostonVisible(true);
     if (bostonRef.current) {
       bostonRef.current.play().catch(() => {});
@@ -27,6 +29,8 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
     const globe = globeRef.current;
     if (!globe) return;
 
+    // Show "Boston" label ~7s in (when globe zooms to East Coast)
+    const labelTimer = setTimeout(() => setBostonLabel(true), 7000);
     // Fallback: switch after 14s in case video doesn't fire "ended"
     const fallback = setTimeout(switchToBoston, 14000);
 
@@ -39,6 +43,7 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
     return () => {
       globe.removeEventListener("ended", handleEnd);
       clearTimeout(fallback);
+      clearTimeout(labelTimer);
     };
   }, []);
 
@@ -88,6 +93,51 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
 
       {/* Grid texture */}
       <div className="absolute inset-0 bg-grid opacity-25 pointer-events-none" />
+
+      {/* "Boston" label — appears on globe video at East Coast position */}
+      {!bostonVisible && (
+        <div
+          className="absolute pointer-events-none select-none"
+          style={{
+            left: "62%",
+            top: "38%",
+            opacity: bostonLabel ? 1 : 0,
+            transform: bostonLabel ? "scale(1) translateY(0)" : "scale(0.8) translateY(8px)",
+            transition: "opacity 0.9s ease, transform 0.9s ease",
+          }}
+        >
+          {/* Pulse dot */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-shrink-0">
+              <div className="w-3 h-3 rounded-full" style={{ background: "#ff4ecd", boxShadow: "0 0 10px 3px rgba(255,78,205,0.7)" }} />
+              <div className="absolute inset-0 rounded-full animate-ping" style={{ background: "rgba(255,78,205,0.4)" }} />
+            </div>
+            {/* Label */}
+            <div
+              className="px-3 py-1 rounded-sm"
+              style={{
+                background: "rgba(15,10,31,0.75)",
+                border: "1px solid rgba(255,78,205,0.5)",
+                backdropFilter: "blur(8px)",
+                boxShadow: "0 0 18px rgba(255,78,205,0.3)",
+              }}
+            >
+              <span style={{
+                fontFamily: "'Inter', 'Poppins', sans-serif",
+                fontSize: "13px",
+                fontWeight: 600,
+                letterSpacing: "0.18em",
+                color: "#ffffff",
+                textShadow: "0 0 12px rgba(255,78,205,0.8)",
+              }}>
+                BOSTON
+              </span>
+            </div>
+          </div>
+          {/* Connector line down */}
+          <div className="ml-1.5 mt-0.5 w-px h-5" style={{ background: "linear-gradient(to bottom, rgba(255,78,205,0.6), transparent)" }} />
+        </div>
+      )}
 
       {/* TEXT OVERLAY — visible immediately, brightens after Boston appears */}
       <div className="absolute inset-0 flex flex-col justify-center pointer-events-none"
