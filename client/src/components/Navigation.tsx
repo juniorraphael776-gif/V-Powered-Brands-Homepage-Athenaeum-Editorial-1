@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Menu, X } from "lucide-react";
+import logoImg from "@assets/logo_vpowered_nobg.png";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -40,9 +41,13 @@ export function Navigation() {
       style={isScrolled ? { background: "rgba(15,10,31,0.92)", borderColor: "rgba(255,78,205,0.15)" } : {}}
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <Link href="/" className="flex flex-col leading-none cursor-pointer" data-testid="nav-logo">
-          <span className="text-xl font-bold tracking-widest gold-text serif">V POWERED</span>
-          <span className="text-xs tracking-[0.35em] uppercase" style={{ color: "rgba(255,255,255,0.5)" }}>Brands</span>
+        <Link href="/" className="flex items-center cursor-pointer" data-testid="nav-logo">
+          <img
+            src={logoImg}
+            alt="V Powered Brands"
+            className="object-contain"
+            style={{ height: "52px", width: "auto" }}
+          />
         </Link>
 
         <div className="hidden xl:flex items-center gap-5">
