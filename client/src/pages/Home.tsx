@@ -719,19 +719,19 @@ export default function Home() {
                   </span>
                 </div>
                 <h2 className="serif text-3xl md:text-4xl font-medium text-white mb-4">
-                  Debut Event —<span className="gold-text italic block">Boston</span>
+                  Powered by Purpose:<span className="italic block" style={{ background: "linear-gradient(135deg, #ff4ecd, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>The Launch</span>
                 </h2>
                 <p className="text-sm leading-relaxed mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
-                  Our flagship debut event brings together entrepreneurs, community leaders, and economic development professionals for an unforgettable evening of inspiration, connection, and strategy. This is where the movement begins.
+                  Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. Expect keynotes, networking, live energy, and the people who are shaping tomorrow.
                 </p>
                 <div className="flex flex-col gap-3 mb-8">
                   <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
                     <MapPin size={14} className="text-[#ff4ecd] flex-shrink-0" />
-                    <span>Boston, Massachusetts</span>
+                    <span>UMass Club — Beacon Street, Boston, MA</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
                     <Ticket size={14} className="text-[#ff4ecd] flex-shrink-0" />
-                    <span>Summer 2026 · Doors 6:00 PM · From $50</span>
+                    <span>Thursday, May 21, 2026 · 6:30 PM · From $50</span>
                   </div>
                 </div>
                 <Link href="/tickets" data-testid="event-reserve"
