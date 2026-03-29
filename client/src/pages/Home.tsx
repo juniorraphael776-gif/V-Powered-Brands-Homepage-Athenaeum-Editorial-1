@@ -330,6 +330,8 @@ const impactStats = [
 
 export default function Home() {
   const [particleOpacity, setParticleOpacity] = useState(0);
+  const [hoveredValue, setHoveredValue] = useState<number | null>(null);
+  const [hoveredSvc, setHoveredSvc] = useState<number | null>(null);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -473,35 +475,102 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── VALUES ──────────────────────────────── */}
-      <section className="py-28 px-6 relative overflow-hidden" data-testid="section-values" style={{ background: "#0f0a1f" }}>
-        <div className="orb" style={{ width: "500px", height: "500px", background: "rgba(208,102,255,0.06)", top: "-100px", right: "-100px", animationDuration: "18s" }} />
-        <div className="orb" style={{ width: "350px", height: "350px", background: "rgba(255,78,205,0.05)", bottom: "-80px", left: "10%", animationDuration: "21s", animationDelay: "-7s" }} />
-        <div className="max-w-6xl mx-auto relative">
-          <div className="text-center mb-16">
-            <p className="reveal text-xs tracking-[0.45em] uppercase text-[#ff4ecd] mb-4 font-semibold">What We Stand For</p>
-            <h2 className="reveal reveal-d1 serif font-light text-white" style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}>
-              Core <span className="gold-text italic">Values</span>
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {values.map((val, i) => {
-              const Icon = val.icon;
-              const delays = ["reveal-d1", "reveal-d2", "reveal-d3", "reveal-d4"];
-              return (
-                <div key={i} data-testid={`value-${i}`}
-                  className={`reveal reveal-scale ${delays[i]} card-cinematic rounded-sm p-7 text-center group cursor-default`}>
-                  <div className="w-14 h-14 rounded-full flex items-center justify-center mb-6 mx-auto transition-all duration-500 group-hover:scale-110"
-                    style={{ background: "linear-gradient(135deg, rgba(255,78,205,0.15), rgba(208,102,255,0.1))", border: "1px solid rgba(255,78,205,0.25)" }}>
-                    <Icon size={22} className="text-[#ff4ecd]" />
-                  </div>
-                  <h3 className="serif text-xl font-medium text-white mb-3">{val.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>{val.description}</p>
-                </div>
-              );
-            })}
-          </div>
+      {/* ── CORE VALUES — floating constellation ─── */}
+      <section
+        data-testid="section-values"
+        style={{
+          position: "relative",
+          background: "#0a061a",
+          height: "88vh",
+          minHeight: "580px",
+          overflow: "hidden",
+        }}
+      >
+        {/* Ambient glow */}
+        <div style={{ position: "absolute", width: "60vw", height: "60vw", borderRadius: "50%", top: "50%", left: "50%", transform: "translate(-50%,-50%)", background: "radial-gradient(circle, rgba(208,102,255,0.05) 0%, rgba(255,78,205,0.025) 50%, transparent 70%)", pointerEvents: "none" }} />
+
+        {/* Heading — top center */}
+        <div style={{ position: "absolute", top: "7%", left: "50%", transform: "translateX(-50%)", textAlign: "center", zIndex: 5, whiteSpace: "nowrap" }}>
+          <p style={{ fontSize: "9px", letterSpacing: "0.55em", textTransform: "uppercase", color: "#ff4ecd", marginBottom: "12px" }}>What We Stand For</p>
+          <h2 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(38px, 6vw, 72px)", fontWeight: 300, color: "#f5f0e8", lineHeight: 1, margin: 0 }}>
+            Core{" "}
+            <em style={{ background: "linear-gradient(135deg, #ff4ecd, #ff7be5, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontStyle: "italic" }}>
+              Values
+            </em>
+          </h2>
         </div>
+
+        {/* SVG — connection lines between nodes */}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 1 }}>
+          <defs>
+            {[["#ff4ecd","#d066ff"],["#ff4ecd","#ff7be5"],["#d066ff","#ff7be5"],["#d066ff","#c084fc"],["#ff7be5","#c084fc"],["#ff4ecd","#c084fc"]].map(([c1,c2],gi) => (
+              <linearGradient key={gi} id={`vg${gi}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={c1} stopOpacity="0.4" />
+                <stop offset="100%" stopColor={c2} stopOpacity="0.4" />
+              </linearGradient>
+            ))}
+          </defs>
+          {/* lines: [0→Community x14 y44] [1→Innovation x74 y28] [2→Equity x62 y72] [3→Sustainability x20 y78] */}
+          {([[14,44,74,28,0],[14,44,62,72,1],[14,44,20,78,2],[74,28,62,72,3],[74,28,20,78,4],[62,72,20,78,5]] as [number,number,number,number,number][]).map(([x1,y1,x2,y2,gi],li) => (
+            <line key={li} x1={x1} y1={y1} x2={x2} y2={y2} stroke={`url(#vg${gi})`} strokeWidth="0.1"
+              style={{ animation: `line-pulse-${li % 4} ${3.2 + li * 0.5}s ease-in-out infinite`, animationDelay: `${li * 0.4}s`, opacity: 0.28 }} />
+          ))}
+        </svg>
+
+        {/* Value nodes */}
+        {([
+          { title: "Community",     desc: "We center the people most impacted by economic inequity and build from the ground up.",       x: 14, y: 44, color: "#ff4ecd", size: 18, dur: 4.2, delay: "0s",   side: "right" },
+          { title: "Innovation",    desc: "Fresh frameworks and bold thinking applied to age-old economic challenges.",                   x: 74, y: 28, color: "#d066ff", size: 14, dur: 5.1, delay: "1.1s", side: "left"  },
+          { title: "Equity",        desc: "Economic opportunity should be equally accessible — we actively dismantle barriers.",          x: 62, y: 72, color: "#ff7be5", size: 16, dur: 4.7, delay: "2.2s", side: "left"  },
+          { title: "Sustainability", desc: "Every strategy we craft is built to last beyond any single project or funding cycle.",        x: 20, y: 78, color: "#c084fc", size: 13, dur: 5.5, delay: "0.6s", side: "right" },
+        ] as { title:string; desc:string; x:number; y:number; color:string; size:number; dur:number; delay:string; side:string }[]).map((v, i) => {
+          const isHov = hoveredValue === i;
+          const isLeft = v.side === "left";
+          return (
+            <div key={i} data-testid={`value-${i}`} style={{ position: "absolute", left: `${v.x}%`, top: `${v.y}%`, transform: "translate(-50%,-50%)", zIndex: 4 }}>
+              <div style={{ animation: `node-orbit ${v.dur}s ease-in-out infinite`, animationDelay: v.delay }}>
+                {/* Pulse ring */}
+                <div style={{ position: "absolute", inset: `-${v.size}px`, borderRadius: "50%", border: `1px solid ${v.color}`, animation: `pulse-ring-out ${v.dur * 0.7}s ease-out infinite`, animationDelay: v.delay, pointerEvents: "none" }} />
+                {/* Orb */}
+                <button
+                  onMouseEnter={() => setHoveredValue(i)}
+                  onMouseLeave={() => setHoveredValue(null)}
+                  style={{
+                    width: `${v.size * 2}px`, height: `${v.size * 2}px`, borderRadius: "50%",
+                    background: `radial-gradient(circle at 36% 32%, white 0%, ${v.color} 28%, ${v.color}99 65%, ${v.color}33 100%)`,
+                    boxShadow: isHov ? `0 0 ${v.size*2.5}px ${v.color}, 0 0 ${v.size*6}px ${v.color}44` : `0 0 ${v.size}px ${v.color}cc, 0 0 ${v.size*2.5}px ${v.color}22`,
+                    transform: isHov ? "scale(1.5)" : "scale(1)",
+                    transition: "all 0.36s cubic-bezier(0.34,1.56,0.64,1)",
+                    border: "none", cursor: "default", display: "flex", alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  <div style={{ width: `${v.size * 0.35}px`, height: `${v.size * 0.35}px`, borderRadius: "50%", background: "rgba(255,255,255,0.95)", boxShadow: "0 0 8px #fff" }} />
+                </button>
+                {/* Label — always visible, offset to the side */}
+                <div style={{
+                  position: "absolute", top: "50%", transform: "translateY(-50%)",
+                  [isLeft ? "right" : "left"]: `${v.size * 2 + 14}px`,
+                  whiteSpace: "nowrap", textAlign: isLeft ? "right" : "left", pointerEvents: "none",
+                }}>
+                  <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(17px, 2.2vw, 26px)", fontWeight: 400, color: isHov ? v.color : "rgba(255,255,255,0.82)", transition: "color 0.3s ease", margin: 0, lineHeight: 1.2 }}>
+                    {v.title}
+                  </p>
+                  {/* Description — fades in on hover below the title */}
+                  <p style={{
+                    fontSize: "11.5px", color: "rgba(255,255,255,0.48)", lineHeight: 1.75, maxWidth: "190px",
+                    marginTop: "6px",
+                    opacity: isHov ? 1 : 0,
+                    transform: isHov ? "translateY(0)" : "translateY(6px)",
+                    transition: "all 0.3s ease",
+                    textAlign: isLeft ? "right" : "left",
+                  }}>
+                    {v.desc}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       {/* ── IMPACT STATS ─────────────────────────── */}
@@ -527,49 +596,138 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── SERVICES ────────────────────────────── */}
-      <section className="py-28 px-6 relative overflow-hidden" id="services" data-testid="section-services"
-        style={{ background: "linear-gradient(180deg, #0f0a1f 0%, #1a0f38 60%, #0f0a1f 100%)" }}>
-        <div className="orb" style={{ width: "600px", height: "600px", background: "rgba(208,102,255,0.06)", top: "-200px", left: "-150px", animationDuration: "17s" }} />
-        <div className="orb" style={{ width: "400px", height: "400px", background: "rgba(255,78,205,0.05)", bottom: "-100px", right: "-80px", animationDuration: "23s", animationDelay: "-8s" }} />
-        <div className="max-w-7xl mx-auto relative">
-          <div className="text-center mb-16">
-            <p className="reveal text-xs tracking-[0.45em] uppercase text-[#ff4ecd] mb-4 font-semibold">What We Do</p>
-            <h2 className="reveal reveal-d1 serif font-light text-white" style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}>
-              Our <span className="gold-text italic">Services</span>
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
-            {services.map((svc, i) => {
-              const Icon = svc.icon;
-              const delays = ["reveal-d1","reveal-d2","reveal-d3","reveal-d4","reveal-d5","reveal-d6"];
-              return (
-                <div key={i} data-testid={`service-card-${i}`}
-                  className={`reveal reveal-scale ${delays[i]} card-cinematic rounded-sm p-7 group cursor-pointer`}>
-                  {/* Number accent */}
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-11 h-11 rounded-sm flex items-center justify-center transition-all duration-500 group-hover:scale-110"
-                      style={{ background: "linear-gradient(135deg, rgba(255,78,205,0.15), rgba(208,102,255,0.1))", border: "1px solid rgba(255,78,205,0.25)" }}>
-                      <Icon size={18} className="text-[#ff4ecd]" />
-                    </div>
-                    <span className="text-[11px] font-light" style={{ color: "rgba(255,78,205,0.35)", fontVariantNumeric: "tabular-nums" }}>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+      {/* ── SERVICES — editorial typographic system ── */}
+      <section
+        id="services"
+        data-testid="section-services"
+        style={{
+          position: "relative",
+          padding: "120px 0 100px",
+          background: "linear-gradient(180deg, #0a061a 0%, #110830 50%, #0a061a 100%)",
+          overflow: "hidden",
+        }}
+      >
+        {/* Ambient orb */}
+        <div style={{ position: "absolute", width: "80vw", height: "80vw", maxWidth: "700px", maxHeight: "700px", borderRadius: "50%", top: "50%", left: "60%", transform: "translate(-50%,-50%)", background: "radial-gradient(circle, rgba(208,102,255,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
+
+        <div style={{ maxWidth: "1180px", margin: "0 auto", padding: "0 40px", position: "relative" }}>
+          {/* Two-column layout: left = title, right = description preview */}
+          <div style={{ display: "flex", gap: "80px", alignItems: "flex-start" }}>
+
+            {/* LEFT — Title block */}
+            <div style={{ width: "280px", flexShrink: 0, position: "sticky", top: "120px" }}>
+              <p style={{ fontSize: "9px", letterSpacing: "0.55em", textTransform: "uppercase", color: "#ff4ecd", marginBottom: "16px" }}>What We Do</p>
+              <h2 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(42px, 5vw, 68px)", fontWeight: 300, color: "#f5f0e8", lineHeight: 1, margin: "0 0 32px" }}>
+                Our{" "}
+                <em style={{ background: "linear-gradient(135deg, #ff4ecd, #ff7be5, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontStyle: "italic" }}>
+                  Services
+                </em>
+              </h2>
+              {/* Description box — changes on hover */}
+              <div style={{ minHeight: "120px" }}>
+                <p style={{
+                  fontSize: "13px", color: "rgba(255,255,255,0.5)", lineHeight: 1.85,
+                  opacity: hoveredSvc !== null ? 1 : 0,
+                  transform: hoveredSvc !== null ? "translateY(0)" : "translateY(8px)",
+                  transition: "all 0.35s ease",
+                }}>
+                  {hoveredSvc !== null ? services[hoveredSvc].description : ""}
+                </p>
+              </div>
+              <Link href="/services" data-testid="services-view-all" style={{
+                display: "inline-flex", alignItems: "center", gap: "8px", marginTop: "24px",
+                fontSize: "9.5px", letterSpacing: "0.3em", textTransform: "uppercase",
+                color: "#ff4ecd", textDecoration: "none", opacity: 0.75,
+                transition: "opacity 0.2s ease",
+              }}>
+                Explore the System <ArrowRight size={12} />
+              </Link>
+            </div>
+
+            {/* RIGHT — Service lines (editorial) */}
+            <div style={{ flex: 1, paddingTop: "12px" }}>
+              {services.map((svc, i) => {
+                const COLORS = ["#ff4ecd", "#d066ff", "#ff7be5", "#c084fc", "#e879f9", "#a78bfa"];
+                const OFFSETS = ["0px", "32px", "64px", "16px", "48px", "8px"];
+                const isHov = hoveredSvc === i;
+                return (
+                  <div
+                    key={i}
+                    data-testid={`service-line-${i}`}
+                    onMouseEnter={() => setHoveredSvc(i)}
+                    onMouseLeave={() => setHoveredSvc(null)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    {/* Thin separator line */}
+                    <div style={{
+                      height: "1px",
+                      background: isHov
+                        ? `linear-gradient(90deg, transparent, ${COLORS[i]}55, transparent)`
+                        : "rgba(255,255,255,0.06)",
+                      transition: "background 0.4s ease",
+                    }} />
+                    <Link href="/services" style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "18px",
+                      paddingLeft: OFFSETS[i],
+                      padding: `20px 0 20px ${OFFSETS[i]}`,
+                      textDecoration: "none",
+                      transition: "padding-left 0.35s ease",
+                    }}>
+                      {/* Glowing dot */}
+                      <div style={{
+                        width: isHov ? "10px" : "6px",
+                        height: isHov ? "10px" : "6px",
+                        borderRadius: "50%",
+                        background: COLORS[i],
+                        boxShadow: isHov ? `0 0 16px ${COLORS[i]}, 0 0 32px ${COLORS[i]}44` : `0 0 6px ${COLORS[i]}88`,
+                        flexShrink: 0,
+                        transition: "all 0.35s cubic-bezier(0.34,1.56,0.64,1)",
+                      }} />
+                      {/* Number */}
+                      <span style={{
+                        fontSize: "10px",
+                        color: isHov ? COLORS[i] : "rgba(255,255,255,0.2)",
+                        fontVariantNumeric: "tabular-nums",
+                        letterSpacing: "0.1em",
+                        flexShrink: 0,
+                        transition: "color 0.3s ease",
+                      }}>
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {/* Service name */}
+                      <span style={{
+                        fontFamily: "Cormorant Garamond, serif",
+                        fontSize: "clamp(22px, 3.5vw, 38px)",
+                        fontWeight: 300,
+                        color: isHov ? "#ffffff" : "rgba(255,255,255,0.55)",
+                        letterSpacing: "-0.01em",
+                        lineHeight: 1,
+                        transition: "color 0.3s ease",
+                      }}>
+                        {svc.title}
+                      </span>
+                      {/* Arrow — visible on hover */}
+                      <ArrowRight
+                        size={18}
+                        style={{
+                          marginLeft: "auto",
+                          color: COLORS[i],
+                          opacity: isHov ? 1 : 0,
+                          transform: isHov ? "translateX(0)" : "translateX(-8px)",
+                          transition: "all 0.3s ease",
+                          flexShrink: 0,
+                        }}
+                      />
+                    </Link>
                   </div>
-                  <h3 className="serif text-lg font-medium text-white mb-3">{svc.title}</h3>
-                  <p className="text-sm leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.55)" }}>{svc.description}</p>
-                  <Link href="/services" className="inline-flex items-center gap-2 text-xs tracking-widest uppercase text-[#ff7be5] font-medium transition-all duration-300 group-hover:gap-3">
-                    Learn More <ArrowRight size={13} />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-          <div className="reveal text-center">
-            <Link href="/services" data-testid="services-view-all"
-              className="btn-outline-gold px-9 py-4 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-              View All Services <ArrowRight size={14} />
-            </Link>
+                );
+              })}
+              {/* Final separator */}
+              <div style={{ height: "1px", background: "rgba(255,255,255,0.06)" }} />
+            </div>
+
           </div>
         </div>
       </section>
