@@ -3,6 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { fulfillTicketOrder } from "./ticketService";
 import { getUncachableStripeClient } from "./stripeClient";
+import { registerAdminRoutes } from "./adminRoutes";
 import { z } from "zod";
 
 async function getSendGrid() {
@@ -48,6 +49,9 @@ const createCheckoutSchema = z.object({
 });
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+
+  /* ── Admin routes ────────────────────────────────── */
+  registerAdminRoutes(app);
 
   /* ── GET /test-email ─────────────────────────────── */
   app.get("/test-email", async (_req, res) => {

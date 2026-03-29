@@ -18,6 +18,8 @@ import TicketSuccess from "@/pages/TicketSuccess";
 import Ebooks from "@/pages/Ebooks";
 import Contact from "@/pages/Contact";
 import BookACall from "@/pages/BookACall";
+import Admin from "@/pages/Admin";
+import AdminLogin from "@/pages/AdminLogin";
 
 function Router() {
   return (
@@ -35,6 +37,8 @@ function Router() {
       <Route path="/ebooks" component={Ebooks} />
       <Route path="/contact" component={Contact} />
       <Route path="/book-a-call" component={BookACall} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );

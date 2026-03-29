@@ -3,7 +3,7 @@ import { pgTable, text, varchar, integer, timestamp, boolean } from "drizzle-orm
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-/* ── Users ─────────────────────────────────────── */
+/* ── Users (ticket buyers) ─────────────────────── */
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
@@ -23,14 +23,14 @@ export const tickets = pgTable("tickets", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
   eventId: text("event_id").notNull().default("powered-by-purpose-2026"),
-  tier: text("tier").notNull(),  // "General" | "VIP" | "Patron"
+  tier: text("tier").notNull(),
   quantity: integer("quantity").notNull().default(1),
-  totalPaid: integer("total_paid").notNull(),  // in cents
+  totalPaid: integer("total_paid").notNull(),
   stripeSessionId: text("stripe_session_id"),
   stripePaymentIntentId: text("stripe_payment_intent_id"),
-  qrCode: text("qr_code"),        // base64 PNG of QR code
-  qrCodeData: text("qr_code_data"), // the string encoded in the QR
-  status: text("status").notNull().default("pending"), // pending | paid | cancelled | refunded
+  qrCode: text("qr_code"),
+  qrCodeData: text("qr_code_data"),
+  status: text("status").notNull().default("pending"),
   organization: text("organization"),
   emailSent: boolean("email_sent").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -39,3 +39,51 @@ export const tickets = pgTable("tickets", {
 export const insertTicketSchema = createInsertSchema(tickets).omit({ id: true, createdAt: true });
 export type InsertTicket = z.infer<typeof insertTicketSchema>;
 export type Ticket = typeof tickets.$inferSelect;
+
+/* ── Admin Users ───────────────────────────────── */
+export const adminUsers = pgTable("admin_users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type AdminUser = typeof adminUsers.$inferSelect;
+
+/* ── Blog Posts ────────────────────────────────── */
+export const blogPosts = pgTable("blog_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  excerpt: text("excerpt"),
+  content: text("content").notNull(),
+  author: text("author").default("V Powered Brands"),
+  status: text("status").notNull().default("draft"),
+  tags: text("tags"),
+  imageUrl: text("image_url"),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertBlogPostSchema = createInsertSchema(blogPosts).omit({ id: true, createdAt: true });
+export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
+export type BlogPost = typeof blogPosts.$inferSelect;
+
+/* ── Events ────────────────────────────────────── */
+export const events = pgTable("events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  date: text("date").notNull(),
+  time: text("time"),
+  location: text("location"),
+  description: text("description"),
+  capacity: integer("capacity"),
+  ticketUrl: text("ticket_url"),
+  status: text("status").notNull().default("draft"),
+  imageUrl: text("image_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertEventSchema = createInsertSchema(events).omit({ id: true, createdAt: true });
+export type InsertEvent = z.infer<typeof insertEventSchema>;
+export type Event = typeof events.$inferSelect;

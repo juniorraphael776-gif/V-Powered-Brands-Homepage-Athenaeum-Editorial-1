@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import session from "express-session";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
@@ -10,6 +11,13 @@ const httpServer = createServer(app);
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
+  }
+}
+
+declare module "express-session" {
+  interface SessionData {
+    adminId?: string;
+    adminUsername?: string;
   }
 }
 
@@ -30,6 +38,18 @@ app.post(
     }
   }
 );
+
+/* ── Session middleware ───────────────────────────── */
+app.use(session({
+  secret: process.env.SESSION_SECRET || "vpowered-admin-secret-2026",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 24 * 60 * 60 * 1000, // 24h
+  },
+}));
 
 /* ── Standard middleware ─────────────────────────── */
 app.use(
@@ -65,7 +85,7 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      if (capturedJsonResponse) logLine += ` :: ${JSON.stringify(capturedJsonResponse).slice(0, 120)}`;
       log(logLine);
     }
   });
@@ -103,6 +123,8 @@ async function initStripe() {
   try {
     const { db } = await import("./db");
     const { sql } = await import("drizzle-orm");
+
+    /* Legacy users table (ensure columns exist) */
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -114,18 +136,17 @@ async function initStripe() {
         created_at TIMESTAMP DEFAULT NOW() NOT NULL
       )
     `);
-    /* Add columns that may be missing if the template users table already existed */
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS email TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
     await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()`);
-    /* Make legacy template columns nullable — ticket buyers are not app users */
     await db.execute(sql`ALTER TABLE users ALTER COLUMN username DROP NOT NULL`);
     await db.execute(sql`ALTER TABLE users ALTER COLUMN password DROP NOT NULL`);
-    /* Ensure email uniqueness index exists */
     await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL`);
+
+    /* Tickets */
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS tickets (
         id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -144,7 +165,66 @@ async function initStripe() {
         created_at TIMESTAMP DEFAULT NOW() NOT NULL
       )
     `);
+
+    /* Admin users */
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS admin_users (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT NOW() NOT NULL
+      )
+    `);
+
+    /* Blog posts */
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS blog_posts (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        title TEXT NOT NULL,
+        slug TEXT NOT NULL UNIQUE,
+        excerpt TEXT,
+        content TEXT NOT NULL,
+        author TEXT DEFAULT 'V Powered Brands',
+        status TEXT NOT NULL DEFAULT 'draft',
+        tags TEXT,
+        image_url TEXT,
+        published_at TIMESTAMP,
+        created_at TIMESTAMP DEFAULT NOW() NOT NULL
+      )
+    `);
+
+    /* Events */
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS events (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        name TEXT NOT NULL,
+        date TEXT NOT NULL,
+        time TEXT,
+        location TEXT,
+        description TEXT,
+        capacity INTEGER,
+        ticket_url TEXT,
+        status TEXT NOT NULL DEFAULT 'draft',
+        image_url TEXT,
+        created_at TIMESTAMP DEFAULT NOW() NOT NULL
+      )
+    `);
+
     log("Database tables ready", "db");
+
+    /* Seed admin user if none exists */
+    const bcryptMod = await import("bcryptjs");
+    const bcrypt = bcryptMod.default || bcryptMod;
+    const existing = await db.execute(sql`SELECT id FROM admin_users LIMIT 1`);
+    if (existing.rows.length === 0) {
+      const DEFAULT_PASSWORD = "vpowered2026";
+      const hash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
+      await db.execute(sql`
+        INSERT INTO admin_users (username, password_hash)
+        VALUES ('admin', ${hash})
+      `);
+      log(`Admin seeded — username: admin / password: ${DEFAULT_PASSWORD}`, "admin");
+    }
   } catch (err: any) {
     console.error("[db] Failed to create tables:", err.message);
   }
