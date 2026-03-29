@@ -265,10 +265,7 @@ h1, h2, h3, .serif {
   opacity: 0.35;
 }
 
-.nav-blur {
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
+/* nav blur handled via inline styles */
 
 /* ─── Glow Effects ───────────────────────────── */
 
