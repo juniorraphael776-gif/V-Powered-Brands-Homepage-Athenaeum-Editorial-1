@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { useEffect, useState } from "react";
+import heroVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
   TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText,
@@ -106,27 +107,30 @@ function GlobeHero() {
 
       {/* Video fade-in overlay */}
       <div className={`absolute inset-0 rounded-2xl overflow-hidden transition-all duration-[1500ms] ${
-        videoReady ? "opacity-100" : "opacity-0"
+        videoReady ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1c1238] to-[#0f0a1f] flex flex-col items-center justify-center">
-          <div className="absolute inset-0 opacity-30"
-            style={{ background: "radial-gradient(ellipse at center, rgba(255,78,205,0.3) 0%, transparent 70%)" }} />
-          <div className="relative z-10 text-center px-8">
-            <div className="w-16 h-16 rounded-full border-2 border-[#ff4ecd]/40 flex items-center justify-center mx-auto mb-5 pink-glow">
-              <span className="serif text-3xl gold-text font-light">V</span>
-            </div>
-            <p className="text-xs tracking-[0.5em] uppercase text-[#ff7be5]/80 mb-3">Boston, Massachusetts</p>
-            <p className="serif text-2xl font-light text-white mb-2">A Movement Begins Here</p>
-            <p className="text-xs text-white/50 leading-relaxed max-w-xs mx-auto">
-              V Powered Brands · Economic Development · Community · Impact
-            </p>
-            <div className="flex gap-3 justify-center mt-6">
-              <div className="h-px w-10 bg-[#ff4ecd]/50 self-center" />
-              <span className="text-[10px] tracking-[0.4em] text-[#ff4ecd]/70 uppercase">Est. 2026</span>
-              <div className="h-px w-10 bg-[#ff4ecd]/50 self-center" />
-            </div>
+        <video
+          src={heroVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        {/* Overlay gradient on video */}
+        <div className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, rgba(15,10,31,0.35) 0%, rgba(15,10,31,0.1) 50%, rgba(15,10,31,0.5) 100%)" }} />
+        {/* Bottom label */}
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-center">
+          <div className="flex items-center gap-3 justify-center">
+            <div className="h-px w-8 bg-[#ff4ecd]/60" />
+            <span className="text-[10px] tracking-[0.5em] uppercase text-white/80 font-medium">Boston, MA</span>
+            <div className="h-px w-8 bg-[#ff4ecd]/60" />
           </div>
         </div>
+        {/* Pink corner glow */}
+        <div className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full"
+          style={{ background: "radial-gradient(circle, rgba(255,78,205,0.3) 0%, transparent 70%)", filter: "blur(20px)" }} />
       </div>
 
       {/* Phase label */}
@@ -200,14 +204,27 @@ export default function Home() {
 
       {/* ── HERO ───────────────────────────────── */}
       <section className="relative min-h-screen flex items-center overflow-hidden" data-testid="section-hero">
-        {/* Background grid + glow */}
-        <div className="absolute inset-0 bg-grid opacity-100" />
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(255,78,205,0.12) 0%, transparent 60%)", filter: "blur(60px)" }} />
-          <div className="absolute bottom-1/4 right-1/3 w-[400px] h-[400px] rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(208,102,255,0.1) 0%, transparent 60%)", filter: "blur(80px)" }} />
-        </div>
+        {/* Full-screen background video */}
+        <video
+          src={heroVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ opacity: 0.45 }}
+        />
+
+        {/* Gradient overlays for legibility */}
+        <div className="absolute inset-0"
+          style={{ background: "linear-gradient(135deg, rgba(15,10,31,0.92) 0%, rgba(15,10,31,0.7) 40%, rgba(15,10,31,0.5) 100%)" }} />
+        <div className="absolute inset-0"
+          style={{ background: "radial-gradient(ellipse at top left, rgba(255,78,205,0.12) 0%, transparent 55%)" }} />
+        <div className="absolute inset-0 bg-grid opacity-50" />
+
+        {/* Pink ambient glow */}
+        <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(255,78,205,0.1) 0%, transparent 65%)", filter: "blur(60px)" }} />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-16 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[calc(100vh-7rem)]">
@@ -225,7 +242,7 @@ export default function Home() {
                 <span className="block gold-text italic">Build Futures.</span>
               </h1>
               <p className="text-base leading-relaxed mb-10 animate-fade-up"
-                style={{ color: "rgba(255,255,255,0.65)", maxWidth: "480px", animationDelay: "0.3s" }}>
+                style={{ color: "rgba(255,255,255,0.7)", maxWidth: "480px", animationDelay: "0.3s" }}>
                 Unlock economic potential. Build sustainable communities. Create lasting impact.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 animate-fade-up" style={{ animationDelay: "0.45s" }}>
@@ -242,14 +259,14 @@ export default function Home() {
                 {["100% Purpose Driven", "Boston Based", "Community Led"].map((tag, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <div className="w-1 h-1 rounded-full bg-[#ff4ecd]" />
-                    <span className="text-[10px] tracking-[0.3em] uppercase" style={{ color: "rgba(255,255,255,0.4)" }}>{tag}</span>
+                    <span className="text-[10px] tracking-[0.3em] uppercase" style={{ color: "rgba(255,255,255,0.45)" }}>{tag}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* RIGHT — Globe */}
-            <div className="relative h-[480px] lg:h-[560px] animate-fade-in" style={{ animationDelay: "0.2s" }}>
+            {/* RIGHT — Globe animation on top of video */}
+            <div className="relative h-[480px] lg:h-[560px] animate-fade-in hidden lg:block" style={{ animationDelay: "0.2s" }}>
               <GlobeHero />
             </div>
           </div>
@@ -257,7 +274,7 @@ export default function Home() {
 
         {/* Scroll indicator */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-float">
-          <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: "rgba(255,255,255,0.3)" }}>Scroll</span>
+          <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: "rgba(255,255,255,0.4)" }}>Scroll</span>
           <div className="w-px h-8 bg-gradient-to-b from-[#ff4ecd] to-transparent" />
         </div>
       </section>
