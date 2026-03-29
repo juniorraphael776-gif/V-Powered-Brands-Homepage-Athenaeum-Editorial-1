@@ -253,19 +253,7 @@ export default function Tickets() {
                 )}
 
                 {/* Form */}
-                {submitted ? (
-                  <div style={{ textAlign: "center", padding: "24px 0" }}>
-                    <CheckCircle2 size={40} style={{ color: selColor || "#ff4ecd", margin: "0 auto 16px" }} />
-                    <h3 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "26px", fontWeight: 300, color: "#f5f0e8", marginBottom: "10px" }}>
-                      You're In!
-                    </h3>
-                    <p style={{ fontSize: "12.5px", color: "rgba(255,255,255,0.5)", lineHeight: 1.7 }}>
-                      A confirmation has been sent to <strong style={{ color: "rgba(255,255,255,0.75)" }}>{form.email}</strong>.<br />
-                      We can't wait to see you May 21st.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} data-testid="ticket-purchase-form" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                <form onSubmit={handleSubmit} data-testid="ticket-purchase-form" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                     {/* First + Last name row */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
                       <div>
@@ -407,7 +395,6 @@ export default function Tickets() {
                       <span>· Refundable 14 days prior</span>
                     </p>
                   </form>
-                )}
               </div>
             </div>
           </div>
