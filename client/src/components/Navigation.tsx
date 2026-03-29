@@ -36,14 +36,16 @@ export function Navigation() {
       data-testid="navigation"
       className="fixed top-0 left-0 right-0 z-50"
       style={{
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
+        backdropFilter: isScrolled ? "blur(14px)" : "none",
+        WebkitBackdropFilter: isScrolled ? "blur(14px)" : "none",
         background: isScrolled
-          ? "rgba(10, 10, 20, 0.60)"
-          : "rgba(10, 10, 20, 0.25)",
-        borderBottom: "1px solid rgba(255,78,205,0.08)",
+          ? "rgba(15, 8, 35, 0.72)"
+          : "transparent",
+        borderBottom: isScrolled
+          ? "1px solid rgba(255,78,205,0.15)"
+          : "1px solid transparent",
         transition: "all 0.3s ease",
-        boxShadow: isScrolled ? "0 4px 24px rgba(0,0,0,0.3)" : "none",
+        boxShadow: isScrolled ? "0 4px 32px rgba(0,0,0,0.35)" : "none",
       }}
     >
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
