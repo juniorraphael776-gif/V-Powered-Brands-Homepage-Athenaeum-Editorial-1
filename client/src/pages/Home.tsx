@@ -220,7 +220,7 @@ export default function Home() {
                   </Link>
                   <Link href="/tickets" data-testid="hero-cta-tickets"
                     className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    <Ticket size={14} /> Participer à l'Évènement
+                    <Ticket size={14} /> Event Ticket
                   </Link>
                 </div>
               </div>
