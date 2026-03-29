@@ -319,13 +319,6 @@ function EventSlideshow() {
   );
 }
 
-const impactStats = [
-  { value: "50+", label: "Clients Served" },
-  { value: "$2M+", label: "Grants Secured" },
-  { value: "200+", label: "Attendees Reached" },
-  { value: "95%", label: "Client Satisfaction" },
-];
-
 /* ── Component ────────────────────────────────── */
 
 export default function Home() {
@@ -571,29 +564,6 @@ export default function Home() {
             </div>
           );
         })}
-      </section>
-
-      {/* ── IMPACT STATS ─────────────────────────── */}
-      <section className="py-20 px-6 relative overflow-hidden" data-testid="section-stats"
-        style={{ background: "linear-gradient(135deg, #14083a 0%, #1a0f38 50%, #0f0a1f 100%)" }}>
-        <div className="orb" style={{ width: "700px", height: "300px", background: "rgba(255,78,205,0.06)", top: "50%", left: "50%", transform: "translate(-50%,-50%)", animationDuration: "20s" }} />
-        {/* Horizontal rule top */}
-        <div className="absolute top-0 left-0 right-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(255,78,205,0.3), transparent)" }} />
-        {/* Horizontal rule bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(208,102,255,0.25), transparent)" }} />
-        <div className="relative max-w-5xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10">
-            {impactStats.map((s, i) => {
-              const delays = ["reveal-d1", "reveal-d2", "reveal-d3", "reveal-d4"];
-              return (
-                <div key={i} data-testid={`stat-${i}`} className={`reveal ${delays[i]} text-center`}>
-                  <div className="stat-number mb-3" style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}>{s.value}</div>
-                  <p className="text-xs tracking-[0.35em] uppercase font-medium" style={{ color: "rgba(255,255,255,0.45)" }}>{s.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       </section>
 
       {/* ── SERVICES — editorial typographic system ── */}
