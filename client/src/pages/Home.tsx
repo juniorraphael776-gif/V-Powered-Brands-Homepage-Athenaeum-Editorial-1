@@ -13,23 +13,33 @@ import {
 /* ── Cinematic two-video hero ─────────────────── */
 function CinematicHero({ children }: { children: React.ReactNode }) {
   const [bostonVisible, setBostonVisible] = useState(false);
-  const [textVisible, setTextVisible] = useState(false);
   const globeRef = useRef<HTMLVideoElement>(null);
   const bostonRef = useRef<HTMLVideoElement>(null);
+
+  const switchToBoston = () => {
+    setBostonVisible(true);
+    if (bostonRef.current) {
+      bostonRef.current.play().catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe) return;
 
+    // Fallback: switch after 14s in case video doesn't fire "ended"
+    const fallback = setTimeout(switchToBoston, 14000);
+
     const handleEnd = () => {
-      setBostonVisible(true);
-      bostonRef.current?.play();
-      const t = setTimeout(() => setTextVisible(true), 600);
-      return () => clearTimeout(t);
+      clearTimeout(fallback);
+      switchToBoston();
     };
 
     globe.addEventListener("ended", handleEnd);
-    return () => globe.removeEventListener("ended", handleEnd);
+    return () => {
+      globe.removeEventListener("ended", handleEnd);
+      clearTimeout(fallback);
+    };
   }, []);
 
   return (
@@ -41,8 +51,12 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
         autoPlay
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ease-in-out"
-        style={{ opacity: bostonVisible ? 0 : 1, filter: bostonVisible ? "blur(4px)" : "none" }}
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{
+          opacity: bostonVisible ? 0 : 1,
+          filter: bostonVisible ? "blur(6px)" : "none",
+          transition: "opacity 1.2s ease-in-out, filter 1.2s ease-in-out"
+        }}
       />
 
       {/* VIDEO 2 — Boston drone (fades in, loops) */}
@@ -52,38 +66,50 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
         muted
         loop
         playsInline
-        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ease-in-out"
-        style={{ opacity: bostonVisible ? 1 : 0 }}
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{
+          opacity: bostonVisible ? 1 : 0,
+          transition: "opacity 1.2s ease-in-out"
+        }}
       />
 
-      {/* Dark gradient overlay (always visible for readability) */}
+      {/* Dark gradient overlay — heavier on globe phase for clean look */}
       <div className="absolute inset-0 pointer-events-none"
-        style={{ background: "linear-gradient(105deg, rgba(15,10,31,0.88) 0%, rgba(15,10,31,0.6) 45%, rgba(15,10,31,0.3) 100%)" }} />
+        style={{
+          background: bostonVisible
+            ? "linear-gradient(105deg, rgba(15,10,31,0.82) 0%, rgba(15,10,31,0.52) 50%, rgba(15,10,31,0.25) 100%)"
+            : "linear-gradient(105deg, rgba(15,10,31,0.6) 0%, rgba(15,10,31,0.4) 50%, rgba(15,10,31,0.2) 100%)",
+          transition: "background 1.2s ease-in-out"
+        }} />
 
-      {/* Pink glow accents */}
+      {/* Pink glow accent */}
       <div className="absolute inset-0 pointer-events-none"
-        style={{ background: "radial-gradient(ellipse at 15% 60%, rgba(255,78,205,0.14) 0%, transparent 55%)" }} />
+        style={{ background: "radial-gradient(ellipse at 15% 60%, rgba(255,78,205,0.13) 0%, transparent 55%)" }} />
 
       {/* Grid texture */}
-      <div className="absolute inset-0 bg-grid opacity-30 pointer-events-none" />
+      <div className="absolute inset-0 bg-grid opacity-25 pointer-events-none" />
 
-      {/* TEXT OVERLAY — fades in with Boston video */}
-      <div className={`absolute inset-0 flex items-center pointer-events-none transition-all duration-[1000ms] ${
-        textVisible ? "opacity-100" : "opacity-0"
-      }`} style={{ transform: textVisible ? "translateY(0)" : "translateY(24px)" }}>
+      {/* TEXT OVERLAY — visible immediately, brightens after Boston appears */}
+      <div className="absolute inset-0 flex flex-col justify-center pointer-events-none"
+        style={{
+          opacity: bostonVisible ? 1 : 0,
+          transform: bostonVisible ? "translateY(0)" : "translateY(20px)",
+          transition: "opacity 1s ease-in-out 0.3s, transform 1s ease-in-out 0.3s"
+        }}>
         {children}
       </div>
 
       {/* Progress dots */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
-        <div className={`rounded-full transition-all duration-700 ${!bostonVisible ? "w-5 h-1.5 bg-[#ff4ecd]" : "w-1.5 h-1.5 bg-white/30"}`} />
-        <div className={`rounded-full transition-all duration-700 ${bostonVisible ? "w-5 h-1.5 bg-[#ff4ecd]" : "w-1.5 h-1.5 bg-white/30"}`} />
+        <div className="rounded-full transition-all duration-700"
+          style={{ width: !bostonVisible ? "20px" : "6px", height: "6px", background: !bostonVisible ? "#ff4ecd" : "rgba(255,255,255,0.3)" }} />
+        <div className="rounded-full transition-all duration-700"
+          style={{ width: bostonVisible ? "20px" : "6px", height: "6px", background: bostonVisible ? "#ff4ecd" : "rgba(255,255,255,0.3)" }} />
       </div>
 
-      {/* Scroll hint — show after boston appears */}
-      <div className={`absolute bottom-8 right-8 flex flex-col items-center gap-2 transition-opacity duration-[800ms] z-10 ${
-        textVisible ? "opacity-100" : "opacity-0"
-      }`}>
+      {/* Scroll hint */}
+      <div className="absolute bottom-8 right-8 flex flex-col items-center gap-2 z-10"
+        style={{ opacity: bostonVisible ? 1 : 0, transition: "opacity 0.8s ease-in-out" }}>
         <span className="text-[10px] tracking-[0.4em] uppercase" style={{ color: "rgba(255,255,255,0.4)" }}>Scroll</span>
         <div className="w-px h-8 bg-gradient-to-b from-[#ff4ecd] to-transparent" />
       </div>
@@ -149,10 +175,10 @@ export default function Home() {
       <Navigation />
 
       {/* ── HERO ───────────────────────────────── */}
-      <section className="relative min-h-screen overflow-hidden" data-testid="section-hero">
+      <section className="relative h-screen overflow-hidden" data-testid="section-hero">
         <CinematicHero>
           {/* Text content — rendered inside CinematicHero's overlay */}
-          <div className="max-w-7xl mx-auto px-6 pt-28 w-full pointer-events-auto">
+          <div className="max-w-7xl mx-auto px-6 w-full pointer-events-auto">
             <div className="max-w-2xl">
               <span className="text-xs tracking-[0.6em] uppercase font-medium mb-6 block" style={{ color: "#ff4ecd" }}>
                 Economic Development · Boston, MA
