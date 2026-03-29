@@ -66,7 +66,7 @@ const tiers = [
 const TIER_COLORS = ["#ff4ecd", "#d066ff", "#ff7be5"];
 
 export default function Tickets() {
-  const [selectedTier, setSelectedTier] = useState<number | null>(null);
+  const [selectedTier, setSelectedTier] = useState<number>(0);
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "", quantity: "1", organization: "",
   });
@@ -74,7 +74,7 @@ export default function Tickets() {
 
   const checkoutMutation = useMutation({
     mutationFn: async () => {
-      const tierName = selectedTier !== null ? tiers[selectedTier].name : "General";
+      const tierName = tiers[selectedTier].name;
       const res = await fetch("/api/tickets/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -103,15 +103,11 @@ export default function Tickets() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setCheckoutError(null);
-    if (selectedTier === null) {
-      setCheckoutError("Please select a ticket tier before continuing.");
-      return;
-    }
     checkoutMutation.mutate();
   };
 
-  const sel = selectedTier !== null ? tiers[selectedTier] : null;
-  const selColor = selectedTier !== null ? TIER_COLORS[selectedTier] : "#ff4ecd";
+  const sel = tiers[selectedTier];
+  const selColor = TIER_COLORS[selectedTier];
 
   return (
     <div style={{ background: "#0a061a", minHeight: "100vh" }}>
@@ -208,6 +204,7 @@ export default function Tickets() {
                   {tiers.map((tier, i) => (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => setSelectedTier(i)}
                       data-testid={`ticket-tier-${i}`}
                       style={{
