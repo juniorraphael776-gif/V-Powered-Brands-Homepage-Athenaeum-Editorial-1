@@ -86,7 +86,7 @@ export function registerAdminRoutes(app: Express) {
   app.get("/api/admin/tickets", requireAdmin, async (req, res) => {
     try {
       const rows = await db.execute(sql`
-        SELECT t.*, u.first_name, u.last_name, u.email, u.phone, u.organization as user_org
+        SELECT t.*, u.first_name, u.last_name, u.email, u.phone
         FROM tickets t
         LEFT JOIN users u ON t.user_id = u.id
         ORDER BY t.created_at DESC
