@@ -3,7 +3,7 @@ import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Calendar, MapPin, Download, ArrowRight, Ticket, CalendarPlus } from "lucide-react";
+import { CheckCircle2, Calendar, MapPin, Download, ArrowRight, Ticket, CalendarPlus, Smartphone } from "lucide-react";
 
 interface TicketData {
   ticket: {
@@ -201,6 +201,31 @@ export default function TicketSuccess() {
 
             {/* Actions */}
             <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+
+              {/* Add to Wallet — primary action */}
+              {data.ticket.qrCodeData && (
+                <Link
+                  href={`/ticket?token=${encodeURIComponent(data.ticket.qrCodeData)}`}
+                  data-testid="add-to-wallet"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "14px 28px",
+                    background: "linear-gradient(135deg,#ff4ecd,#d066ff)",
+                    border: "none",
+                    color: "#fff",
+                    fontSize: "9px",
+                    letterSpacing: "0.35em",
+                    textTransform: "uppercase",
+                    textDecoration: "none",
+                    fontWeight: 700,
+                  }}
+                >
+                  <Smartphone size={11} /> Add to Wallet
+                </Link>
+              )}
+
               {/* Add to Calendar — downloads .ics compatible with iPhone & Android */}
               {sessionId && (
                 <a
