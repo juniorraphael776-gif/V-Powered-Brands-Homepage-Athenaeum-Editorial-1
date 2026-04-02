@@ -61,6 +61,7 @@ export default function ValidateTicket() {
 
   /* ── Stop & clean up scanner ─────────────────────── */
   const stopScanner = useCallback(async () => {
+    /* 1. Stop html5-qrcode instance */
     try {
       if (scannerRef.current) {
         const s = scannerRef.current;
@@ -69,7 +70,17 @@ export default function ValidateTicket() {
         try { await s.clear(); } catch {}
       }
     } catch {}
-    /* Clear any DOM nodes html5-qrcode injected */
+    /* 2. Force-stop the raw MediaStream tracks so iOS/Safari releases the camera.
+          html5-qrcode's stop() sometimes leaves the track alive, which makes
+          the next getUserMedia() call fail with NotReadableError. */
+    try {
+      const vid = document.getElementById(QR_ID)?.querySelector("video") as HTMLVideoElement | null;
+      if (vid?.srcObject) {
+        (vid.srcObject as MediaStream).getTracks().forEach(t => t.stop());
+        vid.srcObject = null;
+      }
+    } catch {}
+    /* 3. Wipe the DOM so the next Html5Qrcode(id) starts clean */
     try { const el = document.getElementById(QR_ID); if (el) el.innerHTML = ""; } catch {}
   }, []);
 
@@ -130,34 +141,38 @@ export default function ValidateTicket() {
         experimentalFeatures: { useBarCodeDetectorIfSupported: true },
       });
 
-      await scannerRef.current.start(
-        {
-          facingMode: "environment",
-          /* High resolution = more pixels per QR module = readable from farther away */
-          width:  { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-        {
-          fps: 15,      /* 15 frames/s — faster reaction time after QR enters frame */
-          qrbox: 300,   /* larger box = wider field of view, catches QR at distance  */
-        },
-        /* onSuccess */
-        async (decoded: string) => {
-          if (didScan.current) return;   /* ignore duplicate fires */
-          didScan.current = true;
+      const scanConfig = {
+        fps: 15,    /* 15 frames/s — faster reaction time */
+        qrbox: 300, /* large box = detectable from farther away */
+      };
 
-          await stopScanner();
+      const onSuccess = async (decoded: string) => {
+        if (didScan.current) return;
+        didScan.current = true;
+        await stopScanner();
+        const token = (() => {
+          try { const u = new URL(decoded); const t = u.searchParams.get("token"); if (t) return t; } catch {}
+          return decoded.trim();
+        })();
+        await validate(token, loadPin() ?? pin);
+      };
 
-          const token = (() => {
-            try { const u = new URL(decoded); const t = u.searchParams.get("token"); if (t) return t; } catch {}
-            return decoded.trim();
-          })();
+      const onError = () => {}; /* fires every frame without a QR — ignore */
 
-          await validate(token, loadPin() ?? pin);
-        },
-        /* onError — fires every frame without a QR, just ignore */
-        () => {},
-      );
+      /* Try with 1280×720 first (good quality, widely supported).
+         If the device rejects that constraint, fall back to plain facingMode. */
+      try {
+        await scannerRef.current.start(
+          { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+          scanConfig, onSuccess, onError,
+        );
+      } catch {
+        /* Fallback — no resolution constraint, just request rear camera */
+        await scannerRef.current.start(
+          { facingMode: "environment" },
+          scanConfig, onSuccess, onError,
+        );
+      }
     } catch (err: any) {
       await stopScanner();
       const msg = ((err?.name ?? "") + " " + (err?.message ?? err?.toString() ?? "")).toLowerCase();
