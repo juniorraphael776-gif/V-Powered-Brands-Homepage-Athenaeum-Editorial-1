@@ -256,21 +256,119 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  /* ── GET /api/tickets/verify/:qrCodeData ─────────── */
-  app.get("/api/tickets/verify/:qrCodeData", async (req, res) => {
+  /* ── GET /api/tickets/verify/:token ──────────────── */
+  app.get("/api/tickets/verify/:token", async (req, res) => {
     try {
-      const result = await import("drizzle-orm").then(({ eq }) =>
-        import("@shared/schema").then(({ tickets }) =>
-          import("./db").then(({ db }) =>
-            db.select().from(tickets).where(eq(tickets.qrCodeData, req.params.qrCodeData))
-          )
-        )
-      );
-      const ticket = result[0];
-      if (!ticket) return res.status(404).json({ valid: false, error: "Ticket not found" });
-      return res.json({ valid: ticket.status === "paid", ticket: { id: ticket.id, tier: ticket.tier, status: ticket.status } });
+      const { db } = await import("./db");
+      const { eq, or } = await import("drizzle-orm");
+      const { tickets, users } = await import("@shared/schema");
+
+      const token = req.params.token;
+
+      const rows = await db
+        .select({ ticket: tickets, user: users })
+        .from(tickets)
+        .innerJoin(users, eq(tickets.userId, users.id))
+        .where(eq(tickets.qrCodeData, token));
+
+      if (rows.length === 0) {
+        return res.status(404).json({ status: "invalid", message: "Ticket not found" });
+      }
+
+      const { ticket, user } = rows[0];
+
+      if (ticket.status === "used") {
+        return res.json({
+          status: "used",
+          message: "Ticket already used",
+          ticket: {
+            id: ticket.id,
+            tier: ticket.tier,
+            quantity: ticket.quantity,
+            eventName: "Powered by Purpose: The Launch",
+          },
+          attendee: {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+          },
+        });
+      }
+
+      if (ticket.status === "paid") {
+        return res.json({
+          status: "valid",
+          message: "Valid ticket",
+          ticket: {
+            id: ticket.id,
+            tier: ticket.tier,
+            quantity: ticket.quantity,
+            eventName: "Powered by Purpose: The Launch",
+          },
+          attendee: {
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+          },
+        });
+      }
+
+      return res.status(400).json({ status: "invalid", message: "Ticket not paid" });
     } catch (err: any) {
-      return res.status(500).json({ valid: false, error: err.message });
+      return res.status(500).json({ status: "invalid", message: err.message });
+    }
+  });
+
+  /* ── POST /api/tickets/checkin/:token ─────────────── */
+  app.post("/api/tickets/checkin/:token", async (req, res) => {
+    // Require admin session OR staff PIN
+    const staffPin = process.env.STAFF_PIN;
+    const providedPin = req.headers["x-staff-pin"] || req.body?.staffPin;
+    const hasAdminSession = !!req.session?.adminId;
+    const hasPinAuth = staffPin && providedPin === staffPin;
+
+    if (!hasAdminSession && !hasPinAuth) {
+      return res.status(401).json({ error: "Unauthorized — admin session or staff PIN required" });
+    }
+
+    try {
+      const { db } = await import("./db");
+      const { eq } = await import("drizzle-orm");
+      const { tickets, users } = await import("@shared/schema");
+
+      const token = req.params.token;
+      const rows = await db
+        .select({ ticket: tickets, user: users })
+        .from(tickets)
+        .innerJoin(users, eq(tickets.userId, users.id))
+        .where(eq(tickets.qrCodeData, token));
+
+      if (rows.length === 0) {
+        return res.status(404).json({ success: false, error: "Ticket not found" });
+      }
+
+      const { ticket, user } = rows[0];
+
+      if (ticket.status === "used") {
+        return res.status(409).json({ success: false, error: "Already checked in" });
+      }
+
+      if (ticket.status !== "paid") {
+        return res.status(400).json({ success: false, error: "Ticket not valid for check-in" });
+      }
+
+      await db.update(tickets).set({ status: "used" }).where(eq(tickets.id, ticket.id));
+
+      console.log(`[checkin] ✅ ${user.firstName} ${user.lastName} (${ticket.tier}) checked in`);
+
+      return res.json({
+        success: true,
+        message: "Checked in successfully",
+        attendee: { firstName: user.firstName, lastName: user.lastName },
+        tier: ticket.tier,
+      });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err.message });
     }
   });
 

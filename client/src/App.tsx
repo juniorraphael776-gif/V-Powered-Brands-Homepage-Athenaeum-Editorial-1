@@ -21,6 +21,7 @@ import Contact from "@/pages/Contact";
 import BookACall from "@/pages/BookACall";
 import Admin from "@/pages/Admin";
 import AdminLogin from "@/pages/AdminLogin";
+import ValidateTicket from "@/pages/ValidateTicket";
 
 function Router() {
   usePageTracking();
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/book-a-call" component={BookACall} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={Admin} />
+      <Route path="/validate" component={ValidateTicket} />
       <Route component={NotFound} />
     </Switch>
   );
