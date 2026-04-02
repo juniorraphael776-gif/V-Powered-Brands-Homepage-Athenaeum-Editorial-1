@@ -1,0 +1,113 @@
+You are a senior frontend developer and UI/UX designer.
+
+Your task is to update an existing premium website (dark, cinematic, futuristic style) based on precise client feedback.
+
+IMPORTANT:
+- Do NOT break the design
+- Keep animations, gradients, and premium feel
+- Only apply the requested changes
+- Maintain clean spacing, hierarchy, and visual balance
+
+---------------------------------------
+GLOBAL RULES
+---------------------------------------
+
+- Keep the design centered and visually balanced
+- Maintain premium typography and spacing
+- Do not remove animations or visual depth
+- Preserve the overall aesthetic (Apple / futuristic tech style)
+
+---------------------------------------
+CHANGES TO APPLY
+---------------------------------------
+
+1. HERO SECTION:
+
+- Center the entire hero section content (text + buttons)
+- Remove the top label:
+  ❌ "Economic Development Consulting"
+
+- Keep:
+  ✔️ Main headline
+  ✔️ Subtext
+
+---------------------------------------
+
+2. BUTTONS (IMPORTANT):
+
+Remove the following buttons:
+❌ "Notre Vision"
+❌ "Event Ticket"
+
+Keep only:
+✔️ "Explore Services"
+✔️ "Join the Movement"
+
+Ensure:
+- Buttons are aligned properly
+- Spacing looks clean after removal
+
+---------------------------------------
+
+3. SECTION UPDATE:
+
+Replace the section titled:
+❌ "Our North Star"
+
+WITH:
+✔️ "Who We Are"
+
+---------------------------------------
+
+4. SERVICES CLEANUP:
+
+Remove:
+❌ "Grant Writing"
+
+---------------------------------------
+
+5. SERVICE CATEGORY UPDATE:
+
+Change:
+❌ "Workforce & Leadership"
+
+TO:
+✔️ "Workforce Development"
+
+---------------------------------------
+
+6. REMOVE FROM CONTENT:
+
+Delete all references to:
+❌ Leadership Training Programs
+❌ Executive Coaching
+❌ Mentorship
+
+---------------------------------------
+
+7. CONTENT CLEANUP:
+
+Update the service description to reflect ONLY:
+
+✔️ Workforce Development
+✔️ Skills Training
+✔️ Career Pathways
+✔️ Organizational Development
+
+Ensure the text still sounds premium and professional.
+
+---------------------------------------
+
+8. FINAL CHECK:
+
+- No broken layout
+- No empty gaps
+- Smooth transitions still working
+- Mobile responsiveness preserved
+- Visual hierarchy intact
+
+---------------------------------------
+
+GOAL:
+
+Keep the website looking like a premium tech company, but aligned strictly with the client’s real services and positioning.

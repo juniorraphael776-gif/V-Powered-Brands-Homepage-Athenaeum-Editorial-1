@@ -205,9 +205,8 @@ const services = [
   { icon: TrendingUp, title: "Economic Development Strategy", description: "Comprehensive growth strategies for communities, municipalities, and organizations." },
   { icon: Store, title: "Small Business Development", description: "End-to-end support from ideation to launch — and from launch to scale." },
   { icon: Palette, title: "Brand Strategy & Identity", description: "Premium brand architecture so you lead with clarity and undeniable authority." },
-  { icon: GraduationCap, title: "Workforce & Leadership Development", description: "Training and pipelines that equip people for the economy of tomorrow." },
+  { icon: GraduationCap, title: "Workforce Development", description: "Skills training, career pathways, and organizational development that equip people for tomorrow's economy." },
   { icon: HeartHandshake, title: "Community Engagement", description: "Authentic, culturally-competent strategies that build coalitions and lasting buy-in." },
-  { icon: FileText, title: "Grant Writing & Funding Access", description: "Expert proposal writing and funding navigation to secure capital for growth." },
 ];
 
 const ticketTiers = [
@@ -357,12 +356,7 @@ export default function Home() {
         <CinematicHero>
           {/* Text content — rendered inside CinematicHero's overlay */}
           <div className="max-w-7xl mx-auto px-6 w-full pointer-events-auto">
-            <div className="max-w-2xl">
-              {/* Eyebrow */}
-              <span className="text-xs tracking-[0.55em] uppercase font-semibold mb-5 block" style={{ color: "#ff4ecd" }}>
-                Economic Development Consulting
-              </span>
-
+            <div className="max-w-2xl mx-auto text-center">
               {/* Headline */}
               <h1 className="serif font-light leading-[0.95] mb-7 text-white"
                 style={{ fontSize: "clamp(3rem, 6.5vw, 6rem)" }}>
@@ -372,35 +366,21 @@ export default function Home() {
               </h1>
 
               {/* Description */}
-              <p className="text-base leading-relaxed mb-9"
+              <p className="text-base leading-relaxed mb-9 mx-auto"
                 style={{ color: "rgba(255,255,255,0.70)", maxWidth: "500px" }}>
                 V Powered Brands helps individuals, organizations, and communities unlock their economic potential — building sustainable pathways from the ground up.
               </p>
 
-              {/* Buttons — 2 rows of 2 */}
-              <div className="flex flex-col gap-3">
-                {/* Row 1 */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Link href="/services" data-testid="hero-cta-services"
-                    className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    Explore Services <ArrowRight size={14} />
-                  </Link>
-                  <Link href="/vision" data-testid="hero-cta-vision"
-                    className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    Notre Vision <ChevronRight size={14} />
-                  </Link>
-                </div>
-                {/* Row 2 */}
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Link href="/events" data-testid="hero-cta-movement"
-                    className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    Join the Movement <ChevronRight size={14} />
-                  </Link>
-                  <Link href="/tickets" data-testid="hero-cta-tickets"
-                    className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2">
-                    <Ticket size={14} /> Event Ticket
-                  </Link>
-                </div>
+              {/* Buttons — single centered row */}
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link href="/services" data-testid="hero-cta-services"
+                  className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2 justify-center">
+                  Explore Services <ArrowRight size={14} />
+                </Link>
+                <Link href="/events" data-testid="hero-cta-movement"
+                  className="btn-outline-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2 justify-center">
+                  Join the Movement <ChevronRight size={14} />
+                </Link>
               </div>
             </div>
           </div>
@@ -439,7 +419,7 @@ export default function Home() {
         <div className="orb" style={{ width: "300px", height: "300px", background: "rgba(255,78,205,0.05)", bottom: "10%", left: "5%", animationDuration: "22s", animationDelay: "-9s" }} />
 
         <div className="relative max-w-4xl mx-auto text-center">
-          <p className="reveal text-xs tracking-[0.55em] uppercase text-[#ff4ecd] mb-5 font-semibold">Our North Star</p>
+          <p className="reveal text-xs tracking-[0.55em] uppercase text-[#ff4ecd] mb-5 font-semibold">Who We Are</p>
           <h2 className="reveal reveal-d1 serif font-light text-white mb-10 leading-tight"
             style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)" }}>
             Powered by <span className="gold-text italic">Purpose</span>
