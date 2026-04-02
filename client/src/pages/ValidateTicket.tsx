@@ -123,11 +123,24 @@ export default function ValidateTicket() {
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
 
-      scannerRef.current = new Html5Qrcode(QR_ID, { verbose: false });
+      scannerRef.current = new Html5Qrcode(QR_ID, {
+        verbose: false,
+        /* Use the browser's native BarcodeDetector API when available
+           (Chrome 83+, Edge, Android WebView) — 2-3× faster than WASM */
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      });
 
       await scannerRef.current.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
+        {
+          facingMode: "environment",
+          /* High resolution = more pixels per QR module = readable from farther away */
+          width:  { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+        {
+          fps: 15,      /* 15 frames/s — faster reaction time after QR enters frame */
+          qrbox: 300,   /* larger box = wider field of view, catches QR at distance  */
+        },
         /* onSuccess */
         async (decoded: string) => {
           if (didScan.current) return;   /* ignore duplicate fires */
@@ -257,7 +270,7 @@ export default function ValidateTicket() {
 
       {/* Scan box corners + line */}
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 5 }}>
-        <div style={{ width: 250, height: 250, boxShadow: "0 0 0 9999px rgba(0,0,0,0.52)", borderRadius: 4, position: "relative" }}>
+        <div style={{ width: 300, height: 300, boxShadow: "0 0 0 9999px rgba(0,0,0,0.52)", borderRadius: 4, position: "relative" }}>
           {([["top","left"],["top","right"],["bottom","left"],["bottom","right"]] as const).map(([v,h]) => (
             <div key={v+h} style={{ position:"absolute", [v]:-2, [h]:-2, width:32, height:32,
               [`border${v[0].toUpperCase()+v.slice(1)}`]:"3px solid #4ade80",
@@ -365,7 +378,7 @@ function Styles() {
         0%   { top:0;   opacity:0 }
         6%   { opacity:1 }
         94%  { opacity:1 }
-        100% { top:246px; opacity:0 }
+        100% { top:296px; opacity:0 }
       }
       /* Hide html5-qrcode's own UI — keep only the video */
       #${QR_ID} > *:not(video) { display:none !important }
