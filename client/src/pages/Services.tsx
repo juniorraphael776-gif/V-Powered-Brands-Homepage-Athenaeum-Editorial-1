@@ -55,15 +55,15 @@ const NODES = [
   {
     id: 3, x: 41, y: 66, size: 16, color: "#c084fc",
     shortName: "Workforce",
-    title: "Workforce & Leadership",
+    title: "Workforce Development",
     description:
-      "Training programs, leadership pipelines, and workforce development solutions that equip individuals and teams for the economy of tomorrow. We design curricula and experiences that produce measurable skill growth and career advancement.",
+      "Comprehensive workforce development solutions that equip individuals and teams with the skills, pathways, and organizational structures needed to thrive in the economy of tomorrow. We design curricula and experiences that produce measurable growth.",
     includes: [
-      "Leadership Training Programs",
-      "Workforce Skills Curricula",
+      "Skills Training Programs",
       "Career Pathway Development",
-      "Organizational Capacity Building",
-      "Executive Coaching & Mentorship",
+      "Workforce Needs Assessment",
+      "Organizational Development",
+      "Employer Partnership Strategy",
     ],
     dur: 4.7, delay: "0.8s",
   },
@@ -82,29 +82,13 @@ const NODES = [
     ],
     dur: 5.5, delay: "1.7s",
   },
-  {
-    id: 5, x: 71, y: 84, size: 14, color: "#a78bfa",
-    shortName: "Grants",
-    title: "Grant Writing & Funding Access",
-    description:
-      "Expert grant writing, funding strategy, and resource navigation to help organizations secure the capital they need to grow. We've helped clients access federal, state, local, and private funding — and we know what funders are looking for.",
-    includes: [
-      "Grant Research & Identification",
-      "Proposal Writing & Editing",
-      "Federal & State Funding Navigation",
-      "Funder Relationship Strategy",
-      "Reporting & Compliance Support",
-    ],
-    dur: 4.3, delay: "2.6s",
-  },
 ];
 
 const CONNECTIONS: [number, number][] = [
   [0, 1], [0, 3], [0, 4],
-  [1, 2], [1, 5],
+  [1, 2],
   [2, 3],
-  [3, 4], [3, 5],
-  [2, 5], [4, 5],
+  [3, 4],
 ];
 
 /* ── Component ─────────────────────────────────────────────────── */
@@ -188,7 +172,7 @@ export default function Services() {
             transition: "all 1s ease 0.25s",
           }}
         >
-          Six interconnected disciplines — one living system
+          Five interconnected disciplines — one living system
         </p>
         <p
           style={{
