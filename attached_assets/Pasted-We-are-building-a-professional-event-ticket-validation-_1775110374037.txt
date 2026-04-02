@@ -1,0 +1,121 @@
+We are building a professional event ticket validation system (like Eventbrite check-in).
+
+CURRENT SITUATION:
+
+- QR scanner is implemented
+- Camera works (sometimes unstable)
+- QR codes are detected
+- BUT there is NO clear validation logic or user feedback
+
+PROBLEMS:
+
+1. Scanner detects QR but does not trigger a clear validation flow
+2. No instant feedback (user doesn’t know if ticket is valid or not)
+3. No proper connection between scanner → backend → result
+4. Ticket status is not reliably updated (valid → used)
+5. UX is confusing and not usable in real event conditions
+6. Sometimes scanner is slow or inconsistent
+
+GOAL:
+
+Create a COMPLETE and RELIABLE ticket validation system with real-time feedback.
+
+---
+
+IMPLEMENT THIS EXACT FLOW:
+
+1. SCAN EVENT:
+
+When a QR code is detected:
+- Extract the QR token
+- Immediately call backend API:
+
+fetch(`/validate?token=${token}`)
+
+---
+
+2. BACKEND VALIDATION LOGIC:
+
+In /validate route:
+
+- Find ticket by qr_token in database
+
+IF ticket does NOT exist:
+→ return { status: "invalid", message: "Invalid ticket" }
+
+IF ticket exists AND status = "used":
+→ return { status: "used", message: "Already used" }
+
+IF ticket exists AND status = "valid":
+→ update ticket status to "used"
+→ return { status: "valid", message: "Access granted" }
+
+---
+
+3. FRONTEND RESPONSE HANDLING:
+
+After API response:
+
+Display FULL SCREEN result:
+
+- GREEN screen → "ACCESS GRANTED"
+- RED screen → "INVALID TICKET"
+- ORANGE screen → "ALREADY USED"
+
+Include:
+- clear text
+- smooth animation
+- professional UI
+
+---
+
+4. SCANNER CONTROL:
+
+- Stop scanner immediately after successful scan
+- Prevent multiple scans firing at the same time
+- Add small delay (300–500ms) before restarting
+
+---
+
+5. AUTO RESET:
+
+After displaying result for 2–3 seconds:
+- Reset UI
+- Restart scanner automatically
+
+---
+
+6. PERFORMANCE IMPROVEMENTS:
+
+- Use fast scanning library (ZXing preferred)
+- Ensure rear camera is used (facingMode: environment)
+- Optimize scan area (not full screen)
+- Avoid re-rendering scanner component
+
+---
+
+7. UX IMPROVEMENTS:
+
+On successful scan:
+- Add vibration (mobile)
+- Add beep sound
+- Add green flash animation
+
+---
+
+8. ERROR HANDLING:
+
+If camera fails:
+- Show clear error message
+- Provide "Restart Camera" button
+
+---
+
+FINAL RESULT EXPECTED:
+
+- Instant scan (<1 second)
+- Clear validation feedback
+- Reliable ticket state updates
+- Smooth experience for real event staff
+
+This system must be usable in real-life event entry conditions.
