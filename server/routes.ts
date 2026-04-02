@@ -44,6 +44,25 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ── Admin routes ────────────────────────────────── */
   registerAdminRoutes(app);
 
+  /* ── POST /api/analytics ─ public event tracking ── */
+  app.post("/api/analytics", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { sql } = await import("drizzle-orm");
+      const { eventType, page, tier, sessionId } = req.body;
+      if (!eventType) return res.status(400).json({ error: "eventType required" });
+      const referrer = req.headers.referer || req.headers.referrer || null;
+      const userAgent = req.headers["user-agent"] || null;
+      await db.execute(sql`
+        INSERT INTO analytics_events (event_type, page, tier, session_id, referrer, user_agent)
+        VALUES (${eventType}, ${page || null}, ${tier || null}, ${sessionId || null}, ${referrer}, ${userAgent})
+      `);
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
   /* ── GET /test-email ─────────────────────────────── */
   app.get("/test-email", async (_req, res) => {
     const TO = "juniorraphael776@gmail.com";

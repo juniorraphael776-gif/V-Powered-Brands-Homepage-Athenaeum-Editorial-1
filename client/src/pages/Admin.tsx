@@ -7,7 +7,8 @@ import {
 import {
   LayoutDashboard, Ticket, Users, FileText, Calendar,
   LogOut, ChevronRight, Plus, Pencil, Trash2, X, Check,
-  TrendingUp, DollarSign, TicketCheck, UserCheck
+  TrendingUp, DollarSign, TicketCheck, UserCheck, BarChart2,
+  Eye, MousePointerClick, ShoppingCart, Percent
 } from "lucide-react";
 
 /* ── helpers ── */
@@ -483,9 +484,132 @@ function EventsSection() {
   );
 }
 
+/* ────────────────────────────── ANALYTICS ─── */
+function AnalyticsSection() {
+  const [data, setData] = useState<any>(null);
+  const [days, setDays] = useState(30);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/api/admin/analytics?days=${days}`)
+      .then(r => r.json())
+      .then(d => { setData(d); setLoading(false); });
+  }, [days]);
+
+  if (loading) return <p style={{ color: MUTED, padding: "40px" }}>Loading analytics…</p>;
+  if (!data) return null;
+
+  const PAGE_LABELS: Record<string, string> = {
+    "/": "Home", "/vision": "Vision", "/services": "Services",
+    "/events": "Events", "/projects": "Projects", "/blog": "Blog",
+    "/portfolio": "Portfolio", "/testimonials": "Testimonials",
+    "/tickets": "Tickets", "/contact": "Contact", "/ebooks": "Ebooks",
+    "/book-a-call": "Book a Call",
+  };
+
+  const pageViewData = (data.pageViews as any[]).map((r: any) => ({
+    name: PAGE_LABELS[r.page] || r.page || "Unknown",
+    views: r.views,
+  }));
+
+  const timelineData = (data.viewsOverTime as any[]).map((r: any) => ({
+    date: new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    views: r.views,
+  }));
+
+  const clickData = (data.ticketClicks as any[]).map((r: any) => ({
+    name: r.tier,
+    clicks: r.clicks,
+  }));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      {/* Period selector */}
+      <div style={{ display: "flex", gap: "8px" }}>
+        {[7, 30, 90].map(d => (
+          <button key={d} onClick={() => setDays(d)} style={{
+            padding: "6px 16px", border: `1px solid ${days === d ? PINK : BORDER}`,
+            background: days === d ? `${PINK}18` : "transparent",
+            color: days === d ? PINK : MUTED, fontSize: "10px",
+            letterSpacing: "0.2em", cursor: "pointer",
+          }}>Last {d} days</button>
+        ))}
+      </div>
+
+      {/* KPI row */}
+      <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
+        <StatCard icon={Eye} label="Total Page Views" value={String(data.totalPageViews)} sub={`last ${days} days`} color={PINK} />
+        <StatCard icon={Ticket} label="Ticket Page Views" value={String(data.ticketPageViews)} sub="visits to /tickets" color={VIOLET} />
+        <StatCard icon={MousePointerClick} label="Tier Clicks" value={String((data.ticketClicks as any[]).reduce((s: number, r: any) => s + r.clicks, 0))} sub="tier selections" color={SOFT} />
+        <StatCard icon={ShoppingCart} label="Checkout Starts" value={String(data.checkoutStarts)} sub="initiated" color="#facc15" />
+        <StatCard icon={Percent} label="Conversion Rate" value={`${data.conversionRate}%`} sub="ticket views → paid" color="#4ade80" />
+      </div>
+
+      {/* Views over time */}
+      <div style={{ background: PANEL, border: `1px solid ${BORDER}`, padding: "24px" }}>
+        <p style={{ fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: MUTED, marginBottom: "20px" }}>Page Views — Last 14 Days</p>
+        {timelineData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={180}>
+            <LineChart data={timelineData}>
+              <CartesianGrid strokeDasharray="3 3" stroke={BORDER} />
+              <XAxis dataKey="date" tick={{ fill: MUTED, fontSize: 10 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: MUTED, fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ background: "#1a0f35", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+              <Line type="monotone" dataKey="views" stroke={PINK} strokeWidth={2} dot={{ fill: PINK, r: 3 }} activeDot={{ r: 5 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : (
+          <p style={{ color: MUTED, fontSize: "12px", textAlign: "center", padding: "40px 0" }}>No data yet — views will appear as visitors browse the site.</p>
+        )}
+      </div>
+
+      {/* Bottom row: page views + ticket clicks */}
+      <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
+        {/* By page */}
+        <div style={{ flex: "1 1 300px", background: PANEL, border: `1px solid ${BORDER}`, padding: "24px" }}>
+          <p style={{ fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: MUTED, marginBottom: "20px" }}>Views by Page</p>
+          {pageViewData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={pageViewData} layout="vertical" barSize={14}>
+                <XAxis type="number" tick={{ fill: MUTED, fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" tick={{ fill: MUTED, fontSize: 10 }} axisLine={false} tickLine={false} width={80} />
+                <Tooltip contentStyle={{ background: "#1a0f35", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+                <Bar dataKey="views" fill={PINK} radius={[0, 2, 2, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <p style={{ color: MUTED, fontSize: "12px", padding: "20px 0" }}>No page views yet.</p>
+          )}
+        </div>
+
+        {/* Ticket clicks by tier */}
+        <div style={{ flex: "0 1 260px", background: PANEL, border: `1px solid ${BORDER}`, padding: "24px" }}>
+          <p style={{ fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: MUTED, marginBottom: "20px" }}>Ticket Clicks by Tier</p>
+          {clickData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={clickData} barSize={32}>
+                <XAxis dataKey="name" tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: MUTED, fontSize: 10 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: "#1a0f35", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+                <Bar dataKey="clicks" radius={[2, 2, 0, 0]}>
+                  {clickData.map((entry, i) => <Cell key={i} fill={TIER_COLORS[entry.name] || PINK} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <p style={{ color: MUTED, fontSize: "12px", padding: "20px 0" }}>No ticket clicks tracked yet.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─────────────────────────────── ADMIN SHELL ─── */
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "analytics", label: "Analytics", icon: BarChart2 },
   { id: "tickets", label: "Tickets", icon: Ticket },
   { id: "users", label: "Users", icon: Users },
   { id: "blog", label: "Blog", icon: FileText },
@@ -568,7 +692,7 @@ export default function Admin() {
                 {NAV.find(n => n.id === section)?.label}
               </p>
               <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "28px", fontWeight: 300, color: TEXT }}>
-                {section === "dashboard" ? "Overview" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : "Events"}
+                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : "Events"}
               </h1>
             </div>
             {section === "dashboard" && stats && (
@@ -581,6 +705,7 @@ export default function Admin() {
 
           {/* Section content */}
           {section === "dashboard" && <Dashboard stats={stats} />}
+          {section === "analytics" && <AnalyticsSection />}
           {section === "tickets" && <TicketsSection />}
           {section === "users" && <UsersSection />}
           {section === "blog" && <BlogSection />}
