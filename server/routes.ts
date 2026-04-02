@@ -372,6 +372,50 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  /* ── GET /api/tickets/view/:token ────────────────────────────────────
+     Returns ticket display data (name, tier, QR image) by QR token.
+     Does NOT mark ticket as used — read-only display endpoint.
+  ──────────────────────────────────────────────────────────────────── */
+  app.get("/api/tickets/view/:token", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { eq } = await import("drizzle-orm");
+      const { tickets, users } = await import("@shared/schema");
+
+      const token = req.params.token;
+      const rows = await db
+        .select({ ticket: tickets, user: users })
+        .from(tickets)
+        .innerJoin(users, eq(tickets.userId, users.id))
+        .where(eq(tickets.qrCodeData, token));
+
+      if (rows.length === 0) {
+        return res.status(404).json({ error: "Ticket not found" });
+      }
+
+      const { ticket, user } = rows[0];
+      return res.json({
+        ticket: {
+          id: ticket.id,
+          tier: ticket.tier,
+          quantity: ticket.quantity,
+          totalPaid: ticket.totalPaid,
+          qrCode: ticket.qrCode,
+          qrCodeData: ticket.qrCodeData,
+          status: ticket.status,
+        },
+        attendee: {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+        },
+      });
+    } catch (err: any) {
+      console.error("[view] Error:", err.message);
+      return res.status(500).json({ error: "Failed to load ticket" });
+    }
+  });
+
   /* ── POST /api/tickets/validate ───────────────────────────────────────
      One-shot endpoint: verify + mark-used atomically.
      Requires STAFF_PIN header OR active admin session.
