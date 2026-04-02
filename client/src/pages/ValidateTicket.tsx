@@ -115,107 +115,111 @@ export default function ValidateTicket() {
     if (t) verify(t);
   }, []); // eslint-disable-line
 
-  /* ── Stop camera ────────────────────────────────── */
-  const stopCamera = useCallback(async () => {
-    if (!running.current) return;
+  /* ── Destroy scanner instance fully ─────────────── */
+  const destroyScanner = useCallback(async () => {
     running.current = false;
     const inst = qrRef.current;
     qrRef.current = null;
-    if (inst) {
-      try { await inst.stop(); } catch {}
-      /* Do NOT call .clear() — removes DOM child elements, causes play() crash on retry */
-    }
-    setPhase(p => (p === "scanning" || p === "detected" || p === "starting") ? "idle" : p);
+    if (!inst) return;
+    try { await inst.stop(); }  catch {}
+    try { inst.clear(); }       catch {}   // clear() removes injected video/canvas from div
   }, []);
+
+  /* ── Stop camera (user-initiated) ───────────────── */
+  const stopCamera = useCallback(async () => {
+    await destroyScanner();
+    setPhase(p => (p === "scanning" || p === "detected" || p === "starting") ? "idle" : p);
+  }, [destroyScanner]);
 
   /* ── Start camera ───────────────────────────────── */
   const startCamera = useCallback(async () => {
-    if (running.current) return;
+    if (running.current) return;          // guard: only one instance at a time
     setCamError("");
     didScan.current = false;
     setPhase("starting");
 
+    /* Teardown any leftover instance before creating a new one */
+    await destroyScanner();
+
+    /* 300 ms breathing room — iOS Safari needs a tick after user gesture */
+    await new Promise(r => setTimeout(r, 300));
+
     try {
       const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import("html5-qrcode");
 
-      /* Clean up stale instance (don't touch DOM) */
-      if (qrRef.current) {
-        try { await qrRef.current.stop(); } catch {}
-        qrRef.current = null;
-      }
-
       const qr = new Html5Qrcode("vpb-qr-reader", {
         verbose: false,
-        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], // QR only — 3× faster than all formats
+        formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], // QR only — 3× faster
       } as any);
 
       qrRef.current   = qr;
       running.current = true;
       setPhase("scanning");
 
-      await qr.start(
-        /* Camera selection — high-res back camera with continuous autofocus */
-        {
-          facingMode: "environment",
-          videoConstraints: {
-            facingMode: { ideal: "environment" },
-            width:  { ideal: 1920, min: 640 },
-            height: { ideal: 1080, min: 480 },
-            advanced: [{ focusMode: "continuous" } as any],
-          },
-        } as any,
-        /* Scanning config */
-        {
-          fps: 15,                              // 15 frames/sec — fast but stable
-          qrbox: { width: 250, height: 250 },   // 250px scanning zone — works at distance
-          aspectRatio: 1.0,
-          disableFlip: false,                   // allow mirrored codes
-        },
-        /* ✅ Scan success */
-        (decoded: string) => {
-          if (didScan.current || !running.current) return;
-          didScan.current = true;
+      /* ── Two-tier camera start for maximum compatibility ──
+         Tier 1: environment (back) camera — preferred for scanning
+         Tier 2: any camera — fallback if back camera is locked/busy    */
+      const scanConfig = {
+        fps: 15,
+        qrbox:       { width: 250, height: 250 },
+        aspectRatio: 1.0,
+        disableFlip: false,
+      };
 
-          /* Immediate sensory feedback */
-          beep();
-          vibrate();
-          setPhase("detected");   // green flash overlay
+      const onSuccess = (decoded: string) => {
+        if (didScan.current || !running.current) return;
+        didScan.current = true;
+        beep();
+        vibrate();
+        setPhase("detected");
+        const tk = extractToken(decoded);
+        /* 500 ms flash window, then stop + verify */
+        setTimeout(() => destroyScanner().finally(() => verify(tk)), 500);
+      };
 
-          /* 500 ms confirmation window — stabilises detection, user sees flash */
-          const tk = extractToken(decoded);
-          setTimeout(() => {
-            stopCamera().finally(() => verify(tk));
-          }, 500);
-        },
-        /* ❌ Per-frame failure — completely normal, ignore */
-        () => {}
-      );
+      try {
+        /* Tier 1 — back camera (simple facingMode, no advanced constraints) */
+        await qr.start({ facingMode: "environment" }, scanConfig, onSuccess, () => {});
+      } catch (tier1err: any) {
+        const t1 = (tier1err?.name || tier1err?.message || String(tier1err)).toLowerCase();
+        /* If constraint-related or overconstrained, retry with no facing preference */
+        if (t1.includes("constraint") || t1.includes("overconstr") || t1.includes("notsupported")) {
+          await qr.start({ facingMode: "user" }, scanConfig, onSuccess, () => {});
+        } else {
+          throw tier1err;   // propagate real errors (permission, device busy, etc.)
+        }
+      }
     } catch (err: any) {
       running.current = false;
-      qrRef.current   = null;
-      const msg = (err?.message || String(err)).toLowerCase();
+      try { qrRef.current?.clear(); } catch {}
+      qrRef.current = null;
 
-      if (msg.includes("play") || msg.includes("interrupted") || msg.includes("abort")) {
-        /* Safari/Chrome race on first open — silently reset, user taps Scan again */
-        setPhase("idle");
-      } else if (msg.includes("permission") || msg.includes("denied") || msg.includes("notallowed")) {
-        setCamError("Camera access was denied. Open your browser settings, allow camera access for this site, then tap Scan again.");
-        setPhase("cam-error");
-      } else if (msg.includes("https") || msg.includes("secure") || msg.includes("insecure")) {
-        setCamError("Camera requires HTTPS. Please use the published app URL — or enter the token manually below.");
-        setPhase("cam-error");
-      } else if (msg.includes("not found") || msg.includes("no device") || msg.includes("no camera")) {
-        setCamError("No camera detected on this device.");
-        setPhase("cam-error");
+      /* iOS Safari: err.name is always set; err.message may be empty */
+      const name = (err?.name  || "").toLowerCase();
+      const msg  = (err?.message || err?.toString() || "").toLowerCase();
+      const full = name + " " + msg;
+
+      if (full.includes("notallowed") || full.includes("permission") || full.includes("denied")) {
+        setCamError("Camera access denied. In your browser settings, allow camera access for this site, then tap Scan again.");
+      } else if (full.includes("notfound") || full.includes("no device") || full.includes("no camera")) {
+        setCamError("No camera found on this device.");
+      } else if (full.includes("notreadable") || full.includes("trackstart") || full.includes("could not start")) {
+        setCamError("Camera is in use by another app. Close other camera apps and try again.");
+      } else if (full.includes("https") || full.includes("secure") || full.includes("insecure")) {
+        setCamError("Camera requires HTTPS. Use the published app URL — or enter the token manually below.");
+      } else if (full.includes("play") || full.includes("interrupted") || full.includes("abort")) {
+        /* Safari autoplay race — silent retry on next tap */
+        setPhase("idle"); return;
       } else {
-        setCamError(`Camera unavailable — ${err?.message || "unknown error"}.`);
-        setPhase("cam-error");
+        /* Catch-all: show name + message so the exact error is visible */
+        setCamError(`Camera unavailable${err?.name ? ` (${err.name})` : ""}. Try again or enter the token manually.`);
       }
+      setPhase("cam-error");
     }
-  }, [stopCamera, verify]);
+  }, [destroyScanner, verify]);
 
   /* Cleanup on unmount */
-  useEffect(() => () => { stopCamera(); }, [stopCamera]);
+  useEffect(() => () => { destroyScanner(); }, [destroyScanner]);
 
   /* ── Check-in mutation ──────────────────────────── */
   const checkin = useMutation({
@@ -420,10 +424,16 @@ export default function ValidateTicket() {
         </p>
       )}
 
-      {/* Camera error */}
+      {/* Camera error + retry */}
       {phase === "cam-error" && (
-        <div style={{ background:"rgba(248,113,113,0.07)", border:"1px solid rgba(248,113,113,0.22)", padding:"16px 20px", maxWidth:340, marginBottom:20, fontSize:"13px", color:"#f87171", lineHeight:1.7, textAlign:"left", borderRadius:4 }}>
-          {camError}
+        <div style={{ maxWidth:340, marginBottom:20, display:"flex", flexDirection:"column", gap:12 }}>
+          <div style={{ background:"rgba(248,113,113,0.07)", border:"1px solid rgba(248,113,113,0.22)", padding:"16px 20px", fontSize:"13px", color:"#f87171", lineHeight:1.7, textAlign:"left", borderRadius:4 }}>
+            {camError}
+          </div>
+          <button onClick={startCamera} data-testid="btn-retry-cam"
+            style={{ padding:"12px 24px", background:"linear-gradient(135deg,rgba(255,78,205,0.12),rgba(208,102,255,0.12))", border:"1px solid rgba(255,78,205,0.4)", color:"#ff4ecd", fontSize:"11px", fontWeight:600, letterSpacing:"0.4em", textTransform:"uppercase", cursor:"pointer", borderRadius:3, display:"inline-flex", alignItems:"center", gap:8, alignSelf:"center" }}>
+            <ScanLine size={13} /> Try Again
+          </button>
         </div>
       )}
 
