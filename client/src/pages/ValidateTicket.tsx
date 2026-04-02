@@ -152,18 +152,29 @@ export default function ValidateTicket() {
     }
   }, []);
 
-  /* ── Stop scanner ─────────────────────────────── */
-  const stopScanner = useCallback(async () => {
+  /* ── Nuclear teardown helper ──────────────────── */
+  /* Fully destroys instance + clears any DOM debris html5-qrcode left behind.
+     Without clearing innerHTML, the next Html5Qrcode(id) call throws
+     "HTML Element with id=... is already occupied". */
+  const nukeScanner = useCallback(async () => {
     scannerRunning.current = false;
     try {
       if (scannerRef.current) {
         const s = scannerRef.current;
         scannerRef.current = null;
-        await s.stop();
-        await s.clear();
+        try { await s.stop(); }  catch {}
+        try { await s.clear(); } catch {}
       }
-    } catch { /* ignore stop errors */ }
+    } catch {}
+    /* Remove any residual child nodes injected by html5-qrcode */
+    try {
+      const div = document.getElementById(QR_DIV_ID);
+      if (div) div.innerHTML = "";
+    } catch {}
   }, []);
+
+  /* ── Stop scanner (public alias) ──────────────── */
+  const stopScanner = nukeScanner;
 
   /* ── Start scanner ────────────────────────────── */
   const startCamera = useCallback(async () => {
@@ -173,82 +184,102 @@ export default function ValidateTicket() {
     setCamError("");
     setPhase("starting");
 
-    /* Always tear down any leftover instance first */
-    await stopScanner();
-    scannerRunning.current = true; /* restore after stopScanner resets it */
+    /* Always fully destroy any previous instance first */
+    await nukeScanner();
+    scannerRunning.current = true; /* restore after nukeScanner reset it */
 
-    /* Small delay for iOS Safari */
-    await new Promise<void>(r => setTimeout(r, 260));
+    /* 500 ms breathing room for iOS Safari to fully release camera resources */
+    await new Promise<void>(r => setTimeout(r, 500));
     if (!scannerRunning.current) return;
 
     try {
       const { Html5Qrcode, Html5QrcodeScanType } = await import("html5-qrcode");
 
+      /* Fresh instance every time — never reuse a stopped instance */
       scannerRef.current = new Html5Qrcode(QR_DIV_ID, {
-        verbose: false,                          /* silence console spam */
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true }, /* native API = faster on Chrome */
+        verbose: false,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
       });
 
       setPhase("scanning");
 
-      await scannerRef.current.start(
-        /* camera constraint — rear camera, high res */
-        { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
-        {
-          fps: 15,
-          qrbox: { width: 220, height: 220 },   /* smaller box = faster recognition */
-          aspectRatio: 1.0,
-          supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
-          disableFlip: false,
-        },
-        /* ── SUCCESS callback ── */
-        async (decodedText: string) => {
-          /* Ignore if we already handled a scan this session */
-          if (!scannerRunning.current) return;
+      const scanConfig = {
+        fps: 15,
+        qrbox: { width: 220, height: 220 },
+        aspectRatio: 1.0,
+        supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+        disableFlip: false,
+      };
 
-          const token = extractToken(decodedText);
-          if (!token || token.length < 8) return;   /* reject garbage */
+      const onSuccess = async (decodedText: string) => {
+        if (!scannerRunning.current) return;
 
-          /* Lock immediately */
-          scannerRunning.current = false;
-          setPhase("detected");   /* green flash */
+        const token = extractToken(decodedText);
+        if (!token || token.length < 8) return;  /* reject garbage */
 
-          /* Stop scanner, then call API */
-          try {
-            const s = scannerRef.current;
-            scannerRef.current = null;
-            await s?.stop();
-            await s?.clear();
-          } catch {}
+        scannerRunning.current = false;
+        setPhase("detected");
 
-          const currentPin = loadPin() ?? pin;
-          /* Small pause for the green flash to show */
-          await new Promise<void>(r => setTimeout(r, 450));
-          await validateToken(token, currentPin);
-        },
-        /* ── ERROR callback ── called every frame with no QR — just ignore */
-        (_errMsg: string) => { /* noop */ }
-      );
+        /* Stop scanner BEFORE calling API */
+        try {
+          const s = scannerRef.current;
+          scannerRef.current = null;
+          try { await s?.stop(); }  catch {}
+          try { await s?.clear(); } catch {}
+        } catch {}
+
+        const currentPin = loadPin() ?? pin;
+        await new Promise<void>(r => setTimeout(r, 450)); /* let green flash render */
+        await validateToken(token, currentPin);
+      };
+
+      const onError = (_: string) => { /* noop — fires every frame without a QR */ };
+
+      /* ── Two-attempt camera start ──────────────────────────────────────
+         First try:  exact: "environment" — forces the rear camera on iOS/Android
+         Fallback:   ideal "environment"  — works on desktops / front-camera-only devices
+         ─────────────────────────────────────────────────────────────── */
+      try {
+        await scannerRef.current.start(
+          { facingMode: { exact: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          scanConfig, onSuccess, onError,
+        );
+      } catch (firstErr: any) {
+        const fe = (firstErr?.message || firstErr?.toString() || "").toLowerCase();
+        /* Retry without exact if device can't satisfy the constraint */
+        if (fe.includes("overconstrained") || fe.includes("notfound") ||
+            fe.includes("no device")       || fe.includes("constraint")) {
+          await scannerRef.current.start(
+            { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+            scanConfig, onSuccess, onError,
+          );
+        } else {
+          throw firstErr;
+        }
+      }
 
     } catch (err: any) {
-      scannerRunning.current = false;
+      /* Full cleanup on any failure so the next "Try Again" starts clean */
+      await nukeScanner();
+
       const msg = ((err?.name || "") + " " + (err?.message || err?.toString() || "")).toLowerCase();
 
       if (msg.includes("notallowed") || msg.includes("permission") || msg.includes("denied")) {
-        setCamError("Camera access denied. Allow camera in your browser settings, then tap Try Again.");
+        setCamError("Camera access denied. Open Settings → Safari → Camera and allow access, then tap Try Again.");
       } else if (msg.includes("notfound") || msg.includes("no camera") || msg.includes("no device")) {
         setCamError("No camera found on this device.");
-      } else if (msg.includes("notreadable") || msg.includes("could not start")) {
-        setCamError("Camera is in use by another app. Close it and try again.");
-      } else if (msg.includes("play") || msg.includes("interrupted")) {
+      } else if (msg.includes("notreadable") || msg.includes("could not start") || msg.includes("hardware")) {
+        setCamError("Camera is in use by another app. Close it and tap Try Again.");
+      } else if (msg.includes("play") || msg.includes("interrupted") || msg.includes("abort")) {
+        /* Safari play() race on first gesture — return to idle silently; user can tap again */
         setPhase("idle");
         return;
       } else {
-        setCamError(`Camera unavailable${err?.name ? ` (${err.name})` : ""}. Try again or enter token manually.`);
+        setCamError(`Camera unavailable${err?.name ? ` (${err.name})` : ""}. Tap Try Again or enter token manually.`);
       }
       setPhase("cam-error");
     }
-  }, [pin, validateToken, stopScanner]);
+  }, [pin, validateToken, nukeScanner]);
 
   /* ── Cleanup on unmount ───────────────────────── */
   useEffect(() => () => {
@@ -480,13 +511,26 @@ export default function ValidateTicket() {
 
           {/* Camera error */}
           {phase === "cam-error" && (
-            <div style={{ maxWidth: 340, marginBottom: 24, display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)", padding: "14px 20px", fontSize: "13px", color: "#f87171", lineHeight: 1.8, textAlign: "left" }}>
+            <div style={{ maxWidth: 340, marginBottom: 24, display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
+              <div style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)", padding: "14px 20px", fontSize: "13px", color: "#f87171", lineHeight: 1.8, textAlign: "left", width: "100%" }}>
                 {camError}
               </div>
               <button onClick={startCamera} data-testid="btn-retry" style={{ ...btnOutline, alignSelf: "center" }}>
                 <ScanLine size={13} /> Try Again
               </button>
+              {/* Prominent fallback — visible immediately on camera error */}
+              <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 14, width: "100%", textAlign: "center" }}>
+                <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.2)", letterSpacing: "0.25em", textTransform: "uppercase", marginBottom: 10 }}>
+                  Camera not working?
+                </p>
+                <button
+                  onClick={() => setPhase("manual")}
+                  data-testid="btn-manual-fallback"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.4)", fontSize: "10px", letterSpacing: "0.3em", textTransform: "uppercase", cursor: "pointer", padding: "10px 20px" }}
+                >
+                  <Keyboard size={11} /> Enter Token Manually
+                </button>
+              </div>
             </div>
           )}
 
