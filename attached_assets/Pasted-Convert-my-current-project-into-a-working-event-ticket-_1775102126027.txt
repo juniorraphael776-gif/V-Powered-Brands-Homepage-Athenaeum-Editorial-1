@@ -1,0 +1,166 @@
+Convert my current project into a working event ticket system using GoDaddy external payment flow.
+
+IMPORTANT:
+Do NOT modify existing UI design.
+Do NOT remove existing features.
+Extend the system cleanly.
+
+-----------------------------------
+GOAL
+-----------------------------------
+
+Create a full working flow:
+
+1. User clicks "Reserve Ticket"
+2. User is redirected to GoDaddy payment page
+3. After payment → redirect back to my app (/success)
+4. On success:
+   - create ticket in database
+   - generate QR code
+   - send confirmation email
+   - provide calendar file (.ics)
+
+-----------------------------------
+STEP 1 — RESERVE FLOW
+-----------------------------------
+
+When user clicks "Reserve":
+
+- Generate a unique session_id (UUID)
+- Store temporary session in database:
+
+table: sessions
+- id
+- email
+- event_id
+- status ("pending")
+- created_at
+
+- Redirect user to GoDaddy payment URL
+- Append session_id in return URL:
+
+example:
+https://myapp.com/success?session_id=abc123
+
+-----------------------------------
+STEP 2 — SUCCESS PAGE
+-----------------------------------
+
+Create /success page:
+
+- Read session_id from URL
+- Fetch session from DB
+
+SECURITY:
+- If session not found → show error
+- If already completed → block duplicate
+
+-----------------------------------
+STEP 3 — CREATE TICKET
+-----------------------------------
+
+When success is valid:
+
+Create ticket in DB:
+
+table: tickets
+- id
+- session_id
+- email
+- event_id
+- qr_token (UUID)
+- status ("valid")
+- created_at
+
+Update session:
+- status → "completed"
+
+-----------------------------------
+STEP 4 — QR CODE
+-----------------------------------
+
+Generate QR code:
+
+- Use qr_token
+- Format:
+  /validate?token=qr_token
+
+Return QR as:
+- image (PNG)
+- also render on success page
+
+-----------------------------------
+STEP 5 — EMAIL (RESEND)
+-----------------------------------
+
+Send email:
+
+To: user email
+Subject: Your Ticket – E-Shepha Event
+
+Content:
+- Event name
+- Date
+- Location
+- QR code image
+- Add to calendar button
+
+-----------------------------------
+STEP 6 — CALENDAR (.ICS)
+-----------------------------------
+
+Generate ICS file:
+
+Include:
+- event title
+- date/time
+- location
+
+Provide:
+- download button
+- attach to email
+
+-----------------------------------
+STEP 7 — QR VALIDATION
+-----------------------------------
+
+Create route:
+
+GET /validate?token=xxx
+
+Logic:
+- find ticket
+- if not found → INVALID
+- if already used → REJECT
+- if valid:
+    → mark as "used"
+    → return SUCCESS
+
+-----------------------------------
+STEP 8 — ADMIN UPDATE
+-----------------------------------
+
+Update admin panel:
+
+- show tickets
+- show status (valid / used)
+- show user email
+- show event
+
+-----------------------------------
+IMPORTANT RULES
+-----------------------------------
+
+- Always check session before creating ticket
+- Prevent duplicate tickets
+- Never trust frontend only
+- Handle errors cleanly
+
+-----------------------------------
+OUTPUT
+-----------------------------------
+
+- Clean React + Node structure
+- Modular functions
+- Scalable architecture
+- Production-ready logic (even if using GoDaddy)
