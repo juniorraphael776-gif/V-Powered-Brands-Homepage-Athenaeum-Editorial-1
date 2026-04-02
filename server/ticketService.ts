@@ -25,10 +25,25 @@ function buildQrCodeData(eventId: string, ticketId: string): string {
 }
 
 /**
- * Generate a QR code PNG as a base64 data URL.
+ * Build the full validation URL for a QR token.
+ * Scanned by staff at the door — opens the live validation UI.
  */
-async function generateQRCode(data: string): Promise<string> {
-  return await QRCode.toDataURL(data, {
+function buildValidationUrl(token: string): string {
+  const domain =
+    process.env.REPLIT_DOMAINS?.split(",")[0] ||
+    process.env.REPLIT_DEV_DOMAIN ||
+    "localhost:5000";
+  const protocol = domain.startsWith("localhost") ? "http" : "https";
+  return `${protocol}://${domain}/validate?token=${encodeURIComponent(token)}`;
+}
+
+/**
+ * Generate a QR code PNG as a base64 data URL.
+ * Encodes the full validation URL so scanning opens the live UI.
+ */
+async function generateQRCode(token: string): Promise<string> {
+  const url = buildValidationUrl(token);
+  return await QRCode.toDataURL(url, {
     errorCorrectionLevel: "H",
     type: "image/png",
     width: 300,
