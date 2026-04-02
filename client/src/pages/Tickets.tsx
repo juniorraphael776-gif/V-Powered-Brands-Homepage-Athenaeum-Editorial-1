@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { CheckCircle2, Ticket, MapPin, Clock, Calendar, ArrowRight, Building2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { trackEvent } from "@/hooks/useAnalytics";
 
 const EVENT = {
   name: "Powered by Purpose: The Launch",
@@ -75,6 +76,7 @@ export default function Tickets() {
   const checkoutMutation = useMutation({
     mutationFn: async () => {
       const tierName = tiers[selectedTier].name;
+      trackEvent("checkout_start", { page: "/tickets", tier: tierName });
       const res = await fetch("/api/tickets/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -205,7 +207,7 @@ export default function Tickets() {
                     <button
                       key={i}
                       type="button"
-                      onClick={() => setSelectedTier(i)}
+                      onClick={() => { setSelectedTier(i); trackEvent("ticket_click", { page: "/tickets", tier: tiers[i].name }); }}
                       data-testid={`ticket-tier-${i}`}
                       style={{
                         flex: 1,

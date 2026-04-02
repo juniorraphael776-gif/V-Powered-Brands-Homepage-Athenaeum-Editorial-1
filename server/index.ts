@@ -210,6 +210,20 @@ async function initStripe() {
       )
     `);
 
+    /* Analytics */
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS analytics_events (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        event_type TEXT NOT NULL,
+        page TEXT,
+        tier TEXT,
+        session_id TEXT,
+        referrer TEXT,
+        user_agent TEXT,
+        created_at TIMESTAMP DEFAULT NOW() NOT NULL
+      )
+    `);
+
     log("Database tables ready", "db");
 
     /* Seed admin user if none exists */

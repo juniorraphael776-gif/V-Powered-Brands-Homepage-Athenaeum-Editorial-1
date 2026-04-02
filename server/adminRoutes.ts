@@ -259,6 +259,84 @@ export function registerAdminRoutes(app: Express) {
     }
   });
 
+  /* ── GET /api/admin/analytics ────────────────── */
+  app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
+    try {
+      const days = parseInt(String(req.query.days || "30"));
+
+      /* Page views by page (last N days) */
+      const pageViews = await db.execute(sql`
+        SELECT page, COUNT(*)::int as views
+        FROM analytics_events
+        WHERE event_type = 'page_view'
+          AND created_at >= NOW() - (${days} || ' days')::interval
+        GROUP BY page
+        ORDER BY views DESC
+      `);
+
+      /* Views over time (daily for last 14 days) */
+      const viewsOverTime = await db.execute(sql`
+        SELECT DATE(created_at) as date, COUNT(*)::int as views
+        FROM analytics_events
+        WHERE event_type = 'page_view'
+          AND created_at >= NOW() - '14 days'::interval
+        GROUP BY DATE(created_at)
+        ORDER BY date ASC
+      `);
+
+      /* Ticket clicks by tier */
+      const ticketClicks = await db.execute(sql`
+        SELECT tier, COUNT(*)::int as clicks
+        FROM analytics_events
+        WHERE event_type = 'ticket_click' AND tier IS NOT NULL
+          AND created_at >= NOW() - (${days} || ' days')::interval
+        GROUP BY tier
+      `);
+
+      /* Checkout starts */
+      const checkoutStarts = await db.execute(sql`
+        SELECT COUNT(*)::int as starts
+        FROM analytics_events
+        WHERE event_type = 'checkout_start'
+          AND created_at >= NOW() - (${days} || ' days')::interval
+      `);
+
+      /* Ticket page views (for conversion rate) */
+      const ticketPageViews = await db.execute(sql`
+        SELECT COUNT(*)::int as views
+        FROM analytics_events
+        WHERE event_type = 'page_view' AND page = '/tickets'
+          AND created_at >= NOW() - (${days} || ' days')::interval
+      `);
+
+      /* Paid orders (conversions) */
+      const paidOrders = await db.execute(sql`
+        SELECT COUNT(*)::int as conversions
+        FROM tickets
+        WHERE status = 'paid'
+          AND created_at >= NOW() - (${days} || ' days')::interval
+      `);
+
+      const ticketViews = (ticketPageViews.rows[0] as any)?.views || 0;
+      const conversions = (paidOrders.rows[0] as any)?.conversions || 0;
+      const conversionRate = ticketViews > 0 ? ((conversions / ticketViews) * 100).toFixed(1) : "0";
+
+      return res.json({
+        pageViews: pageViews.rows,
+        viewsOverTime: viewsOverTime.rows,
+        ticketClicks: ticketClicks.rows,
+        checkoutStarts: (checkoutStarts.rows[0] as any)?.starts || 0,
+        ticketPageViews: ticketViews,
+        conversions,
+        conversionRate,
+        totalPageViews: (pageViews.rows as any[]).reduce((s: number, r: any) => s + r.views, 0),
+        days,
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
   /* ── POST /api/admin/change-password ─────────── */
   app.post("/api/admin/change-password", requireAdmin, async (req, res) => {
     const { currentPassword, newPassword } = req.body;
