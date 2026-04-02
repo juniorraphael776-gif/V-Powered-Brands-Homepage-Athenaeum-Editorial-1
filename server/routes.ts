@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { fulfillTicketOrder } from "./ticketService";
 import { getUncachableStripeClient } from "./stripeClient";
 import { registerAdminRoutes } from "./adminRoutes";
+import { generateICS } from "./calendarService";
 import { z } from "zod";
 
 async function getSendGrid() {
@@ -236,6 +237,22 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     } catch (err: any) {
       console.error("[session] Error:", err.message);
       return res.status(500).json({ error: "Failed to retrieve ticket" });
+    }
+  });
+
+  /* ── GET /api/tickets/calendar/:sessionId ─────────── */
+  app.get("/api/tickets/calendar/:sessionId", async (req, res) => {
+    const { sessionId } = req.params;
+    try {
+      const ticket = await storage.getTicketBySessionId(sessionId);
+      if (!ticket) return res.status(404).json({ error: "Ticket not found" });
+
+      const ics = generateICS(ticket);
+      res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="powered-by-purpose-2026.ics"');
+      res.send(ics);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
     }
   });
 

@@ -1,5 +1,6 @@
 import sgMail from '@sendgrid/mail';
 import type { Ticket, User } from "@shared/schema";
+import { generateICS } from "./calendarService";
 
 function getSendGridClient() {
   const apiKey = process.env.SENDGRID_API_KEY;
@@ -12,7 +13,7 @@ function getSendGridClient() {
 
 export async function sendTicketConfirmation(user: User, ticket: Ticket): Promise<void> {
   const eventDate = "Thursday, May 21, 2026 · 6:30 PM";
-  const eventLocation = "UMass Club — Beacon Street, Boston, MA";
+  const eventLocation = "UMass Club — 1 Beacon Street, Boston, MA";
   const tierName = ticket.tier;
   const quantityLabel = ticket.quantity > 1 ? `${ticket.quantity} tickets` : "1 ticket";
   const totalLabel = `$${(ticket.totalPaid / 100).toFixed(0)}`;
@@ -48,6 +49,15 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
           </table>
           ` : ""}
 
+          <table width="100%" style="text-align:center;margin-bottom:32px;">
+            <tr><td>
+              <a href="data:text/calendar;charset=utf8," style="display:inline-block;padding:12px 28px;background:rgba(255,78,205,0.12);border:1px solid rgba(255,78,205,0.35);color:#ff4ecd;text-decoration:none;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;">
+                📆 Add to Calendar
+              </a>
+              <p style="font-size:11px;color:rgba(255,255,255,0.3);margin:10px 0 0;">A .ics calendar file is attached to this email</p>
+            </td></tr>
+          </table>
+
           <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.8;margin:0 0 40px;">
             Join us for an electrifying evening of connection, inspiration, and community. This isn't just a launch party — it's the beginning of a movement.<br><br>
             Questions? Contact us at <a href="mailto:hello@vpoweredbrands.com" style="color:#ff4ecd;text-decoration:none;">hello@vpoweredbrands.com</a>
@@ -65,25 +75,35 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
   try {
     const { client, fromEmail } = getSendGridClient();
 
+    const icsContent = generateICS(ticket);
+    const icsBase64 = Buffer.from(icsContent).toString("base64");
+
     const msg: any = {
       to: user.email,
       from: { email: fromEmail, name: "V Powered Brands" },
       replyTo: process.env.SENDGRID_REPLY_TO || fromEmail,
       subject: `You're in — Powered by Purpose: The Launch (${tierName})`,
       html,
+      attachments: [],
     };
 
     if (ticket.qrCode) {
-      msg.attachments = [
-        {
-          filename: "ticket-qr.png",
-          content: ticket.qrCode.replace(/^data:image\/png;base64,/, ""),
-          type: "image/png",
-          disposition: "inline",
-          content_id: "qrcode",
-        },
-      ];
+      msg.attachments.push({
+        filename: "ticket-qr.png",
+        content: ticket.qrCode.replace(/^data:image\/png;base64,/, ""),
+        type: "image/png",
+        disposition: "inline",
+        content_id: "qrcode",
+      });
     }
+
+    // Always attach the .ics calendar file
+    msg.attachments.push({
+      filename: "powered-by-purpose-2026.ics",
+      content: icsBase64,
+      type: "text/calendar; method=PUBLISH",
+      disposition: "attachment",
+    });
 
     await client.send(msg);
     console.log(`[email] Confirmation sent to ${user.email}`);
