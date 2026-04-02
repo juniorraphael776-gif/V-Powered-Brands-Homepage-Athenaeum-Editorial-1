@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, MapPin, Ticket, Share2, X, Smartphone, BookmarkPlus } from "lucide-react";
+import { Calendar, MapPin, Ticket, Share2, Smartphone, BookmarkPlus } from "lucide-react";
 
 /* ─── Types ─────────────────────────────────────────── */
 interface TicketData {
@@ -40,8 +40,9 @@ function useToken(): string | null {
 export default function TicketWallet() {
   const token    = useToken();
   const platform = detectPlatform();
-  const [showInstructions, setShowInstructions] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [copied, setCopied] = useState(false);
+  const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* ── Set meta tags for PWA / home screen ──────────── */
   useEffect(() => {
@@ -71,30 +72,35 @@ export default function TicketWallet() {
   });
 
   /* ── Add to Wallet handler ─────────────────────────── */
+  const openGuide = () => {
+    setShowGuide(true);
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    dismissTimer.current = setTimeout(() => setShowGuide(false), 4500);
+  };
+
+  const closeGuide = () => {
+    setShowGuide(false);
+    if (dismissTimer.current) clearTimeout(dismissTimer.current);
+  };
+
   const handleAddToWallet = async () => {
-    if (platform === "ios") {
-      setShowInstructions(true);
-      return;
-    }
+    if (platform === "ios") { openGuide(); return; }
     if (platform === "android") {
-      /* Try Web Share API first (native Android share sheet) */
       if (navigator.share) {
-        try {
-          await navigator.share({ title: "My VPB Ticket", url: window.location.href });
-          return;
-        } catch {}
+        try { await navigator.share({ title: "My VPB Ticket", url: window.location.href }); return; } catch {}
       }
-      /* Fall back to instructions */
-      setShowInstructions(true);
+      openGuide();
       return;
     }
-    /* Desktop — copy link */
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {}
   };
+
+  /* Cleanup timer on unmount */
+  useEffect(() => () => { if (dismissTimer.current) clearTimeout(dismissTimer.current); }, []);
 
   /* ── Status badge ──────────────────────────────────── */
   const statusColor = data?.ticket.status === "used" ? "#fb923c"
@@ -236,64 +242,72 @@ export default function TicketWallet() {
         </div>
       )}
 
-      {/* ── Platform instructions overlay ──────── */}
-      {showInstructions && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 999, display: "flex", alignItems: "flex-end", justifyContent: "center" }}
-          onClick={() => setShowInstructions(false)}>
-          <div style={{ background: "#160d2b", border: "1px solid rgba(255,78,205,0.25)", padding: "32px 28px 40px", width: "100%", maxWidth: 480, animation: "slideUp .25s ease-out" }}
-            onClick={e => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-              <p style={{ fontSize: 10, letterSpacing: "0.45em", textTransform: "uppercase", color: "#ff4ecd", margin: 0 }}>
-                {platform === "ios" ? "Add to iPhone Home Screen" : "Save to Android"}
-              </p>
-              <button onClick={() => setShowInstructions(false)}
-                style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", padding: 4 }}>
-                <X size={18} />
-              </button>
+      {/* ── iOS / Android "Add to Home Screen" guide ── */}
+      {showGuide && (
+        <div
+          onClick={closeGuide}
+          style={{ position: "fixed", inset: 0, zIndex: 999, pointerEvents: "all" }}
+        >
+          {/* Dark vignette — clear at bottom so share bar stays visible */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.6) 60%, transparent 100%)" }} />
+
+          {/* Message card — centred in upper portion */}
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-60%)", width: "min(320px, 88vw)", background: "#160d2b", border: "1px solid rgba(255,78,205,0.35)", padding: "28px 24px 22px", textAlign: "center", animation: "popIn .22s ease-out" }}
+          >
+            {/* Share icon illustration */}
+            <div style={{ width: 52, height: 52, borderRadius: "50%", background: "rgba(255,78,205,0.12)", border: "1px solid rgba(255,78,205,0.35)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+              {/* Classic iOS share icon: box with up-arrow */}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4ecd" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="8 6 12 2 16 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
+                <path d="M20 21H4a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3" />
+                <path d="M17 8h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4" />
+              </svg>
             </div>
 
-            {platform === "ios" && (
-              <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
-                {[
-                  { step: "1", text: "Tap the Share button at the bottom of your browser (the square with an arrow pointing up)." },
-                  { step: "2", text: 'Scroll down and tap "Add to Home Screen".' },
-                  { step: "3", text: 'Tap "Add" in the top right corner.' },
-                  { step: "4", text: "Your ticket will appear as an app icon on your home screen — tap it any time to show your QR code." },
-                ].map(({ step, text }) => (
-                  <li key={step} style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                    <div style={{ width: 28, height: 28, borderRadius: "50%", background: "linear-gradient(135deg,#ff4ecd,#d066ff)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 11, fontWeight: 700, color: "#fff" }}>{step}</div>
-                    <p style={{ fontSize: 13.5, color: "rgba(255,255,255,0.65)", lineHeight: 1.6, margin: 0 }}>{text}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            {platform === "android" && (
-              <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
-                {[
-                  { step: "1", text: "Tap the three-dot menu (⋮) in the top right of your browser." },
-                  { step: "2", text: 'Tap "Add to Home screen" or "Install app".' },
-                  { step: "3", text: "Confirm by tapping Add. Your ticket will appear on your home screen." },
-                ].map(({ step, text }) => (
-                  <li key={step} style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
-                    <div style={{ width: 28, height: 28, borderRadius: "50%", background: "linear-gradient(135deg,#ff4ecd,#d066ff)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 11, fontWeight: 700, color: "#fff" }}>{step}</div>
-                    <p style={{ fontSize: 13.5, color: "rgba(255,255,255,0.65)", lineHeight: 1.6, margin: 0 }}>{text}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <button onClick={() => setShowInstructions(false)}
-              style={{ width: "100%", padding: "14px", background: "rgba(255,78,205,0.1)", border: "1px solid rgba(255,78,205,0.35)", color: "#ff4ecd", fontSize: 10, letterSpacing: "0.4em", textTransform: "uppercase", cursor: "pointer", marginTop: 28 }}>
-              Got It
-            </button>
+            <p style={{ fontSize: 17, fontFamily: "Cormorant Garamond, serif", fontWeight: 400, color: "#f5f0e8", lineHeight: 1.4, margin: "0 0 8px" }}>
+              {platform === "ios"
+                ? "Tap the share icon below, then\u00a0\"Add to Home Screen\""
+                : "Tap the menu (\u22ee) then\u00a0\"Add to Home Screen\""}
+            </p>
+            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", margin: 0 }}>
+              {platform === "ios" ? "Look for the share button \u25bc at the bottom" : "Look for the three-dot menu \u25b2 at the top"}
+            </p>
           </div>
+
+          {/* Animated arrow pointing toward the share bar */}
+          {platform === "ios" && (
+            <div style={{ position: "absolute", bottom: "calc(env(safe-area-inset-bottom) + 80px)", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, animation: "bounceDown 1.2s ease-in-out infinite" }}>
+              <div style={{ fontSize: 28, color: "#ff4ecd", lineHeight: 1, filter: "drop-shadow(0 0 12px #ff4ecd)" }}>↓</div>
+            </div>
+          )}
+          {platform === "android" && (
+            <div style={{ position: "absolute", top: "calc(env(safe-area-inset-top) + 8px)", right: 20, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, animation: "bounceUp 1.2s ease-in-out infinite" }}>
+              <div style={{ fontSize: 26, color: "#ff4ecd", lineHeight: 1, filter: "drop-shadow(0 0 12px #ff4ecd)" }}>↑</div>
+            </div>
+          )}
+
+          {/* Bottom glow highlight where the share button lives (iOS) */}
+          {platform === "ios" && (
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "calc(env(safe-area-inset-bottom) + 64px)", background: "linear-gradient(to top, rgba(255,78,205,0.18), transparent)", pointerEvents: "none" }} />
+          )}
         </div>
       )}
 
       <style>{`
-        @keyframes spin    { to { transform:rotate(360deg) } }
-        @keyframes slideUp { from{transform:translateY(100%);opacity:0} to{transform:translateY(0);opacity:1} }
+        @keyframes spin       { to { transform:rotate(360deg) } }
+        @keyframes slideUp    { from{transform:translateY(100%);opacity:0} to{transform:translateY(0);opacity:1} }
+        @keyframes popIn      { from{transform:translate(-50%,-60%) scale(.88);opacity:0} to{transform:translate(-50%,-60%) scale(1);opacity:1} }
+        @keyframes bounceDown {
+          0%,100%{ transform:translateX(-50%) translateY(0) }
+          50%    { transform:translateX(-50%) translateY(10px) }
+        }
+        @keyframes bounceUp {
+          0%,100%{ transform:translateY(0) }
+          50%    { transform:translateY(-10px) }
+        }
       `}</style>
     </div>
   );
