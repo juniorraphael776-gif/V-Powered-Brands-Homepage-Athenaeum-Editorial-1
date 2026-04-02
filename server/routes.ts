@@ -104,8 +104,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         user = await storage.createUser({ email, firstName, lastName, phone: phone ?? null, stripeCustomerId: null });
       }
 
-      // Find or create Stripe customer
+      // Find or create Stripe customer (with fallback if stored ID is stale)
       let customerId = user.stripeCustomerId;
+      if (customerId) {
+        try {
+          await stripe.customers.retrieve(customerId);
+        } catch {
+          // Stored customer ID is invalid (e.g. from a different Stripe account) — reset
+          customerId = null;
+          await storage.updateUserStripeCustomerId(user.id, "");
+        }
+      }
       if (!customerId) {
         const customer = await stripe.customers.create({
           email,
