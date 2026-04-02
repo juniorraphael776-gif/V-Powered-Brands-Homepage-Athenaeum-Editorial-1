@@ -155,8 +155,14 @@ export default function ValidateTicket() {
     if (!running.current) return;
 
     try {
-      const { BrowserMultiFormatReader } = await import("@zxing/browser");
-      if (!readerRef.current) readerRef.current = new BrowserMultiFormatReader();
+      /* BrowserQRCodeReader — QR codes ONLY.
+         BrowserMultiFormatReader tries 20+ barcode formats and causes false
+         positives on everyday patterns (business cards, packaging, shadows). */
+      const { BrowserQRCodeReader } = await import("@zxing/browser");
+
+      /* Always create a fresh instance to guarantee clean state between sessions */
+      try { readerRef.current?.reset(); } catch {}
+      readerRef.current = new BrowserQRCodeReader();
 
       setPhase("scanning");
 
@@ -165,12 +171,21 @@ export default function ValidateTicket() {
           { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } },
           videoRef.current!,
           (result: any, err: any) => {
+            /* err is normal (NotFoundException every frame with no QR) — always ignore */
             if (err || !result || !running.current || didScan.current) return;
-            didScan.current = true;
 
-            /* Flash first, then call API */
-            setPhase("detected");
-            const token = extractToken(result.getText());
+            /* Extract + validate the token BEFORE accepting the scan.
+               ZXing can still return short garbage strings — we reject those. */
+            const raw   = result.getText() as string;
+            const token = extractToken(raw);
+
+            /* Must look like our URL or a VPB token (minimum 8 chars) */
+            const looksValid = raw.startsWith("http") || raw.startsWith("VPB-") || token.length >= 8;
+            if (!looksValid) return;  // ignore false positive
+
+            didScan.current = true;
+            setPhase("detected");   // green flash overlay
+
             const currentPin = loadPin() ?? pin;
 
             setTimeout(async () => {
