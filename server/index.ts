@@ -224,6 +224,17 @@ async function initStripe() {
       )
     `);
 
+    /* Reminder logs */
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS reminder_logs (
+        id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+        ticket_id VARCHAR NOT NULL REFERENCES tickets(id),
+        days_before INTEGER NOT NULL,
+        sent_at TIMESTAMP DEFAULT NOW() NOT NULL,
+        UNIQUE(ticket_id, days_before)
+      )
+    `);
+
     log("Database tables ready", "db");
 
     /* Seed admin user if none exists */
@@ -247,6 +258,14 @@ async function initStripe() {
   await initStripe();
 
   await registerRoutes(httpServer, app);
+
+  /* Reminder cron (best-effort) */
+  try {
+    const { startReminderCron } = await import("./reminderService");
+    startReminderCron();
+  } catch (err: any) {
+    console.warn("[reminder] Could not start cron:", err.message);
+  }
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
