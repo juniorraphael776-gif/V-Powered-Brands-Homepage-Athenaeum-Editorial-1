@@ -8,10 +8,10 @@ import {
 type Phase =
   | "pin-gate"   // enter staff PIN once per session
   | "idle"       // ready — "Scan Ticket" button shown
-  | "starting"   // initialising ZXing + camera
+  | "starting"   // initialising camera
   | "scanning"   // camera live, hunting for QR
   | "detected"   // QR found — green flash + calling API
-  | "result"     // showing GREEN / ORANGE / RED (auto-restarts after 2.5 s)
+  | "result"     // showing GREEN / ORANGE / RED
   | "cam-error"  // camera failed
   | "manual";    // manual token entry fallback
 
@@ -32,6 +32,8 @@ const CFG: Record<ValidateStatus, {
   used:    { bg: "#1a0e04", color: "#fb923c", label: "ALREADY USED",    icon: AlertTriangle, vibration: [200]        },
   invalid: { bg: "#180404", color: "#f87171", label: "INVALID TICKET",  icon: XCircle,       vibration: [400]        },
 };
+
+const QR_DIV_ID = "vpb-qr-scanner";
 
 /* ── Helpers ──────────────────────────────────────── */
 function extractToken(raw: string): string {
@@ -63,19 +65,17 @@ function beep(status: ValidateStatus) {
     osc.connect(g);
     g.connect(ctx.destination);
     osc.type = "sine";
-
     if (status === "valid") {
       osc.frequency.setValueAtTime(1400, ctx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.15);
     } else if (status === "used") {
       osc.frequency.setValueAtTime(600, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.22);
     } else {
       osc.frequency.setValueAtTime(440, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.35);
+      osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.38);
     }
-
-    const dur = status === "invalid" ? 0.4 : 0.25;
+    const dur = status === "invalid" ? 0.4 : 0.28;
     g.gain.setValueAtTime(0.35, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     osc.start();
@@ -100,31 +100,13 @@ export default function ValidateTicket() {
   const [result, setResult]       = useState<ValidateResult | null>(null);
   const [manualVal, setManualVal] = useState("");
 
-  /* ── ZXing refs ────────────────────────────────── */
-  const readerRef  = useRef<any>(null);
-  /* Single video ref — this element stays mounted at all times.
-     The overlay div is always in the DOM; only its CSS display toggles.
-     Keeping one stable element prevents the ZXing "play() was interrupted" crash. */
-  const videoRef   = useRef<HTMLVideoElement>(null);
-  const running    = useRef(false);
-  const didScan    = useRef(false);
-  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /* ── Scanner state refs ────────────────────────── */
+  const scannerRef    = useRef<any>(null);   // Html5Qrcode instance
+  const scannerRunning = useRef(false);      // guard — one instance at a time
+  const resetTimer    = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isScanning = phase === "scanning" || phase === "detected";
   const isStarting = phase === "starting";
-  const overlayOn  = isScanning || isStarting || phase === "result";
-
-  /* ── Stop camera ──────────────────────────────── */
-  const stopCamera = useCallback(() => {
-    running.current = false;
-    try { readerRef.current?.reset(); } catch {}
-  }, []);
-
-  /* ── Cleanup on unmount ───────────────────────── */
-  useEffect(() => () => {
-    stopCamera();
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-  }, [stopCamera]);
 
   /* ── Validate token via backend ───────────────── */
   const validateToken = useCallback(async (token: string, staffPin: string) => {
@@ -151,7 +133,6 @@ export default function ValidateTicket() {
       setResult(data);
       setPhase("result");
 
-      /* Auto-restart scanner after 2.5 s */
       if (resetTimer.current) clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => {
         setResult(null);
@@ -171,95 +152,109 @@ export default function ValidateTicket() {
     }
   }, []);
 
-  /* ── Start camera ─────────────────────────────── */
+  /* ── Stop scanner ─────────────────────────────── */
+  const stopScanner = useCallback(async () => {
+    scannerRunning.current = false;
+    try {
+      if (scannerRef.current) {
+        const s = scannerRef.current;
+        scannerRef.current = null;
+        await s.stop();
+        await s.clear();
+      }
+    } catch { /* ignore stop errors */ }
+  }, []);
+
+  /* ── Start scanner ────────────────────────────── */
   const startCamera = useCallback(async () => {
-    if (running.current) return;
-    running.current = true;
-    didScan.current = false;
+    /* Hard guard — only one instance at a time */
+    if (scannerRunning.current) return;
+    scannerRunning.current = true;
     setCamError("");
     setPhase("starting");
 
-    /* Destroy any previous reader instance */
-    try { readerRef.current?.reset(); } catch {}
-    readerRef.current = null;
+    /* Always tear down any leftover instance first */
+    await stopScanner();
+    scannerRunning.current = true; /* restore after stopScanner resets it */
 
-    /* Small delay for iOS Safari to prepare the video element */
+    /* Small delay for iOS Safari */
     await new Promise<void>(r => setTimeout(r, 260));
-    if (!running.current) return;
+    if (!scannerRunning.current) return;
 
     try {
-      const { BrowserQRCodeReader } = await import("@zxing/browser");
+      const { Html5Qrcode, Html5QrcodeScanType } = await import("html5-qrcode");
 
-      /* Fresh reader instance each session — prevents stale state */
-      readerRef.current = new BrowserQRCodeReader();
+      scannerRef.current = new Html5Qrcode(QR_DIV_ID, {
+        verbose: false,                          /* silence console spam */
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true }, /* native API = faster on Chrome */
+      });
+
       setPhase("scanning");
 
-      readerRef.current
-        .decodeFromConstraints(
-          {
-            video: {
-              facingMode: { ideal: "environment" },
-              width:  { ideal: 1280 },
-              height: { ideal: 720 },
-            },
-          },
-          videoRef.current!,
-          (result: any, err: any) => {
-            /* ZXing fires err (NotFoundException) on EVERY frame without a QR — normal, ignore */
-            if (err || !result || !running.current || didScan.current) return;
+      await scannerRef.current.start(
+        /* camera constraint — rear camera, high res */
+        { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+        {
+          fps: 15,
+          qrbox: { width: 220, height: 220 },   /* smaller box = faster recognition */
+          aspectRatio: 1.0,
+          supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+          disableFlip: false,
+        },
+        /* ── SUCCESS callback ── */
+        async (decodedText: string) => {
+          /* Ignore if we already handled a scan this session */
+          if (!scannerRunning.current) return;
 
-            const raw   = result.getText() as string;
-            const token = extractToken(raw);
+          const token = extractToken(decodedText);
+          if (!token || token.length < 8) return;   /* reject garbage */
 
-            /* Reject garbage strings — must look like our URL or token format */
-            const looksValid =
-              raw.startsWith("http") ||
-              raw.startsWith("VPB-")  ||
-              token.length >= 8;
-            if (!looksValid) return;
+          /* Lock immediately */
+          scannerRunning.current = false;
+          setPhase("detected");   /* green flash */
 
-            /* Lock — no more callbacks until next session */
-            didScan.current = true;
-            running.current = false;
-            setPhase("detected");  /* green flash */
+          /* Stop scanner, then call API */
+          try {
+            const s = scannerRef.current;
+            scannerRef.current = null;
+            await s?.stop();
+            await s?.clear();
+          } catch {}
 
-            const currentPin = loadPin() ?? pin;
+          const currentPin = loadPin() ?? pin;
+          /* Small pause for the green flash to show */
+          await new Promise<void>(r => setTimeout(r, 450));
+          await validateToken(token, currentPin);
+        },
+        /* ── ERROR callback ── called every frame with no QR — just ignore */
+        (_errMsg: string) => { /* noop */ }
+      );
 
-            /* 400 ms flash, then call API */
-            setTimeout(async () => {
-              try { readerRef.current?.reset(); } catch {}
-              await validateToken(token, currentPin);
-            }, 400);
-          }
-        )
-        .catch((err: any) => {
-          if (!running.current) return;
-          running.current = false;
+    } catch (err: any) {
+      scannerRunning.current = false;
+      const msg = ((err?.name || "") + " " + (err?.message || err?.toString() || "")).toLowerCase();
 
-          const msg = ((err?.name || "") + " " + (err?.message || err?.toString() || "")).toLowerCase();
-
-          if (msg.includes("notallowed") || msg.includes("denied")) {
-            setCamError("Camera access denied. Allow camera in browser settings, then tap Try Again.");
-          } else if (msg.includes("notfound") || msg.includes("no device")) {
-            setCamError("No camera found on this device.");
-          } else if (msg.includes("notreadable") || msg.includes("could not start")) {
-            setCamError("Camera is in use by another app. Close it and try again.");
-          } else if (msg.includes("play") || msg.includes("interrupted")) {
-            /* Safari play() race — silently return to idle, user can retry */
-            setPhase("idle");
-            return;
-          } else {
-            setCamError(`Camera unavailable${err?.name ? ` (${err.name})` : ""}. Try again or enter token manually.`);
-          }
-          setPhase("cam-error");
-        });
-
-    } catch {
-      running.current = false;
-      setCamError("Failed to load scanner. Please refresh the page.");
+      if (msg.includes("notallowed") || msg.includes("permission") || msg.includes("denied")) {
+        setCamError("Camera access denied. Allow camera in your browser settings, then tap Try Again.");
+      } else if (msg.includes("notfound") || msg.includes("no camera") || msg.includes("no device")) {
+        setCamError("No camera found on this device.");
+      } else if (msg.includes("notreadable") || msg.includes("could not start")) {
+        setCamError("Camera is in use by another app. Close it and try again.");
+      } else if (msg.includes("play") || msg.includes("interrupted")) {
+        setPhase("idle");
+        return;
+      } else {
+        setCamError(`Camera unavailable${err?.name ? ` (${err.name})` : ""}. Try again or enter token manually.`);
+      }
       setPhase("cam-error");
     }
-  }, [pin, validateToken]);
+  }, [pin, validateToken, stopScanner]);
+
+  /* ── Cleanup on unmount ───────────────────────── */
+  useEffect(() => () => {
+    stopScanner();
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+  }, [stopScanner]);
 
   /* ── PIN submit ───────────────────────────────── */
   const submitPin = () => {
@@ -290,7 +285,6 @@ export default function ValidateTicket() {
         <p style={eyebrow("#ff4ecd")}>V Powered Brands · Staff Portal</p>
         <h1 style={serif(36)}>Staff Authentication</h1>
         <p style={sub()}>Enter your staff PIN to access ticket validation.</p>
-
         <div style={{ width: "100%", maxWidth: 300, marginTop: 8 }}>
           <input
             type="password"
@@ -300,7 +294,7 @@ export default function ValidateTicket() {
             placeholder="••••••"
             autoFocus
             data-testid="input-pin-gate"
-            style={pinInput_style(!!pinErr)}
+            style={pinInputStyle(!!pinErr)}
           />
           {pinErr && <p style={{ fontSize: "12px", color: "#f87171", marginBottom: 10 }}>{pinErr}</p>}
           <button onClick={submitPin} data-testid="btn-pin-submit" style={btnPrimary}>
@@ -312,7 +306,7 @@ export default function ValidateTicket() {
     );
   }
 
-  /* ── Result screen (separate full-page return) ── */
+  /* ── Result screen ────────────────────────────── */
   if (phase === "result" && result) {
     const cfg  = CFG[result.status] ?? CFG.invalid;
     const Icon = cfg.icon;
@@ -323,12 +317,12 @@ export default function ValidateTicket() {
 
     return (
       <div
-        style={{ ...page(cfg.bg), animation: "fadeIn 0.18s ease-out" }}
+        style={{ ...page(cfg.bg), animation: "fadeIn 0.16s ease-out" }}
         onClick={dismissResult}
         data-testid={`result-screen-${result.status}`}
       >
-        <div style={{ width: 120, height: 120, borderRadius: "50%", background: `${cfg.color}12`, border: `2px solid ${cfg.color}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 28, animation: "popIn 0.22s ease-out" }}>
-          <Icon size={60} color={cfg.color} style={{ filter: `drop-shadow(0 0 18px ${cfg.color})` }} />
+        <div style={{ width: 124, height: 124, borderRadius: "50%", background: `${cfg.color}12`, border: `2px solid ${cfg.color}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 28, animation: "popIn 0.22s ease-out" }}>
+          <Icon size={62} color={cfg.color} style={{ filter: `drop-shadow(0 0 20px ${cfg.color})` }} />
         </div>
 
         <p style={{ fontSize: "12px", letterSpacing: "0.75em", textTransform: "uppercase", color: cfg.color, fontWeight: 700, marginBottom: 16 }}>
@@ -363,7 +357,6 @@ export default function ValidateTicket() {
           </p>
         )}
 
-        {/* Countdown indicator */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: cfg.color, animation: "pulse 1s ease-in-out infinite" }} />
           <p style={{ fontSize: "10px", letterSpacing: "0.35em", color: "rgba(255,255,255,0.18)", margin: 0 }}>
@@ -371,10 +364,9 @@ export default function ValidateTicket() {
           </p>
         </div>
 
-        <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.1)", marginTop: 20, letterSpacing: "0.2em" }}>
+        <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.08)", marginTop: 20, letterSpacing: "0.2em" }}>
           Tap anywhere to dismiss
         </p>
-
         <GlobalStyles />
       </div>
     );
@@ -386,97 +378,86 @@ export default function ValidateTicket() {
 
       {/*
         ══ CAMERA OVERLAY ══════════════════════════════
-        IMPORTANT: This div + <video> are ALWAYS mounted
-        in the DOM — never conditionally removed.
-        We only toggle CSS `display` so ZXing always has
-        a stable HTMLVideoElement to stream to.
-        Conditionally unmounting the video causes the
-        Safari "play() interrupted" crash.
+        Always in DOM — display toggled via CSS only.
+        html5-qrcode injects a <video> into #vpb-qr-scanner.
+        Our custom UI layers over it.
         ═══════════════════════════════════════════════
       */}
       <div style={{
-        position: "fixed", inset: 0, background: "#000",
-        zIndex: 100, overflow: "hidden",
-        display: (isScanning || isStarting) ? "flex" : "none",
-        flexDirection: "column",
+        position: "fixed", inset: 0, zIndex: 100, overflow: "hidden",
+        display: (isScanning || isStarting) ? "block" : "none",
       }}>
-        {/* ── THE ONLY <video> element — ref is always attached ── */}
-        <video
-          ref={videoRef}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-          muted
-          playsInline
-          autoPlay
-        />
 
-        {/* Dark vignette + scan box */}
-        {isScanning && phase !== "detected" && (
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-            <div style={{ width: 270, height: 270, boxShadow: "0 0 0 9999px rgba(0,0,0,0.58)", borderRadius: 4, position: "relative" }}>
-              {/* Corner brackets */}
-              {(["top","bottom"] as const).flatMap(v =>
-                (["left","right"] as const).map(h => (
-                  <div key={v+h} style={{
-                    position: "absolute",
-                    [v]: -2, [h]: -2,
-                    width: 32, height: 32,
-                    [`border${v[0].toUpperCase()+v.slice(1)}`]: "3px solid #4ade80",
-                    [`border${h[0].toUpperCase()+h.slice(1)}`]: "3px solid #4ade80",
-                    borderRadius:
-                      v === "top" && h === "left"   ? "3px 0 0 0" :
-                      v === "top" && h === "right"  ? "0 3px 0 0" :
-                      v === "bottom" && h === "left"? "0 0 0 3px" : "0 0 3px 0",
-                  }} />
-                ))
-              )}
-              {/* Animated scan line */}
-              <div style={{
-                position: "absolute", left: 4, right: 4, height: 2,
-                background: "linear-gradient(90deg, transparent, #4ade80, transparent)",
-                boxShadow: "0 0 14px 2px #4ade80",
-                animation: "scanLine 2s ease-in-out infinite",
-              }} />
-            </div>
-          </div>
-        )}
+        {/* html5-qrcode mounts its video stream here.
+            We hide its own UI chrome with GlobalStyles and keep just the video. */}
+        <div
+          id={QR_DIV_ID}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", background: "#000" }}
+        />
 
         {/* Green flash on detection */}
         {phase === "detected" && (
-          <div style={{
-            position: "absolute", inset: 0,
-            background: "rgba(74,222,128,0.18)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            animation: "flashIn 0.1s ease-out",
-          }}>
-            <div style={{ width: 136, height: 136, borderRadius: "50%", background: "rgba(74,222,128,0.14)", border: "3px solid #4ade80", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <CheckCircle2 size={68} color="#4ade80" style={{ filter: "drop-shadow(0 0 24px #4ade80)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "rgba(74,222,128,0.18)", display: "flex", alignItems: "center", justifyContent: "center", animation: "flashIn 0.1s ease-out", zIndex: 4 }}>
+            <div style={{ width: 140, height: 140, borderRadius: "50%", background: "rgba(74,222,128,0.14)", border: "3px solid #4ade80", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <CheckCircle2 size={70} color="#4ade80" style={{ filter: "drop-shadow(0 0 28px #4ade80)" }} />
             </div>
           </div>
         )}
 
         {/* Starting spinner */}
         {isStarting && (
-          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <Loader2 size={44} color="#4ade80" style={{ animation: "spin 1s linear infinite" }} />
+          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.9)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 4 }}>
+            <Loader2 size={46} color="#4ade80" style={{ animation: "spin 1s linear infinite" }} />
+          </div>
+        )}
+
+        {/* Custom scan box + corners + scan line (on top of camera) */}
+        {isScanning && phase !== "detected" && (
+          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 3 }}>
+            <div style={{ width: 240, height: 240, boxShadow: "0 0 0 9999px rgba(0,0,0,0.55)", borderRadius: 4, position: "relative" }}>
+              {/* Corner brackets */}
+              {(["top","bottom"] as const).flatMap(v =>
+                (["left","right"] as const).map(h => (
+                  <div key={v+h} style={{
+                    position: "absolute",
+                    [v]: -2, [h]: -2,
+                    width: 34, height: 34,
+                    [`border${v[0].toUpperCase()+v.slice(1)}`]: "3px solid #4ade80",
+                    [`border${h[0].toUpperCase()+h.slice(1)}`]: "3px solid #4ade80",
+                    borderRadius:
+                      v === "top"    && h === "left"  ? "3px 0 0 0"  :
+                      v === "top"    && h === "right" ? "0 3px 0 0"  :
+                      v === "bottom" && h === "left"  ? "0 0 0 3px"  : "0 0 3px 0",
+                  }} />
+                ))
+              )}
+              {/* Animated scan line */}
+              <div style={{
+                position: "absolute", left: 6, right: 6, height: 2,
+                background: "linear-gradient(90deg, transparent, #4ade80, transparent)",
+                boxShadow: "0 0 14px 3px #4ade80",
+                animation: "scanLine 1.9s ease-in-out infinite",
+              }} />
+            </div>
           </div>
         )}
 
         {/* Top bar */}
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "max(env(safe-area-inset-top),16px) 20px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(to bottom,rgba(0,0,0,0.72),transparent)", zIndex: 2 }}>
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "max(env(safe-area-inset-top),16px) 20px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(to bottom,rgba(0,0,0,0.75),transparent)", zIndex: 5 }}>
           <div>
             <p style={{ fontSize: "9px", letterSpacing: "0.48em", textTransform: "uppercase", color: "#ff4ecd", margin: "0 0 2px" }}>V Powered Brands</p>
             <p style={{ fontSize: "13px", color: "#f5f0e8", margin: 0, fontFamily: "Cormorant Garamond, serif", fontWeight: 300 }}>Ticket Validation</p>
           </div>
           <button
-            onClick={() => { stopCamera(); setPhase("idle"); }}
-            style={{ width: 38, height: 38, borderRadius: "50%", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+            onClick={async () => { await stopScanner(); setPhase("idle"); }}
+            style={{ width: 38, height: 38, borderRadius: "50%", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", zIndex: 6 }}
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Bottom hint */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "16px 24px max(env(safe-area-inset-bottom),36px)", background: "linear-gradient(to top,rgba(0,0,0,0.7),transparent)", textAlign: "center", zIndex: 2 }}>
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "16px 24px max(env(safe-area-inset-bottom),36px)", background: "linear-gradient(to top,rgba(0,0,0,0.72),transparent)", textAlign: "center", zIndex: 5 }}>
           {phase === "detected"
             ? <p style={{ fontSize: "12px", color: "#4ade80", letterSpacing: "0.45em", fontWeight: 700, margin: 0 }}>QR CODE DETECTED</p>
             : <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", letterSpacing: "0.28em", textTransform: "uppercase", margin: 0 }}>
@@ -503,8 +484,7 @@ export default function ValidateTicket() {
               <div style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.2)", padding: "14px 20px", fontSize: "13px", color: "#f87171", lineHeight: 1.8, textAlign: "left" }}>
                 {camError}
               </div>
-              <button onClick={startCamera} data-testid="btn-retry"
-                style={{ ...btnOutline, alignSelf: "center" }}>
+              <button onClick={startCamera} data-testid="btn-retry" style={{ ...btnOutline, alignSelf: "center" }}>
                 <ScanLine size={13} /> Try Again
               </button>
             </div>
@@ -576,32 +556,49 @@ function serif(size: number): React.CSSProperties {
 function sub(): React.CSSProperties {
   return { fontSize: "12px", color: "rgba(255,255,255,0.3)", lineHeight: 1.7, marginBottom: 28, maxWidth: 320 };
 }
-function pinInput_style(hasErr: boolean): React.CSSProperties {
+function pinInputStyle(hasErr: boolean): React.CSSProperties {
   return { width: "100%", padding: "16px 14px", background: "rgba(255,255,255,0.05)", border: `1px solid ${hasErr ? "rgba(248,113,113,0.5)" : "rgba(255,78,205,0.3)"}`, color: "#f5f0e8", fontSize: "24px", letterSpacing: "0.4em", textAlign: "center", outline: "none", boxSizing: "border-box", marginBottom: 10 };
 }
 
 const btnPrimary: React.CSSProperties = {
-  width: "100%", padding: "14px", background: "linear-gradient(135deg,#ff4ecd,#d066ff)", border: "none", color: "#fff", fontSize: "11px", fontWeight: 700, letterSpacing: "0.4em", textTransform: "uppercase", cursor: "pointer",
+  width: "100%", padding: "14px",
+  background: "linear-gradient(135deg,#ff4ecd,#d066ff)",
+  border: "none", color: "#fff",
+  fontSize: "11px", fontWeight: 700, letterSpacing: "0.4em", textTransform: "uppercase", cursor: "pointer",
 };
 
 const btnOutline: React.CSSProperties = {
-  display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 40px", background: "rgba(255,78,205,0.07)", border: "1px solid rgba(255,78,205,0.45)", color: "#ff4ecd", fontSize: "11px", fontWeight: 600, letterSpacing: "0.4em", textTransform: "uppercase", cursor: "pointer",
+  display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 40px",
+  background: "rgba(255,78,205,0.07)", border: "1px solid rgba(255,78,205,0.45)",
+  color: "#ff4ecd", fontSize: "11px", fontWeight: 600, letterSpacing: "0.4em", textTransform: "uppercase", cursor: "pointer",
 };
 
-/* ── Keyframe animations ──────────────────────────── */
+/* ── Keyframes + html5-qrcode chrome suppression ─── */
 function GlobalStyles() {
   return (
     <style>{`
       @keyframes spin    { to { transform: rotate(360deg); } }
-      @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes flashIn { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes popIn   { from { transform: scale(0.55) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
-      @keyframes pulse   { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+      @keyframes fadeIn  { from { opacity:0 } to { opacity:1 } }
+      @keyframes flashIn { from { opacity:0 } to { opacity:1 } }
+      @keyframes popIn   { from { transform:scale(0.55) rotate(-4deg); opacity:0 } to { transform:scale(1) rotate(0deg); opacity:1 } }
+      @keyframes pulse   { 0%,100% { opacity:0.4 } 50% { opacity:1 } }
       @keyframes scanLine {
-        0%   { top: 0px;   opacity: 0; }
-        6%   { opacity: 1; }
-        94%  { opacity: 1; }
-        100% { top: 266px; opacity: 0; }
+        0%   { top:0px;   opacity:0 }
+        6%   { opacity:1 }
+        94%  { opacity:1 }
+        100% { top:236px; opacity:0 }
+      }
+
+      /* ── Hide html5-qrcode's own UI chrome ── */
+      /* Keep only the raw video stream — we draw our own overlay */
+      #${QR_DIV_ID} > * { display:none !important; }
+      #${QR_DIV_ID} video {
+        display:block !important;
+        position:absolute !important;
+        inset:0 !important;
+        width:100% !important;
+        height:100% !important;
+        object-fit:cover !important;
       }
     `}</style>
   );
