@@ -45,3 +45,4 @@ integrations = ["stripe:1.0.0", "sendgrid:1.0.0"]
 
 [userenv.shared]
 SENDGRID_FROM_EMAIL = "juniorraphael776@gmail.com"
+STAFF_PIN = "VP0426"
