@@ -12,9 +12,10 @@ interface Result {
 }
 
 const STATUS_CFG = {
-  valid:   { bg: "#041610", color: "#4ade80", label: "ACCESS GRANTED",  Icon: CheckCircle2  },
-  used:    { bg: "#1a0e04", color: "#fb923c", label: "ALREADY USED",    Icon: AlertTriangle },
-  invalid: { bg: "#180404", color: "#f87171", label: "INVALID TICKET",  Icon: XCircle       },
+  valid:   { bg: "#041610", color: "#4ade80", label: "ACCESS GRANTED",    Icon: CheckCircle2  },
+  used:    { bg: "#1a0e04", color: "#fb923c", label: "ALREADY USED",      Icon: AlertTriangle },
+  expired: { bg: "#14100a", color: "#fbbf24", label: "TICKET EXPIRED",    Icon: AlertTriangle },
+  invalid: { bg: "#180404", color: "#f87171", label: "INVALID TICKET",    Icon: XCircle       },
 };
 
 const QR_ID = "vpb-qr";

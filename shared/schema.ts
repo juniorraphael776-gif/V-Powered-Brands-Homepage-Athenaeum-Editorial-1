@@ -33,6 +33,7 @@ export const tickets = pgTable("tickets", {
   status: text("status").notNull().default("pending"),
   organization: text("organization"),
   emailSent: boolean("email_sent").default(false),
+  unlockedAt: timestamp("unlocked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

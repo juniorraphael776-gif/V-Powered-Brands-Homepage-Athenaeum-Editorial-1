@@ -372,9 +372,19 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  /* ── helpers ────────────────────────────────────────────────────── */
+  const UNLOCK_MS = 2 * 60 * 60 * 1000; // 2 hours
+
+  function unlockState(unlockedAt: Date | null) {
+    if (!unlockedAt) return { isLocked: true, isExpired: false, expiresAt: null };
+    const expiresAt = new Date(unlockedAt.getTime() + UNLOCK_MS);
+    const isExpired = Date.now() > expiresAt.getTime();
+    return { isLocked: false, isExpired, expiresAt: expiresAt.toISOString() };
+  }
+
   /* ── GET /api/tickets/view/:token ────────────────────────────────────
-     Returns ticket display data (name, tier, QR image) by QR token.
-     Does NOT mark ticket as used — read-only display endpoint.
+     Returns ticket display data + unlock state.
+     QR code is only included when the ticket is unlocked & not expired.
   ──────────────────────────────────────────────────────────────────── */
   app.get("/api/tickets/view/:token", async (req, res) => {
     try {
@@ -389,20 +399,27 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         .innerJoin(users, eq(tickets.userId, users.id))
         .where(eq(tickets.qrCodeData, token));
 
-      if (rows.length === 0) {
-        return res.status(404).json({ error: "Ticket not found" });
-      }
+      if (rows.length === 0) return res.status(404).json({ error: "Ticket not found" });
 
       const { ticket, user } = rows[0];
+      const { isLocked, isExpired, expiresAt } = unlockState(ticket.unlockedAt);
+
+      /* Only expose QR when unlocked, valid, and not expired */
+      const showQR = !isLocked && !isExpired && ticket.status !== "used";
+
       return res.json({
         ticket: {
           id: ticket.id,
           tier: ticket.tier,
           quantity: ticket.quantity,
           totalPaid: ticket.totalPaid,
-          qrCode: ticket.qrCode,
-          qrCodeData: ticket.qrCodeData,
+          /* hide QR image + token unless unlocked */
+          qrCode:     showQR ? ticket.qrCode     : null,
+          qrCodeData: showQR ? ticket.qrCodeData : null,
           status: ticket.status,
+          isLocked,
+          isExpired,
+          expiresAt,
         },
         attendee: {
           firstName: user.firstName,
@@ -413,6 +430,71 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     } catch (err: any) {
       console.error("[view] Error:", err.message);
       return res.status(500).json({ error: "Failed to load ticket" });
+    }
+  });
+
+  /* ── POST /api/tickets/unlock/:token ──────────────────────────────────
+     Sets unlockedAt to now (or resets it if previously expired).
+     Returns the updated ticket view including QR.
+  ──────────────────────────────────────────────────────────────────── */
+  app.post("/api/tickets/unlock/:token", async (req, res) => {
+    try {
+      const { db } = await import("./db");
+      const { eq } = await import("drizzle-orm");
+      const { tickets, users } = await import("@shared/schema");
+
+      const token = req.params.token;
+      const rows = await db
+        .select({ ticket: tickets, user: users })
+        .from(tickets)
+        .innerJoin(users, eq(tickets.userId, users.id))
+        .where(eq(tickets.qrCodeData, token));
+
+      if (rows.length === 0) return res.status(404).json({ error: "Ticket not found" });
+
+      const { ticket, user } = rows[0];
+
+      if (ticket.status === "used") {
+        return res.json({ error: "already_used", message: "This ticket has already been scanned." });
+      }
+      if (ticket.status !== "paid") {
+        return res.status(400).json({ error: "not_paid", message: "Ticket is not valid." });
+      }
+
+      const { isLocked, isExpired } = unlockState(ticket.unlockedAt);
+      let unlockedAt = ticket.unlockedAt;
+
+      /* Set / reset the unlock timestamp */
+      if (isLocked || isExpired) {
+        const now = new Date();
+        await db.update(tickets).set({ unlockedAt: now }).where(eq(tickets.id, ticket.id));
+        unlockedAt = now;
+      }
+
+      const expiresAt = new Date(unlockedAt!.getTime() + UNLOCK_MS).toISOString();
+
+      return res.json({
+        ticket: {
+          id: ticket.id,
+          tier: ticket.tier,
+          quantity: ticket.quantity,
+          totalPaid: ticket.totalPaid,
+          qrCode: ticket.qrCode,
+          qrCodeData: ticket.qrCodeData,
+          status: ticket.status,
+          isLocked: false,
+          isExpired: false,
+          expiresAt,
+        },
+        attendee: {
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+        },
+      });
+    } catch (err: any) {
+      console.error("[unlock] Error:", err.message);
+      return res.status(500).json({ error: "Failed to unlock ticket" });
     }
   });
 
@@ -470,6 +552,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       if (ticket.status !== "paid") {
         return res.json({ status: "invalid", message: "Ticket not valid" });
+      }
+
+      /* mTicket expiry check — ticket must be unlocked and within 2-hour window */
+      const { isLocked, isExpired } = unlockState(ticket.unlockedAt);
+      if (isLocked) {
+        return res.json({ status: "invalid", message: "Ticket not activated — guest must unlock it first", attendee, ticket: ticketInfo });
+      }
+      if (isExpired) {
+        return res.json({ status: "expired", message: "Ticket activation expired — guest must re-unlock", attendee, ticket: ticketInfo });
       }
 
       // Mark as used atomically
