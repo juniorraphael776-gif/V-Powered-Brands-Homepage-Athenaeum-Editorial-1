@@ -354,4 +354,33 @@ export function registerAdminRoutes(app: Express) {
       return res.status(500).json({ error: err.message });
     }
   });
+
+  /* ── POST /api/admin/reminders/trigger ────────── */
+  // Manually run the reminder job (for testing or emergency use)
+  app.post("/api/admin/reminders/trigger", requireAdmin, async (req, res) => {
+    try {
+      const { runReminderJob } = await import("./reminderService");
+      const result = await runReminderJob();
+      return res.json({ ok: true, ...result });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/reminders/logs ────────────── */
+  app.get("/api/admin/reminders/logs", requireAdmin, async (req, res) => {
+    try {
+      const rows = await db.execute(sql`
+        SELECT rl.*, t.tier, t.quantity, u.email, u.first_name, u.last_name
+        FROM reminder_logs rl
+        JOIN tickets t ON t.id = rl.ticket_id
+        JOIN users u ON u.id = t.user_id
+        ORDER BY rl.sent_at DESC
+        LIMIT 100
+      `);
+      return res.json(rows.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
 }

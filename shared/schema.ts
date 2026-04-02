@@ -101,3 +101,13 @@ export const events = pgTable("events", {
 export const insertEventSchema = createInsertSchema(events).omit({ id: true, createdAt: true });
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type Event = typeof events.$inferSelect;
+
+/* ── Reminder Logs ─────────────────────────────── */
+export const reminderLogs = pgTable("reminder_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ticketId: varchar("ticket_id").notNull().references(() => tickets.id),
+  daysBefore: integer("days_before").notNull(), // 5 | 2 | 1
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
+});
+
+export type ReminderLog = typeof reminderLogs.$inferSelect;
