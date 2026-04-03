@@ -1,0 +1,103 @@
+Prepare the application for PRE-LAUNCH deployment with a custom GoDaddy domain and a 72-hour countdown instead of payment.
+
+GOAL:
+- Make the site live and presentable
+- Disable Stripe temporarily
+- Redirect users to a premium countdown page
+- Prepare domain connection (GoDaddy)
+
+---------------------------------------
+1. DISABLE STRIPE (TEMPORARY)
+---------------------------------------
+
+- Do NOT delete Stripe code
+- Disable checkout redirect
+- Prevent any payment flow from triggering
+
+---------------------------------------
+2. UPDATE MAIN BUTTON
+---------------------------------------
+
+Find:
+"Reserve My Tickets"
+
+Change behavior:
+- Redirect to /launch
+- Add small text below:
+"Tickets not live yet"
+
+---------------------------------------
+3. CREATE /launch PAGE
+---------------------------------------
+
+Design a premium countdown page.
+
+STYLE:
+- Dark background
+- Purple / pink gradient glow
+- Centered layout
+- Smooth animation
+
+CONTENT:
+
+Title:
+"🚀 Tickets Launching Soon"
+
+Subtitle:
+"Be ready. Limited access."
+
+Countdown timer:
+72 hours
+
+Extra text:
+"We are finalizing payments and security"
+
+---------------------------------------
+4. COUNTDOWN LOGIC
+---------------------------------------
+
+- Countdown = 72 hours
+- Update every second
+- Format:
+HH : MM : SS
+
+---------------------------------------
+5. OPTIONAL WAITLIST
+---------------------------------------
+
+Add:
+- Email input
+- Button: "Notify Me"
+
+Store emails in database (table: waitlist)
+
+---------------------------------------
+6. DOMAIN PREPARATION (GODADDY)
+---------------------------------------
+
+Prepare app for custom domain:
+
+- Remove localhost URLs
+- Use production base URL
+- Ensure all routes work on domain
+
+---------------------------------------
+7. DEPLOYMENT READY
+---------------------------------------
+
+- App must build successfully
+- No broken routes
+- Homepage works
+- /launch works
+- Admin panel untouched
+
+---------------------------------------
+EXPECTED RESULT
+---------------------------------------
+
+User visits domain
+→ clicks "Reserve My Tickets"
+→ redirected to /launch
+→ sees countdown 72h
+
+Site is clean, premium, and ready for Instagram launch
