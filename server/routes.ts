@@ -107,6 +107,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /* ── POST /api/tickets/checkout ─────────────────── */
   app.post("/api/tickets/checkout", async (req, res) => {
+    /* Pre-launch guard — payments not yet open */
+    if (process.env.PRE_LAUNCH === "true" || process.env.STRIPE_ENABLED !== "true") {
+      return res.status(503).json({
+        error: "Payments are not open yet. Check back soon.",
+        preLaunch: true,
+      });
+    }
+
     const parsed = createCheckoutSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() });
