@@ -23,6 +23,7 @@ import Admin from "@/pages/Admin";
 import AdminLogin from "@/pages/AdminLogin";
 import ValidateTicket from "@/pages/ValidateTicket";
 import TicketWallet from "@/pages/TicketWallet";
+import Launch from "@/pages/Launch";
 
 function Router() {
   usePageTracking();
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/validate" component={ValidateTicket} />
       <Route path="/ticket" component={TicketWallet} />
+      <Route path="/launch" component={Launch} />
       <Route component={NotFound} />
     </Switch>
   );

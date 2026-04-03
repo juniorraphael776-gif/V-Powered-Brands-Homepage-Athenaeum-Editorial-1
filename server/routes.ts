@@ -45,6 +45,26 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ── Admin routes ────────────────────────────────── */
   registerAdminRoutes(app);
 
+  /* ── POST /api/waitlist ─ pre-launch email capture ── */
+  app.post("/api/waitlist", async (req, res) => {
+    const { email } = req.body;
+    if (!email || typeof email !== "string" || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid email required" });
+    }
+    try {
+      const { db } = await import("./db");
+      const { sql } = await import("drizzle-orm");
+      await db.execute(sql`
+        INSERT INTO waitlist (email)
+        VALUES (${email.toLowerCase().trim()})
+        ON CONFLICT (email) DO NOTHING
+      `);
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
   /* ── POST /api/analytics ─ public event tracking ── */
   app.post("/api/analytics", async (req, res) => {
     try {
