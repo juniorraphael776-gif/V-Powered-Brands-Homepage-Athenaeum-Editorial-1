@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer,
@@ -9,7 +9,7 @@ import {
   LogOut, ChevronRight, Plus, Pencil, Trash2, X, Check,
   TrendingUp, DollarSign, TicketCheck, UserCheck, BarChart2,
   Eye, MousePointerClick, ShoppingCart, Percent,
-  ScanLine, CheckCircle2, AlertTriangle, XCircle
+  ScanLine
 } from "lucide-react";
 
 /* ── helpers ── */
@@ -607,208 +607,14 @@ function AnalyticsSection() {
   );
 }
 
-/* ─────────────────────────── SCAN SECTION ─── */
-const SCAN_QR_ID = "admin-scan-qr";
-
-type ScanState = "idle" | "scanning" | "result";
-type ScanStatus = "valid" | "used" | "expired" | "invalid";
-
-const SCAN_CFG: Record<ScanStatus, { bg: string; color: string; label: string; Icon: any }> = {
-  valid:   { bg: "#041610", color: "#4ade80", label: "ACCESS GRANTED",  Icon: CheckCircle2  },
-  used:    { bg: "#1a0e04", color: "#fb923c", label: "ALREADY USED",    Icon: AlertTriangle },
-  expired: { bg: "#14100a", color: "#fbbf24", label: "TICKET EXPIRED",  Icon: AlertTriangle },
-  invalid: { bg: "#180404", color: "#f87171", label: "INVALID TICKET",  Icon: XCircle       },
-};
-
-function adminBeep(ok: boolean) {
-  try {
-    const C = window.AudioContext || (window as any).webkitAudioContext;
-    if (!C) return;
-    const ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.type = "sine";
-    o.frequency.setValueAtTime(ok ? 1400 : 440, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(ok ? 900 : 220, ctx.currentTime + 0.2);
-    g.gain.setValueAtTime(0.3, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-    o.start(); o.stop(ctx.currentTime + 0.3);
-    setTimeout(() => ctx.close(), 800);
-  } catch {}
-}
-
-function ScanSection() {
-  const [scanState, setScanState] = useState<ScanState>("idle");
-  const [result, setResult]       = useState<{ status: ScanStatus; message: string; attendee?: any; ticket?: any } | null>(null);
-  const [errMsg, setErrMsg]       = useState("");
-  const scannerRef = useRef<any>(null);
-  const didScan    = useRef(false);
-  const autoTimer  = useRef<any>(null);
-
-  /* ── stop scanner + release camera ── */
-  const stopScanner = useCallback(async () => {
-    try {
-      if (scannerRef.current) {
-        const s = scannerRef.current; scannerRef.current = null;
-        try { await s.stop();  } catch {}
-        try { await s.clear(); } catch {}
-      }
-    } catch {}
-    try {
-      const vid = document.getElementById(SCAN_QR_ID)?.querySelector("video") as HTMLVideoElement | null;
-      if (vid?.srcObject) { (vid.srcObject as MediaStream).getTracks().forEach(t => t.stop()); vid.srcObject = null; }
-    } catch {}
-    try { const el = document.getElementById(SCAN_QR_ID); if (el) el.innerHTML = ""; } catch {}
-  }, []);
-
-  useEffect(() => () => {
-    stopScanner();
-    if (autoTimer.current) clearTimeout(autoTimer.current);
-  }, [stopScanner]);
-
-  /* ── validate token ── */
-  const validate = useCallback(async (token: string) => {
-    try {
-      const res = await fetch("/api/tickets/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",  /* admin session cookie */
-        body: JSON.stringify({ token }),
-      });
-      const data = await res.json();
-      const status: ScanStatus = (["valid","used","expired","invalid"].includes(data.status)) ? data.status : "invalid";
-      adminBeep(status === "valid");
-      try { navigator.vibrate?.(status === "valid" ? [60, 30, 60] : [300]); } catch {}
-      setResult({ status, message: data.message, attendee: data.attendee, ticket: data.ticket });
-      setScanState("result");
-      /* Auto-reset to idle after 3s — ready to scan next ticket */
-      autoTimer.current = setTimeout(() => { setResult(null); setScanState("idle"); }, 3000);
-    } catch {
-      adminBeep(false);
-      setResult({ status: "invalid", message: "Network error" });
-      setScanState("result");
-      autoTimer.current = setTimeout(() => { setResult(null); setScanState("idle"); }, 3000);
-    }
-  }, []);
-
-  /* ── start scanner ── */
-  const startScan = useCallback(async () => {
-    if (scannerRef.current) return;
-    didScan.current = false;
-    setErrMsg("");
-    setScanState("scanning");
-    await stopScanner();
-    await new Promise<void>(r => setTimeout(r, 300));
-    try {
-      const { Html5Qrcode } = await import("html5-qrcode");
-      scannerRef.current = new Html5Qrcode(SCAN_QR_ID, { verbose: false });
-      await scannerRef.current.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
-        async (decoded: string) => {
-          if (didScan.current) return;
-          didScan.current = true;
-          await stopScanner();
-          const token = (() => {
-            try { const u = new URL(decoded); const t = u.searchParams.get("token"); if (t) return t; } catch {}
-            return decoded.trim();
-          })();
-          await validate(token);
-        },
-        () => {},
-      );
-    } catch {
-      await stopScanner();
-      setErrMsg("Camera unavailable. Check permissions.");
-      setScanState("idle");
-    }
-  }, [stopScanner, validate]);
-
-  /* ── RENDER ── */
-
-  /* Result screen */
-  if (scanState === "result" && result) {
-    const cfg  = SCAN_CFG[result.status];
-    const name = result.attendee
-      ? (`${result.attendee.firstName ?? ""} ${result.attendee.lastName ?? ""}`).trim() || result.attendee.email
-      : null;
-    return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", background: cfg.bg, padding: "40px 24px", textAlign: "center", animation: "fadeIn .15s ease-out" }}
-        onClick={() => { if (autoTimer.current) clearTimeout(autoTimer.current); setResult(null); setScanState("idle"); }}>
-        <div style={{ width: 110, height: 110, borderRadius: "50%", background: `${cfg.color}18`, border: `2px solid ${cfg.color}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 22, animation: "popIn .2s ease-out" }}>
-          <cfg.Icon size={52} color={cfg.color} style={{ filter: `drop-shadow(0 0 18px ${cfg.color})` }} />
-        </div>
-        <p style={{ fontSize: 10, letterSpacing: "0.6em", textTransform: "uppercase", color: cfg.color, fontWeight: 700, marginBottom: 14 }}>{cfg.label}</p>
-        {name && <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(22px,5vw,40px)", fontWeight: 300, color: TEXT, marginBottom: 10 }}>{name}</p>}
-        {result.ticket && <p style={{ fontSize: 13, color: MUTED, marginBottom: 6 }}>{result.ticket.eventName} — {result.ticket.tier}</p>}
-        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.2)", marginTop: 20, letterSpacing: "0.15em" }}>Tap to scan next · auto-reset in 3s</p>
-        <style>{`@keyframes fadeIn{from{opacity:0}to{opacity:1}} @keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}`}</style>
-      </div>
-    );
-  }
-
-  /* Scanning screen */
-  if (scanState === "scanning") {
-    return (
-      <div style={{ position: "relative", width: "100%", maxWidth: 480, margin: "0 auto" }}>
-        {/* Camera viewport */}
-        <div style={{ position: "relative", background: "#000", overflow: "hidden", aspectRatio: "1 / 1" }}>
-          <div id={SCAN_QR_ID} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-          {/* Scan frame overlay */}
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-            <div style={{ width: 220, height: 220, boxShadow: "0 0 0 9999px rgba(0,0,0,0.5)", position: "relative" }}>
-              {(["top","bottom"] as const).flatMap(v => (["left","right"] as const).map(h => (
-                <div key={v+h} style={{ position: "absolute", [v]: -2, [h]: -2, width: 26, height: 26,
-                  [`border${v[0].toUpperCase()+v.slice(1)}`]: "3px solid #4ade80",
-                  [`border${h[0].toUpperCase()+h.slice(1)}`]: "3px solid #4ade80",
-                }} />
-              )))}
-              <div style={{ position: "absolute", left: 4, right: 4, height: 2, background: "linear-gradient(90deg,transparent,#4ade80,transparent)", animation: "scanLine 1.8s ease-in-out infinite" }} />
-            </div>
-          </div>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 0" }}>
-          <p style={{ fontSize: 11, color: MUTED, letterSpacing: "0.2em" }}>Hold QR code in frame</p>
-          <button onClick={async () => { await stopScanner(); setScanState("idle"); }}
-            style={{ background: "none", border: `1px solid ${BORDER}`, color: MUTED, padding: "7px 16px", fontSize: 10, letterSpacing: "0.2em", cursor: "pointer" }}>
-            Cancel
-          </button>
-        </div>
-        <style>{`
-          #${SCAN_QR_ID}>*:not(video){display:none!important}
-          #${SCAN_QR_ID} video{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
-          @keyframes scanLine{0%{top:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{top:216px;opacity:0}}
-        `}</style>
-      </div>
-    );
-  }
-
-  /* Idle screen */
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, paddingTop: 40 }}>
-      <div style={{ width: 80, height: 80, borderRadius: "50%", background: `${PINK}10`, border: `1px solid ${PINK}30`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <ScanLine size={32} style={{ color: PINK }} />
-      </div>
-      <div style={{ textAlign: "center" }}>
-        <p style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>Point camera at a guest's QR code</p>
-        <p style={{ fontSize: 11, color: "rgba(255,255,255,0.15)" }}>Ticket must be unlocked by the attendee first</p>
-      </div>
-      {errMsg && <p style={{ fontSize: 12, color: "#f87171", background: "rgba(248,113,113,0.06)", padding: "10px 20px", border: "1px solid rgba(248,113,113,0.2)" }}>{errMsg}</p>}
-      <button onClick={startScan} data-testid="btn-admin-scan"
-        style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "18px 52px", background: `${PINK}12`, border: `1px solid ${PINK}50`, color: PINK, fontSize: 10, fontWeight: 700, letterSpacing: "0.5em", textTransform: "uppercase", cursor: "pointer" }}>
-        <ScanLine size={14} /> Start Scanning
-      </button>
-    </div>
-  );
-}
-
 /* ─────────────────────────────── ADMIN SHELL ─── */
 const NAV = [
-  { id: "dashboard", label: "Dashboard",     icon: LayoutDashboard },
-  { id: "analytics", label: "Analytics",     icon: BarChart2 },
-  { id: "scan",      label: "Scan Tickets",  icon: ScanLine },
-  { id: "tickets",   label: "Tickets",       icon: Ticket },
-  { id: "users",     label: "Users",         icon: Users },
-  { id: "blog",      label: "Blog",          icon: FileText },
-  { id: "events",    label: "Events",        icon: Calendar },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "analytics", label: "Analytics", icon: BarChart2 },
+  { id: "tickets",   label: "Tickets",   icon: Ticket },
+  { id: "users",     label: "Users",     icon: Users },
+  { id: "blog",      label: "Blog",      icon: FileText },
+  { id: "events",    label: "Events",    icon: Calendar },
 ];
 
 export default function Admin() {
@@ -867,6 +673,23 @@ export default function Admin() {
               {label}
             </button>
           ))}
+
+          {/* ── Scan Tickets — opens the existing /validate page in a new tab ── */}
+          <div style={{ margin: "8px 12px 0", borderTop: `1px solid ${BORDER}`, paddingTop: 8 }}>
+            <button
+              data-testid="btn-admin-scan-link"
+              onClick={() => window.open("/validate", "_blank")}
+              style={{
+                width: "100%", display: "flex", alignItems: "center", gap: "10px",
+                padding: "11px 8px", background: `${PINK}08`,
+                border: `1px solid ${PINK}25`,
+                color: PINK, fontSize: "12px", cursor: "pointer", textAlign: "left",
+                transition: "all .15s",
+              }}>
+              <ScanLine size={14} />
+              Scan Tickets ↗
+            </button>
+          </div>
         </nav>
 
         <div style={{ padding: "16px 20px", borderTop: `1px solid ${BORDER}` }}>
@@ -887,7 +710,7 @@ export default function Admin() {
                 {NAV.find(n => n.id === section)?.label}
               </p>
               <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "28px", fontWeight: 300, color: TEXT }}>
-                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "scan" ? "Ticket Validation" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : "Events"}
+                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : "Events"}
               </h1>
             </div>
             {section === "dashboard" && stats && (
@@ -901,7 +724,6 @@ export default function Admin() {
           {/* Section content */}
           {section === "dashboard" && <Dashboard stats={stats} />}
           {section === "analytics" && <AnalyticsSection />}
-          {section === "scan"      && <ScanSection />}
           {section === "tickets"   && <TicketsSection />}
           {section === "users"     && <UsersSection />}
           {section === "blog"      && <BlogSection />}
