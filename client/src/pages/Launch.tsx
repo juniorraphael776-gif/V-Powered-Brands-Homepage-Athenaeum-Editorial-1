@@ -267,12 +267,14 @@ export default function Launch() {
           </div>
         )}
 
-        <p style={{
-          fontSize: 11, color: "rgba(255,255,255,0.2)", letterSpacing: "0.25em",
-          textTransform: "uppercase", marginBottom: "clamp(44px,8vw,72px)",
-        }}>
-          Early access opening shortly
-        </p>
+        <div style={{ marginBottom: "clamp(44px,8vw,72px)", display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
+          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.2)", letterSpacing: "0.25em", textTransform: "uppercase" }}>
+            Early access opening shortly
+          </p>
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.18)", letterSpacing: "0.1em" }}>
+            We are finalizing payments and security
+          </p>
+        </div>
 
         {/* ── Divider ── */}
         <div style={{ width: "clamp(48px,12vw,80px)", height: 1, background: "linear-gradient(90deg,transparent,rgba(255,78,205,0.4),transparent)", margin: "0 auto clamp(36px,7vw,56px)" }} />
