@@ -1,7 +1,7 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { CheckCircle2, Ticket, MapPin, Clock, Calendar, ArrowRight, Building2, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -66,7 +66,11 @@ const tiers = [
 
 const TIER_COLORS = ["#ff4ecd", "#d066ff", "#ff7be5"];
 
+/* ─── Pre-launch mode: set to false when payments are ready ─── */
+const PRE_LAUNCH = true;
+
 export default function Tickets() {
+  const [, navigate] = useLocation();
   const [selectedTier, setSelectedTier] = useState<number>(0);
   const [form, setForm] = useState({
     firstName: "", lastName: "", email: "", phone: "", quantity: "1", organization: "",
@@ -104,6 +108,10 @@ export default function Tickets() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (PRE_LAUNCH) {
+      navigate("/launch");
+      return;
+    }
     setCheckoutError(null);
     checkoutMutation.mutate();
   };
@@ -359,11 +367,11 @@ export default function Tickets() {
                     <button
                       data-testid="ticket-submit"
                       type="submit"
-                      disabled={checkoutMutation.isPending}
+                      disabled={!PRE_LAUNCH && checkoutMutation.isPending}
                       style={{
                         width: "100%",
                         padding: "15px",
-                        background: checkoutMutation.isPending
+                        background: (!PRE_LAUNCH && checkoutMutation.isPending)
                           ? "rgba(255,78,205,0.3)"
                           : `linear-gradient(135deg, ${selColor || "#ff4ecd"}cc, ${selColor || "#ff4ecd"}88)`,
                         border: "none",
@@ -371,17 +379,26 @@ export default function Tickets() {
                         fontSize: "11px",
                         letterSpacing: "0.3em",
                         textTransform: "uppercase",
-                        cursor: checkoutMutation.isPending ? "not-allowed" : "pointer",
+                        cursor: (!PRE_LAUNCH && checkoutMutation.isPending) ? "not-allowed" : "pointer",
                         fontWeight: 600,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
                         marginTop: "6px",
-                        transition: "all 0.2s ease",
+                        transition: "all 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease",
+                        boxShadow: `0 0 0 rgba(255,78,205,0)`,
+                      }}
+                      onMouseEnter={e => {
+                        (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+                        (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 8px 32px rgba(255,78,205,0.3)`;
+                      }}
+                      onMouseLeave={e => {
+                        (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                        (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 0 0 rgba(255,78,205,0)`;
                       }}
                     >
-                      {checkoutMutation.isPending ? (
+                      {!PRE_LAUNCH && checkoutMutation.isPending ? (
                         <>Redirecting to checkout...</>
                       ) : (
                         <>Reserve My Ticket <ArrowRight size={14} /></>
@@ -389,9 +406,17 @@ export default function Tickets() {
                     </button>
 
                     <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.28)", textAlign: "center", display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-                      <span>🔒 Secure checkout</span>
-                      <span>· Instant confirmation</span>
-                      <span>· Refundable 14 days prior</span>
+                      {PRE_LAUNCH ? (
+                        <span style={{ color: "rgba(255,78,205,0.5)", letterSpacing: "0.2em" }}>
+                          Tickets not live yet — join the waitlist
+                        </span>
+                      ) : (
+                        <>
+                          <span>🔒 Secure checkout</span>
+                          <span>· Instant confirmation</span>
+                          <span>· Refundable 14 days prior</span>
+                        </>
+                      )}
                     </p>
                   </form>
               </div>

@@ -1,0 +1,125 @@
+Update the current web app to prepare for a pre-launch phase before payments are activated.
+
+GOAL:
+- Disable ticket purchase temporarily
+- Redirect users to a premium "Launch Countdown" page
+- Keep the site fully functional and visually impressive for presentation (Instagram launch)
+
+---------------------------------------
+
+1. DISABLE STRIPE FLOW
+
+- Remove or bypass any Stripe checkout redirection
+- Do NOT delete Stripe logic, just disable it temporarily
+
+---------------------------------------
+
+2. UPDATE MAIN CTA BUTTON
+
+Find the button:
+"Reserve my tickets"
+
+Replace behavior:
+
+- On click → redirect to /launch
+- Add subtle hover effect (premium feel)
+- Add small label under button:
+
+"Tickets not live yet"
+
+---------------------------------------
+
+3. CREATE NEW PAGE: /launch
+
+Design a HIGH-END countdown page.
+
+STYLE:
+- Keep same design system (purple 65%, white 25%, pink 20%)
+- Dark/premium background with glow
+- Centered layout
+- Cinematic feel
+
+CONTENT:
+
+Title:
+"🚀 Tickets Launching Soon"
+
+Subtitle:
+"Be ready. Limited access."
+
+Countdown timer (72 hours)
+
+Optional text:
+"Early access opening shortly"
+
+---------------------------------------
+
+4. COUNTDOWN LOGIC
+
+- Countdown must be dynamic (JavaScript)
+- Duration: 72 hours from first load OR fixed date if easier
+- Format:
+
+XX hours : XX minutes : XX seconds
+
+- Update every second
+
+---------------------------------------
+
+5. OPTIONAL (IMPORTANT FOR CONVERSION)
+
+Add a section:
+
+"Get notified when tickets go live"
+
+- Email input field
+- Button: "Notify me"
+
+Store emails in database (table: waitlist)
+
+---------------------------------------
+
+6. ROUTING
+
+Ensure:
+- /launch route works correctly
+- No broken navigation
+- Back button works
+
+---------------------------------------
+
+7. UI DETAILS
+
+- Smooth fade-in animation on load
+- Slight glow effect on countdown numbers
+- Responsive (mobile first)
+- Clean typography
+
+---------------------------------------
+
+8. PERFORMANCE
+
+- No heavy images
+- Fast loading
+- Keep everything lightweight
+
+---------------------------------------
+
+9. KEEP EVERYTHING ELSE INTACT
+
+- Admin panel
+- QR system
+- Database
+- Structure
+
+Only modify purchase flow and add launch system.
+
+---------------------------------------
+
+EXPECTED RESULT:
+
+User clicks "Reserve my tickets"
+→ Redirects to premium countdown page
+→ Sees timer + anticipation experience
+
+Site is ready for presentation, even without payments active.
