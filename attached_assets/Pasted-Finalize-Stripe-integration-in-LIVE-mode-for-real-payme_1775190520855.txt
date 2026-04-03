@@ -1,0 +1,145 @@
+Finalize Stripe integration in LIVE mode for real payments.
+
+GOAL:
+Process real payments and send money to the connected Stripe account.
+
+---
+
+1. ENVIRONMENT VARIABLES (PRODUCTION)
+
+Use LIVE keys only:
+
+STRIPE_SECRET_KEY = sk_live_XXXXXXXX
+STRIPE_PUBLIC_KEY = pk_live_XXXXXXXX
+STRIPE_WEBHOOK_SECRET = whsec_XXXXXXXX
+
+Ensure NO test keys are used anywhere.
+
+---
+
+2. STRIPE INITIALIZATION
+
+Backend:
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: '2023-10-16'
+});
+
+---
+
+3. CREATE CHECKOUT SESSION (LIVE)
+
+POST /api/tickets/checkout
+
+stripe.checkout.sessions.create({
+  payment_method_types: ['card'],
+  mode: 'payment',
+
+  line_items: [
+    {
+      price_data: {
+        currency: 'usd',
+        product_data: {
+          name: 'Powered by Purpose - Event Ticket'
+        },
+        unit_amount: 5000 // $50
+      },
+      quantity: 1
+    }
+  ],
+
+  success_url: 'https://yourdomain.com/tickets/success?session_id={CHECKOUT_SESSION_ID}',
+  cancel_url: 'https://yourdomain.com/tickets',
+
+});
+
+Return session.url
+
+---
+
+4. FRONTEND
+
+On "Buy Ticket":
+
+- Call /api/tickets/checkout
+- Redirect to Stripe Checkout URL
+
+---
+
+5. SUCCESS PAGE
+
+On /tickets/success:
+
+- Read session_id
+- Call backend:
+
+GET /api/tickets/session/:sessionId
+
+- Display ticket
+- QR code generated
+- Confirmation message
+
+---
+
+6. WEBHOOK (CRITICAL)
+
+Endpoint:
+
+POST /api/stripe/webhook
+
+Use raw body parser.
+
+Verify signature:
+
+stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET)
+
+---
+
+7. HANDLE EVENT
+
+If event.type === 'checkout.session.completed':
+
+- Extract session data
+- Create ticket in DB
+- Generate QR code
+- Mark payment as "paid"
+- Send confirmation email
+
+---
+
+8. SECURITY RULES
+
+- NEVER trust frontend payment
+- ONLY trust webhook confirmation
+- Prevent duplicate ticket creation
+- Validate session status before issuing ticket
+
+---
+
+9. OPTIONAL (RECOMMENDED)
+
+- Save customer email
+- Save payment intent ID
+- Attach metadata (eventId, ticketType)
+
+---
+
+10. FINAL RESULT
+
+User flow:
+
+1. User clicks buy
+2. Redirect to Stripe (LIVE)
+3. User pays with real card
+4. Stripe confirms via webhook
+5. Ticket created
+6. QR generated
+7. Email sent
+
+---
+
+SYSTEM STATUS:
+
+✔ LIVE PAYMENTS ENABLED
+✔ MONEY GOES TO CLIENT STRIPE ACCOUNT
+✔ FULLY PRODUCTION READY
