@@ -254,8 +254,12 @@ async function initStripe() {
     console.error("[db] Failed to create tables:", err.message);
   }
 
-  /* Stripe (best-effort) */
-  await initStripe();
+  /* Stripe (best-effort, skipped in pre-launch mode) */
+  if (process.env.PRE_LAUNCH !== "true") {
+    await initStripe();
+  } else {
+    console.warn("[stripe] Skipped — PRE_LAUNCH=true");
+  }
 
   await registerRoutes(httpServer, app);
 
