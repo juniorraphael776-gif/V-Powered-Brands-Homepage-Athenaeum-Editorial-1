@@ -8,35 +8,4 @@ Sentry.init({
   sendDefaultPii: true,
 });
 
-function ErrorButton() {
-  return (
-    <button
-      onClick={() => {
-        throw new Error('This is your first error!');
-      }}
-      style={{
-        position: "fixed",
-        bottom: "24px",
-        right: "24px",
-        zIndex: 9999,
-        background: "#ff4ecd",
-        color: "#fff",
-        border: "none",
-        borderRadius: "8px",
-        padding: "10px 18px",
-        cursor: "pointer",
-        fontWeight: "bold",
-        fontSize: "13px",
-      }}
-    >
-      Break the world
-    </button>
-  );
-}
-
-createRoot(document.getElementById("root")!).render(
-  <>
-    <App />
-    <ErrorButton />
-  </>
-);
+createRoot(document.getElementById("root")!).render(<App />);
