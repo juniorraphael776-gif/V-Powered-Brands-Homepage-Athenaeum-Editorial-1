@@ -1,4 +1,4 @@
-import { getStripeSync, getUncachableStripeClient } from "./stripeClient";
+import { getUncachableStripeClient } from "./stripeClient";
 import { fulfillTicketOrder } from "./ticketService";
 import { storage } from "./storage";
 
@@ -85,7 +85,7 @@ export class WebhookHandlers {
     let event: any;
 
     if (webhookSecret) {
-      /* ── Path 1: Direct Stripe signature verification ── */
+      /* ── Verify with Stripe SDK signature ── */
       try {
         const stripe = await getUncachableStripeClient();
         event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
@@ -93,14 +93,7 @@ export class WebhookHandlers {
         throw new Error(`Webhook signature verification failed: ${err.message}`);
       }
     } else {
-      /* ── Path 2: stripe-replit-sync managed webhook ── */
-      try {
-        const sync = await getStripeSync();
-        await sync.processWebhook(payload, signature);
-      } catch (err: any) {
-        throw new Error(`Managed webhook processing failed: ${err.message}`);
-      }
-      /* Parse raw payload (already verified by sync) */
+      /* ── No secret set: parse raw payload (development/pre-launch only) ── */
       try {
         event = JSON.parse(payload.toString());
       } catch {
