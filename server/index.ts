@@ -94,25 +94,10 @@ app.use((req, res, next) => {
 
 /* ── Stripe init ─────────────────────────────────── */
 async function initStripe() {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) {
-    console.warn("[stripe] DATABASE_URL not set — skipping Stripe initialization");
-    return;
-  }
   try {
-    const { runMigrations } = await import("stripe-replit-sync");
-    await runMigrations({ databaseUrl, schema: "stripe" });
-    log("Stripe schema ready", "stripe");
-
-    const { getStripeSync } = await import("./stripeClient");
-    const stripeSync = await getStripeSync();
-    const webhookBaseUrl = `https://${process.env.REPLIT_DOMAINS?.split(",")[0]}`;
-    await stripeSync.findOrCreateManagedWebhook(`${webhookBaseUrl}/api/stripe/webhook`);
-    log("Webhook configured", "stripe");
-
-    stripeSync.syncBackfill()
-      .then(() => log("Stripe data synced", "stripe"))
-      .catch((err: any) => console.error("[stripe] Sync error:", err));
+    const { getUncachableStripeClient } = await import("./stripeClient");
+    await getUncachableStripeClient(); // verify keys are valid
+    log("Stripe ready", "stripe");
   } catch (err: any) {
     console.warn("[stripe] Initialization skipped:", err.message);
   }
