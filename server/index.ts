@@ -3,7 +3,6 @@ import session from "express-session";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
-import { WebhookHandlers } from "./webhookHandlers";
 
 const app = express();
 const httpServer = createServer(app);
@@ -21,23 +20,6 @@ declare module "express-session" {
   }
 }
 
-/* ── Stripe webhook — MUST be before express.json() ── */
-app.post(
-  "/api/stripe/webhook",
-  express.raw({ type: "application/json" }),
-  async (req: Request, res: Response) => {
-    const signature = req.headers["stripe-signature"];
-    if (!signature) return res.status(400).json({ error: "Missing stripe-signature" });
-    const sig = Array.isArray(signature) ? signature[0] : signature;
-    try {
-      await WebhookHandlers.processWebhook(req.body as Buffer, sig);
-      res.status(200).json({ received: true });
-    } catch (err: any) {
-      console.error("[webhook]", err.message);
-      res.status(400).json({ error: "Webhook error" });
-    }
-  }
-);
 
 /* ── Session middleware ───────────────────────────── */
 app.use(session({
@@ -92,16 +74,6 @@ app.use((req, res, next) => {
   next();
 });
 
-/* ── Stripe init ─────────────────────────────────── */
-async function initStripe() {
-  try {
-    const { getUncachableStripeClient } = await import("./stripeClient");
-    await getUncachableStripeClient(); // verify keys are valid
-    log("Stripe ready", "stripe");
-  } catch (err: any) {
-    console.warn("[stripe] Initialization skipped:", err.message);
-  }
-}
 
 (async () => {
   /* Run DB migrations */
@@ -239,12 +211,6 @@ async function initStripe() {
     console.error("[db] Failed to create tables:", err.message);
   }
 
-  /* Stripe (best-effort, skipped in pre-launch mode) */
-  if (process.env.PRE_LAUNCH !== "true") {
-    await initStripe();
-  } else {
-    console.warn("[stripe] Skipped — PRE_LAUNCH=true");
-  }
 
   await registerRoutes(httpServer, app);
 
