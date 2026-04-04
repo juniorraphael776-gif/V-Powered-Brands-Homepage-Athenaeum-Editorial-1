@@ -1,8 +1,14 @@
+import * as Sentry from "@sentry/node";
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+
+Sentry.init({
+  dsn: "https://98045df27823993316d4678e9fb96a301@o4511107503489024.ingest.us.sentry.io/4511160257544192",
+  sendDefaultPii: true,
+});
 
 const app = express();
 const httpServer = createServer(app);
