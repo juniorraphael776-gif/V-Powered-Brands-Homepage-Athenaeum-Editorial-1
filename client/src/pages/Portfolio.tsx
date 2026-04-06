@@ -4,18 +4,6 @@ import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 
-const portfolioItems = [
-  { title: "Powered by Purpose: The Launch", category: "Event", description: "Flagship debut event — an evening of inspiration, community, and connection in Boston." },
-  { title: "Boston Entrepreneur Brand Overhaul", category: "Brand Strategy", description: "Complete brand repositioning for a Roxbury-based small business seeking new market reach." },
-  { title: "Community Economic Needs Assessment", category: "Research", description: "In-depth economic analysis and report for a Boston neighborhood revitalization initiative." },
-  { title: "Small Business Workshop Series", category: "Education", description: "8-week curriculum development and facilitation for early-stage entrepreneurs." },
-  { title: "Leadership Development Curriculum", category: "Workforce", description: "Custom 6-module leadership training program designed for nonprofit management teams." },
-  { title: "Community Engagement Strategy", category: "Engagement", description: "Stakeholder engagement plan that increased community participation by over 1,000%." },
-  { title: "Brand Identity for Community Coalition", category: "Brand", description: "Visual identity, messaging, and communication strategy for a multi-org neighborhood coalition." },
-];
-
-const categories = ["All", "Event", "Brand Strategy", "Research", "Education", "Workforce", "Engagement", "Brand"];
-
 export default function Portfolio() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
@@ -37,36 +25,56 @@ export default function Portfolio() {
         </div>
       </section>
 
-      <section className="py-8 px-6 border-b border-[hsl(270,15%,14%)]">
-        <div className="max-w-6xl mx-auto flex gap-3 overflow-x-auto pb-2">
-          {categories.map((cat) => (
-            <button key={cat} data-testid={`portfolio-filter-${cat.toLowerCase().replace(/\s+/g, '-')}`}
-              className={`text-xs tracking-widest uppercase px-4 py-2 rounded-sm whitespace-nowrap transition-all ${cat === "All" ? "btn-gold" : "border border-[hsl(270,15%,20%)] text-[hsl(45,15%,55%)] hover:border-[hsl(43,74%,55%)] hover:text-gold"}`}>
-              {cat}
-            </button>
-          ))}
-        </div>
-      </section>
+      <section className="py-32 px-6">
+        <div className="max-w-3xl mx-auto text-center">
+          {/* Animated orb */}
+          <div style={{
+            width: "180px", height: "180px", borderRadius: "50%", margin: "0 auto 48px",
+            background: "radial-gradient(circle at 38% 36%, rgba(255,255,255,0.18) 0%, rgba(255,78,205,0.55) 35%, rgba(208,102,255,0.4) 65%, rgba(10,6,26,0.3) 100%)",
+            boxShadow: "0 0 60px rgba(255,78,205,0.35), 0 0 120px rgba(208,102,255,0.15)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            animation: "pulse 3s ease-in-out infinite",
+          }}>
+            <span style={{
+              fontFamily: "Cormorant Garamond, serif",
+              fontSize: "13px", letterSpacing: "0.35em", textTransform: "uppercase",
+              color: "rgba(255,255,255,0.9)", fontWeight: 300,
+            }}>
+              Coming<br />Soon
+            </span>
+          </div>
 
-      <section className="py-16 px-6">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {portfolioItems.map((item, i) => (
-            <div key={i} data-testid={`portfolio-card-${i}`} className="group relative rounded-sm overflow-hidden border border-[hsl(270,15%,15%)] hover-gold-border transition-all duration-300">
-              <div className="aspect-[4/3] flex flex-col items-end justify-end p-6 relative"
-                style={{ background: `linear-gradient(135deg, hsl(${268 + i * 6}, ${18 + i * 2}%, ${7 + i}%) 0%, hsl(${278 + i * 4}, ${22 + i * 2}%, ${10 + i}%) 100%)` }}>
-                <div className="absolute inset-0 flex items-center justify-center opacity-15">
-                  <span className="serif text-9xl font-light gold-text">{(i + 1).toString().padStart(2, "0")}</span>
-                </div>
-                <span className="relative z-10 text-[10px] tracking-[0.35em] uppercase bg-[hsl(43,74%,55%)]/20 border border-[hsl(43,74%,55%)]/35 text-[hsl(43,74%,62%)] px-2.5 py-1 rounded-sm">
-                  {item.category}
-                </span>
-              </div>
-              <div className="p-6 card-gradient">
-                <h3 className="serif text-lg font-medium text-[hsl(45,30%,92%)] mb-2">{item.title}</h3>
-                <p className="text-sm text-[hsl(45,15%,55%)] leading-relaxed">{item.description}</p>
-              </div>
-            </div>
-          ))}
+          <p style={{ fontSize: "11px", letterSpacing: "0.5em", textTransform: "uppercase", color: "#ff4ecd", marginBottom: "20px" }}>
+            Portfolio
+          </p>
+          <h2 style={{
+            fontFamily: "Cormorant Garamond, serif",
+            fontSize: "clamp(2.4rem, 5vw, 4.5rem)", fontWeight: 300,
+            color: "#f5f0e8", lineHeight: 1.1, marginBottom: "24px",
+          }}>
+            Establishing{" "}
+            <em style={{ background: "linear-gradient(135deg, #ff4ecd, #ff7be5, #d066ff)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              Leadership
+            </em>
+            <span style={{ display: "block" }}>in Boston</span>
+          </h2>
+
+          <p style={{ fontSize: "16px", color: "rgba(255,255,255,0.55)", lineHeight: 1.8, maxWidth: "520px", margin: "0 auto 40px" }}>
+            Our portfolio of economic development work, brand strategy, and community impact is coming soon. We're just getting started — and Boston will know our name.
+          </p>
+
+          <div style={{
+            display: "inline-flex", alignItems: "center", gap: "10px",
+            padding: "10px 24px",
+            border: "1px solid rgba(255,78,205,0.25)",
+            borderRadius: "2px",
+            background: "rgba(255,78,205,0.06)",
+            fontSize: "11px", letterSpacing: "0.3em", textTransform: "uppercase",
+            color: "rgba(255,255,255,0.45)",
+          }}>
+            <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#ff4ecd", boxShadow: "0 0 8px #ff4ecd", flexShrink: 0 }} />
+            Launching May 2026
+          </div>
         </div>
       </section>
 
