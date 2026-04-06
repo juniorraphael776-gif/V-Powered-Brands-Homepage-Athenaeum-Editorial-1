@@ -876,7 +876,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Large left */}
             <div className="col-span-2 row-span-2 rounded-sm overflow-hidden group" style={{ height: "380px" }}>
-              <img src={pixiePhotos.p4} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={pixiePhotos.p2} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             {/* Top right 2 */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
