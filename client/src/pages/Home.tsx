@@ -258,7 +258,7 @@ const pixiePhotos = {
 function EventSlideshow() {
   const slides = [
     eventPhoto1, eventPhoto2,
-    pixiePhotos.p1, pixiePhotos.p3, pixiePhotos.p7, pixiePhotos.p9,
+    pixiePhotos.p1, pixiePhotos.p3, pixiePhotos.p7,
   ];
   const [current, setCurrent] = useState(0);
   const [fading, setFading] = useState(false);
@@ -895,7 +895,7 @@ export default function Home() {
           </div>
           {/* Second row — 4 equal */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
-            {[pixiePhotos.p1, pixiePhotos.p7, pixiePhotos.p9, pixiePhotos.p16].map((src, i) => (
+            {[pixiePhotos.p1, pixiePhotos.p7, pixiePhotos.p11, pixiePhotos.p16].map((src, i) => (
               <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
                 <img src={src} alt={`Gallery ${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </div>
