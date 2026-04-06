@@ -1,0 +1,128 @@
+You are a senior frontend developer working on a Next.js / React website.
+
+Apply the following UI/UX and content updates carefully across the project.
+
+-----------------------------------
+1. HERO / SERVICES SECTION
+-----------------------------------
+- Fix alignment issue:
+  → The list:
+    - Economic Development Strategy
+    - Small Business Development
+    - Brand Strategy & Identity
+    - Workforce Development
+    - Community Engagement
+
+  MUST be LEFT-ALIGNED and visually centered within its container.
+  → Ensure equal padding left/right so it doesn't look lopsided.
+  → Use consistent spacing (gap or margin) between items.
+
+-----------------------------------
+2. IMAGES UPDATE
+-----------------------------------
+- Replace ALL images where the client appears WITH HER DAUGHTER.
+- Use professional solo images of the client OR neutral business/community images.
+- Ensure:
+  → Consistent color grading
+  → Same aspect ratios
+  → No stretched or pixelated images
+  → Maintain visual brand consistency
+
+-----------------------------------
+3. EVENTS SECTION
+-----------------------------------
+- REMOVE the "Summit" event completely (temporary removal).
+- Keep layout clean (no empty gaps after removal).
+
+-----------------------------------
+4. E-BOOKS SECTION
+-----------------------------------
+- Hide the LAST TWO E-books from display.
+- Do NOT delete data permanently — just remove from UI rendering.
+- Ensure grid still looks balanced after removal.
+
+-----------------------------------
+5. PORTFOLIO SECTION
+-----------------------------------
+- REMOVE "Grant Writing" category completely.
+- REMOVE "Content" tab completely.
+- Reorder navigation:
+  → Move "Projects" UNDER "Portfolio"
+- Ensure filter tabs still work correctly after removal.
+
+-----------------------------------
+6. NAVIGATION MENU
+-----------------------------------
+- Update menu structure:
+
+  BEFORE:
+  Home / Vision / Services / Events / Projects / Blog / Portfolio / Testimonials / Tickets / Contact
+
+  AFTER:
+  Home
+  Vision
+  Services
+  Events
+  Portfolio
+    → Projects (nested or grouped under portfolio)
+  Blog
+  Testimonials
+  Contact
+
+- REMOVE "Tickets" tab entirely.
+
+-----------------------------------
+7. EVENTS PRICING SECTION
+-----------------------------------
+Update pricing cards:
+
+GENERAL:
+- Price → $65
+- Keep ONLY:
+  → Event Access
+  → Networking Session
+- REMOVE:
+  → Digital Resources
+  → Welcome Kit
+
+VIP:
+- Price → $125
+- REMOVE:
+  → Speaker Meet & Greet
+  → Post Event Reception
+
+PATRON:
+- REMOVE this package entirely
+
+-----------------------------------
+8. UI CONSISTENCY
+-----------------------------------
+- Ensure:
+  → Spacing is consistent across sections
+  → No broken layouts after removals
+  → Responsive design still works (mobile + desktop)
+  → No empty containers or gaps remain
+
+-----------------------------------
+9. CLEANUP
+-----------------------------------
+- Remove unused components related to:
+  → Grant Writing
+  → Content tab
+  → Patron package
+  → Summit event
+- Ensure no console errors
+
+-----------------------------------
+10. FINAL CHECK
+-----------------------------------
+- Review entire website visually
+- Ensure professional, balanced layout
+- Maintain brand identity and aesthetics
+
+-----------------------------------
+
+Return:
+- Updated components
+- Any modified files
+- Brief summary of changes

@@ -11,7 +11,7 @@ const events = [
     time: "6:30 PM — Doors open, networking begins",
     location: "UMass Club — Beacon Street, Boston, MA",
     description: "Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. This isn't just a launch party. It's the beginning of a movement dedicated to economic empowerment, sustainable communities, and purpose-driven leadership. Expect keynotes, networking, live energy, and the people who are shaping tomorrow.",
-    price: "From $50",
+    price: "From $65",
     category: "Flagship Launch",
     status: "Open",
     spots: "Limited seats",
@@ -28,18 +28,6 @@ const events = [
     status: "Coming Soon",
     spots: "Limited to 30 participants",
     highlights: ["Business Plan Deep-Dive", "Marketing Strategy", "Funding Navigation", "Peer Roundtables"],
-  },
-  {
-    title: "Economic Development Summit",
-    date: "Q4 2026",
-    time: "Full Day",
-    location: "Greater Boston Area",
-    description: "A premier gathering of economic development professionals, community leaders, policymakers, and advocates. A full day of panels, breakout sessions, and conversations that shape the future of our region.",
-    price: "TBA",
-    category: "Summit",
-    status: "Coming Soon",
-    spots: "Open registration",
-    highlights: ["Policy Panels", "Community Leader Spotlights", "Resource Fair", "Networking Luncheon"],
   },
 ];
 

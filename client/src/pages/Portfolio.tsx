@@ -9,14 +9,12 @@ const portfolioItems = [
   { title: "Boston Entrepreneur Brand Overhaul", category: "Brand Strategy", description: "Complete brand repositioning for a Roxbury-based small business seeking new market reach." },
   { title: "Community Economic Needs Assessment", category: "Research", description: "In-depth economic analysis and report for a Boston neighborhood revitalization initiative." },
   { title: "Small Business Workshop Series", category: "Education", description: "8-week curriculum development and facilitation for early-stage entrepreneurs." },
-  { title: "Nonprofit Grant Campaign", category: "Grant Writing", description: "$75K in secured state and federal funding for a Boston workforce development organization." },
   { title: "Leadership Development Curriculum", category: "Workforce", description: "Custom 6-module leadership training program designed for nonprofit management teams." },
   { title: "Community Engagement Strategy", category: "Engagement", description: "Stakeholder engagement plan that increased community participation by over 1,000%." },
-  { title: "Entrepreneur Resource Guide", category: "Content", description: "A comprehensive guide to Boston-area small business resources — downloaded 1,200+ times." },
   { title: "Brand Identity for Community Coalition", category: "Brand", description: "Visual identity, messaging, and communication strategy for a multi-org neighborhood coalition." },
 ];
 
-const categories = ["All", "Event", "Brand Strategy", "Research", "Education", "Grant Writing", "Workforce", "Engagement", "Content"];
+const categories = ["All", "Event", "Brand Strategy", "Research", "Education", "Workforce", "Engagement", "Brand"];
 
 export default function Portfolio() {
   return (

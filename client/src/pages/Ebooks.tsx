@@ -80,7 +80,7 @@ export default function Ebooks() {
 
       <section className="py-20 px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-7">
-          {ebooks.map((book, i) => (
+          {ebooks.slice(0, 2).map((book, i) => (
             <div key={i} data-testid={`ebook-card-${i}`} className="card-gradient border border-[hsl(270,15%,16%)] hover-gold-border rounded-sm p-8 transition-all duration-300">
               <div className="flex items-start justify-between mb-5">
                 <div className="w-12 h-12 rounded-sm bg-[hsl(43,74%,55%)]/10 border border-[hsl(43,74%,55%)]/20 flex items-center justify-center">
