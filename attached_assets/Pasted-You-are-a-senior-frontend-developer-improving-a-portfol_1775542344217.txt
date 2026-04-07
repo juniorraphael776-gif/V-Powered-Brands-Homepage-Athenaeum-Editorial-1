@@ -1,0 +1,73 @@
+You are a senior frontend developer improving a portfolio image grid layout.
+
+Reorganize the image grid in the "In the Room" (or similar) section.
+
+-----------------------------------
+1. TOP FEATURE IMAGE
+-----------------------------------
+- Place the founder event photo (the one showing the founder speaking / presenting) as the MAIN TOP image.
+- It should:
+  → Be visually dominant (larger than others OR first in grid)
+  → Span more columns if grid allows (col-span-2 or full width)
+  → Represent the brand clearly
+
+-----------------------------------
+2. BOTTOM FEATURE IMAGE
+-----------------------------------
+- Place the dark dramatic audience photo (with bokeh lights / crowd in darkness) at the BOTTOM of the grid.
+- This image should:
+  → Act as a visual anchor
+  → Be wide or prominent if possible
+  → Maintain dark overlay for consistency
+
+-----------------------------------
+3. REMOVE PERSONAL IMAGE
+-----------------------------------
+- REMOVE the image where the founder appears close-up (selfie / personal photo).
+- Replace it with a professional/business image.
+
+-----------------------------------
+4. REMAINING IMAGES (AUTO-ATTRACTIVE LAYOUT)
+-----------------------------------
+- Arrange remaining images in a visually balanced grid:
+  → Mix of landscape and square
+  → Avoid same-size repetition in a row
+  → Alternate sizes (masonry or dynamic grid feel)
+
+- Example layout:
+  [ BIG ] [ small ][ small ]
+  [ small ][ medium ][ small ]
+  [ wide bottom image ]
+
+-----------------------------------
+5. STYLE RULES
+-----------------------------------
+- Apply:
+  → object-fit: cover
+  → border-radius consistent
+  → subtle hover effect (scale 1.03)
+
+- Ensure:
+  → No stretched images
+  → No empty gaps
+  → Consistent spacing
+
+-----------------------------------
+6. DARK OVERLAY
+-----------------------------------
+- Add slight overlay:
+  rgba(10,10,30,0.4–0.6)
+
+-----------------------------------
+7. RESPONSIVE
+-----------------------------------
+- On mobile:
+  → Stack images cleanly
+  → Keep top feature first
+  → Bottom image last
+
+-----------------------------------
+
+Return:
+- Updated grid component
+- New image order array
