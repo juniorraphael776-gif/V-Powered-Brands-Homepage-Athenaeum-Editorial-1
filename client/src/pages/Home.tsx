@@ -884,10 +884,10 @@ export default function Home() {
           {/* ── Gallery grid ──────────────────────── */}
           <div className="flex flex-col gap-3">
 
-            {/* ROW 1 — Hero: one strong conference/event photo, full width */}
-            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "340px" }}>
-              <img src={galleryConference} alt="V Powered Brands community event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
+            {/* ROW 1 — Hero: founder in white, full width */}
+            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
+              <img src={eventPhoto2} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.25)", borderRadius: "12px" }} />
             </div>
 
             {/* ROW 2 — 3 equal professional supporting images */}
