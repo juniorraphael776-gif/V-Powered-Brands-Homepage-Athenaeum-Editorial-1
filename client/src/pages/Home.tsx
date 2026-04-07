@@ -723,8 +723,13 @@ export default function Home() {
                   Reserve Your Spot <Ticket size={14} />
                 </Link>
               </div>
-              <div className="relative min-h-[320px] md:min-h-[380px]">
-                <EventSlideshow />
+              <div className="flex flex-col min-h-[320px] md:min-h-[400px]">
+                <div className="flex-1 overflow-hidden">
+                  <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <img src={eventPhoto2} alt="Event" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
           </div>
