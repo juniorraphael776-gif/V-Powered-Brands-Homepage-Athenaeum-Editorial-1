@@ -725,10 +725,10 @@ export default function Home() {
               </div>
               <div className="flex flex-col min-h-[320px] md:min-h-[400px]">
                 <div className="flex-1 overflow-hidden">
-                  <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover" />
+                  <img src={eventPhoto2} alt="Event" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 overflow-hidden">
-                  <img src={eventPhoto2} alt="Event" className="w-full h-full object-cover" />
+                  <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
