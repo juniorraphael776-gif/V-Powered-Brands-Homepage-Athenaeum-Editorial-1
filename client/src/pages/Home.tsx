@@ -9,6 +9,7 @@ import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_177551443
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
+import olsonPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.32.03_1775538221257.jpeg";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
   TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText,
@@ -217,8 +218,9 @@ const ticketTiers = [
 ];
 
 const testimonials = [
-  { name: "Christelle E.", title: "Client, Boston", quote: "V Powered Brands completely transformed how I approach my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough." },
-  { name: "Ninfo L.", title: "Founder, Home Healthcare Business", quote: "Starting my home healthcare business felt overwhelming — until I found V Powered Brands. They walked me through every step, from branding to launch. Three months later, I was open for business and thriving." },
+  { name: "Christelle E.", title: "Client, Boston", quote: "V Powered Brands completely transformed how I approach my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough.", avatar: christellePhoto },
+  { name: "Ninfo L.", title: "Founder, Home Healthcare Business", quote: "Starting my home healthcare business felt overwhelming — until I found V Powered Brands. They walked me through every step, from branding to launch. Three months later, I was open for business and thriving.", avatar: ninfoPhoto },
+  { name: "Olson R.", title: "Community Leader, Boston", quote: "V Powered Brands helped us connect with our community in ways we never thought possible. Their strategy is grounded, authentic, and built for real impact. Every leader needs a partner like this.", avatar: olsonPhoto },
 ];
 
 const blogPosts = [
@@ -790,10 +792,9 @@ export default function Home() {
               <span className="gold-text italic">Testimonials</span>
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.map((t, i) => {
-              const avatarPhotos = [christellePhoto, ninfoPhoto];
-              const delays = ["reveal-d1", "reveal-d2"];
+              const delays = ["reveal-d1", "reveal-d2", "reveal-d3"];
               return (
                 <div key={i} data-testid={`testimonial-${i}`}
                   className={`reveal reveal-scale ${delays[i]} card-cinematic rounded-sm p-8`}>
@@ -802,7 +803,7 @@ export default function Home() {
                   <div className="flex items-center gap-3 pt-5" style={{ borderTop: "1px solid rgba(255,78,205,0.12)" }}>
                     <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0"
                       style={{ border: "2px solid rgba(255,78,205,0.45)", boxShadow: "0 0 14px rgba(255,78,205,0.25)" }}>
-                      <img src={avatarPhotos[i]} alt={t.name} className="w-full h-full object-cover" />
+                      <img src={t.avatar} alt={t.name} className="w-full h-full object-cover object-top" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-white">{t.name}</p>
