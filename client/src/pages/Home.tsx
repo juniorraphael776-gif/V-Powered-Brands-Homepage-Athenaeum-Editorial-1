@@ -9,6 +9,7 @@ import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_177551443
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
 import galleryAudience from "@assets/gallery_audience_event.png";
 import eventHeroAudience from "@assets/event_hero_audience.png";
+import founderSeated from "@assets/founder_seated_white.png";
 import galleryConference from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775540901243.jpeg";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
@@ -884,10 +885,10 @@ export default function Home() {
           {/* ── Gallery grid ──────────────────────── */}
           <div className="flex flex-col gap-3">
 
-            {/* ROW 1 — Hero: founder in white, full width */}
+            {/* ROW 1 — Hero: founder seated in white, full width */}
             <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
-              <img src={eventPhoto2} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
-              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.25)", borderRadius: "12px" }} />
+              <img src={founderSeated} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.2)", borderRadius: "12px" }} />
             </div>
 
             {/* ROW 2 — 3 equal professional supporting images */}
