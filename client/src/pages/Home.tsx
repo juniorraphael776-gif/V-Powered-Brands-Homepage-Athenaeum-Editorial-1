@@ -884,37 +884,44 @@ export default function Home() {
           {/* ── Gallery grid ──────────────────────── */}
           <div className="flex flex-col gap-3">
 
-            {/* ROW 1 — Founder split hero: 2 columns */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="overflow-hidden group relative" style={{ borderRadius: "16px", height: "360px" }}>
-                <img src={eventPhoto2} alt="Founder — professional" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
-                <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "16px" }} />
-              </div>
-              <div className="overflow-hidden group relative" style={{ borderRadius: "16px", height: "360px" }}>
-                <img src={eventPhoto1} alt="Founder — in action" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-                <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "16px" }} />
-              </div>
+            {/* ROW 1 — Hero: one strong conference/event photo, full width */}
+            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "340px" }}>
+              <img src={galleryConference} alt="V Powered Brands community event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
             </div>
 
-            {/* ROW 2 — 4 equal supporting images */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {/* ROW 2 — 3 equal professional supporting images */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[
                 { src: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop", alt: "Business networking event" },
                 { src: "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80&auto=format&fit=crop", alt: "Professional workshop" },
                 { src: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80&auto=format&fit=crop", alt: "Business strategy session" },
-                { src: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop", alt: "Executive team meeting" },
               ].map((item, i) => (
-                <div key={i} className="overflow-hidden group relative" style={{ borderRadius: "16px", height: "200px" }}>
+                <div key={i} className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "210px" }}>
                   <img src={item.src} alt={item.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-                  <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "16px" }} />
+                  <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
                 </div>
               ))}
             </div>
 
-            {/* ROW 3 — Dark audience anchor, full width */}
-            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "16px", height: "220px" }}>
+            {/* ROW 3 — 3 equal professional supporting images */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { src: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop", alt: "Executive team meeting" },
+                { src: "https://images.unsplash.com/photo-1551818255-e6e10975bc17?w=800&q=80&auto=format&fit=crop", alt: "Community leadership" },
+                { src: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop", alt: "Conference keynote" },
+              ].map((item, i) => (
+                <div key={i} className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "210px" }}>
+                  <img src={item.src} alt={item.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+                  <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
+                </div>
+              ))}
+            </div>
+
+            {/* ROW 4 — Dark audience anchor, full width */}
+            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "220px" }}>
               <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "16px" }} />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
             </div>
 
           </div>
