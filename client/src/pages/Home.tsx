@@ -885,10 +885,16 @@ export default function Home() {
           {/* ── Gallery grid ──────────────────────── */}
           <div className="flex flex-col gap-3">
 
-            {/* ROW 1 — Hero: founder seated in white, full width */}
-            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
-              <img src={founderSeated} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
-              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.2)", borderRadius: "12px" }} />
+            {/* ROW 1 — Hero: founder left half + people right half */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
+                <img src={founderSeated} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
+                <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.2)", borderRadius: "12px" }} />
+              </div>
+              <div className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
+                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80&auto=format&fit=crop" alt="Community gathering" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+                <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "12px" }} />
+              </div>
             </div>
 
             {/* ROW 2 — 3 equal professional supporting images */}
