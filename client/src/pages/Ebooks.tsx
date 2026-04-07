@@ -27,17 +27,6 @@ const ebooks = [
     tag: "New",
   },
   {
-    title: "Grant Writing That Wins",
-    subtitle: "A Framework for Securing Funding for Your Organization",
-    description: "The proven framework used by successful grantees to secure federal, state, and private funding. Includes templates, real examples, funder research strategies, and a full proposal checklist.",
-    pages: "48 pages",
-    price: "$24",
-    format: "PDF",
-    rating: 4.9,
-    downloads: "Coming Soon",
-    tag: "Top Rated",
-  },
-  {
     title: "Brand Power for Nonprofits",
     subtitle: "How to Build a Brand That Attracts Funding and Trust",
     description: "A nonprofit-specific brand strategy guide. Learn how to position your organization, communicate your impact, and build the brand credibility that funders, partners, and communities respond to.",

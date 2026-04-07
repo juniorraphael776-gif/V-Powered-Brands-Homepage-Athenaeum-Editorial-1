@@ -59,22 +59,6 @@ const ARTICLES = [
     ],
   },
   {
-    category: "Grant Writing",
-    date: "February 2026",
-    readTime: "10 min",
-    title: "The Grant Nobody Told You About",
-    hook: "Millions of dollars sit unclaimed every year in Massachusetts.\nNot because no one qualifies. Because no one knew to apply.",
-    pullQuote: "Funders don't give money to need. They give money to confidence — a clear vision, a credible plan, and proof that you understand the problem better than anyone else.",
-    body: [
-      "The first thing to understand about grant funding: most organizations don't lose because they're unqualified. They lose because they're invisible.",
-      "Grant funding in Massachusetts — federal, state, private, and philanthropic — totals billions of dollars annually. A significant portion goes to the same organizations, year after year, not because those organizations are better, but because they found the funding, understood the requirements, and wrote a proposal that communicated their value.",
-      "The anatomy of a winning grant proposal is not secret. Funders want to see: a clear problem statement demonstrating deep community knowledge; a specific, measurable program design; a realistic budget; evidence of organizational capacity; and a theory of change connecting your work to outcomes they care about.",
-      "What most proposals miss is the opening. The first paragraph of a grant narrative is the most important paragraph you will write. It should tell a story — a specific, real story — that makes the reader feel the problem before they're asked to fund the solution.",
-      "The second thing most proposals miss is the budget narrative. Numbers without context are just numbers. Every line should tell a story about why this cost is necessary, how it was calculated, and what it enables.",
-      "Grant writing is a learnable skill. It takes practice, research, and deep knowledge of the funder landscape. But for organizations doing important work in Boston and beyond, it is worth learning — and worth doing right.",
-    ],
-  },
-  {
     category: "Workforce Development",
     date: "January 2026",
     readTime: "7 min",
