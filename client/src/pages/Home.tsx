@@ -892,7 +892,7 @@ export default function Home() {
                 <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.2)", borderRadius: "12px" }} />
               </div>
               <div className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
-                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80&auto=format&fit=crop" alt="Community gathering" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+                <img src={galleryConference} alt="The BASE event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
                 <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "12px" }} />
               </div>
             </div>
