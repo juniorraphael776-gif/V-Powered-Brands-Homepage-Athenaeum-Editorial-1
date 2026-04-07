@@ -5,13 +5,13 @@ import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 
 const portfolioItems = [
-  { title: "Powered by Purpose: The Launch", category: "Event", description: "Flagship debut event — an evening of inspiration, community, and connection in Boston." },
-  { title: "Boston Entrepreneur Brand Overhaul", category: "Brand Strategy", description: "Complete brand repositioning for a Roxbury-based small business seeking new market reach." },
-  { title: "Community Economic Needs Assessment", category: "Research", description: "In-depth economic analysis and report for a Boston neighborhood revitalization initiative." },
-  { title: "Small Business Workshop Series", category: "Education", description: "8-week curriculum development and facilitation for early-stage entrepreneurs." },
-  { title: "Leadership Development Curriculum", category: "Workforce", description: "Custom 6-module leadership training program designed for nonprofit management teams." },
-  { title: "Community Engagement Strategy", category: "Engagement", description: "Stakeholder engagement plan that increased community participation by over 1,000%." },
-  { title: "Brand Identity for Community Coalition", category: "Brand", description: "Visual identity, messaging, and communication strategy for a multi-org neighborhood coalition." },
+  { title: "Powered by Purpose: The Launch", category: "Event", description: "Flagship debut event — an evening of inspiration, community, and connection in Boston.", image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop" },
+  { title: "Boston Entrepreneur Brand Overhaul", category: "Brand Strategy", description: "Complete brand repositioning for a Roxbury-based small business seeking new market reach.", image: "https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80&auto=format&fit=crop" },
+  { title: "Community Economic Needs Assessment", category: "Research", description: "In-depth economic analysis and report for a Boston neighborhood revitalization initiative.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80&auto=format&fit=crop" },
+  { title: "Small Business Workshop Series", category: "Education", description: "8-week curriculum development and facilitation for early-stage entrepreneurs.", image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80&auto=format&fit=crop" },
+  { title: "Leadership Development Curriculum", category: "Workforce", description: "Custom 6-module leadership training program designed for nonprofit management teams.", image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=80&auto=format&fit=crop" },
+  { title: "Community Engagement Strategy", category: "Engagement", description: "Stakeholder engagement plan that increased community participation by over 1,000%.", image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80&auto=format&fit=crop" },
+  { title: "Brand Identity for Community Coalition", category: "Brand", description: "Visual identity, messaging, and communication strategy for a multi-org neighborhood coalition.", image: "https://images.unsplash.com/photo-1558403194-611308249627?w=800&q=80&auto=format&fit=crop" },
 ];
 
 const categories = ["All", "Event", "Brand Strategy", "Research", "Education", "Workforce", "Engagement", "Brand"];
@@ -29,7 +29,7 @@ export default function Portfolio() {
         <div className="relative max-w-4xl mx-auto text-center">
           <p className="text-xs tracking-[0.5em] uppercase text-[hsl(43,74%,58%)] mb-6">Our Work in Action</p>
           <h1 className="serif text-6xl md:text-7xl font-light text-[hsl(45,30%,92%)] leading-[0.95] mb-8">
-            <span className="gold-text italic">Portfolio</span>
+            <span className="gold-text italic">Portfolio & Projects</span>
           </h1>
           <p className="text-base text-[hsl(45,15%,60%)] leading-relaxed max-w-2xl mx-auto">
             A showcase of initiatives, branding work, events, and community programs built to drive real economic impact in Boston and beyond.
@@ -52,12 +52,15 @@ export default function Portfolio() {
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {portfolioItems.map((item, i) => (
             <div key={i} data-testid={`portfolio-card-${i}`} className="group relative rounded-sm overflow-hidden border border-[hsl(270,15%,15%)] hover-gold-border transition-all duration-300">
-              <div className="aspect-[4/3] flex flex-col items-end justify-end p-6 relative"
-                style={{ background: `linear-gradient(135deg, hsl(${268 + i * 6}, ${18 + i * 2}%, ${7 + i}%) 0%, hsl(${278 + i * 4}, ${22 + i * 2}%, ${10 + i}%) 100%)` }}>
-                <div className="absolute inset-0 flex items-center justify-center opacity-15">
-                  <span className="serif text-9xl font-light gold-text">{(i + 1).toString().padStart(2, "0")}</span>
-                </div>
-                <span className="relative z-10 text-[10px] tracking-[0.35em] uppercase bg-[hsl(43,74%,55%)]/20 border border-[hsl(43,74%,55%)]/35 text-[hsl(43,74%,62%)] px-2.5 py-1 rounded-sm">
+              <div className="aspect-[4/3] flex flex-col items-end justify-end p-6 relative overflow-hidden">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(15,10,31,0.3) 0%, rgba(15,10,31,0.75) 100%)" }} />
+                <span className="relative z-10 text-[10px] tracking-[0.35em] uppercase bg-[hsl(43,74%,55%)]/25 border border-[hsl(43,74%,55%)]/45 text-[hsl(43,74%,70%)] px-2.5 py-1 rounded-sm backdrop-blur-sm">
                   {item.category}
                 </span>
               </div>

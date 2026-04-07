@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Events", href: "/events" },
   { label: "Blog", href: "/blog" },
   {
-    label: "Portfolio",
+    label: "Portfolio & Projects",
     href: "/portfolio",
     children: [
       { label: "Portfolio", href: "/portfolio" },

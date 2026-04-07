@@ -7,6 +7,8 @@ import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
+import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
+import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
 import {
   ArrowRight, ChevronRight, MapPin, Ticket,
   TrendingUp, Store, Palette, GraduationCap, HeartHandshake, FileText,
@@ -215,8 +217,8 @@ const ticketTiers = [
 ];
 
 const testimonials = [
-  { name: "Darnell W.", title: "Small Business Owner, Boston", quote: "I went from idea to launched business in 3 months. The guidance was practical, personalized, and incredibly effective." },
-  { name: "Patricia A.", title: "Community Leader", quote: "Their community engagement approach brought 200 people to a meeting where we used to get 15. Authentic and powerful." },
+  { name: "Christelle E.", title: "Client, Boston", quote: "V Powered Brands completely transformed how I approach my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough." },
+  { name: "Ninfo L.", title: "Founder, Home Healthcare Business", quote: "Starting my home healthcare business felt overwhelming — until I found V Powered Brands. They walked me through every step, from branding to launch. Three months later, I was open for business and thriving." },
 ];
 
 const blogPosts = [
@@ -790,7 +792,7 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {testimonials.map((t, i) => {
-              const avatarPhotos = [pixiePhotos.p12, pixiePhotos.p16];
+              const avatarPhotos = [christellePhoto, ninfoPhoto];
               const delays = ["reveal-d1", "reveal-d2"];
               return (
                 <div key={i} data-testid={`testimonial-${i}`}
