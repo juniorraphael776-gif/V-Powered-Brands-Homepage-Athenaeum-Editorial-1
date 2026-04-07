@@ -5,12 +5,9 @@ const footerLinks = [
   { label: "Vision", href: "/vision" },
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
-  { label: "Projects", href: "/projects" },
   { label: "Blog", href: "/blog" },
-  { label: "Portfolio", href: "/portfolio" },
+  { label: "Portfolio & Projects", href: "/portfolio" },
   { label: "Testimonials", href: "/testimonials" },
-  { label: "Tickets", href: "/tickets" },
-  { label: "Ebooks", href: "/ebooks" },
   { label: "Contact", href: "/contact" },
 ];
 
