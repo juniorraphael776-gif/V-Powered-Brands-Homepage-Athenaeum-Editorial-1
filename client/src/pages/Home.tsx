@@ -887,11 +887,11 @@ export default function Home() {
             {/* ROW 1 — Founder split hero: 2 columns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="overflow-hidden group relative" style={{ borderRadius: "16px", height: "360px" }}>
-                <img src={eventPhoto2} alt="Founder professional" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
+                <img src={eventPhoto2} alt="Founder — professional" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "center top" }} />
                 <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "16px" }} />
               </div>
               <div className="overflow-hidden group relative" style={{ borderRadius: "16px", height: "360px" }}>
-                <img src={galleryConference} alt="Founder speaking at event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+                <img src={eventPhoto1} alt="Founder — in action" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
                 <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)", borderRadius: "16px" }} />
               </div>
             </div>
