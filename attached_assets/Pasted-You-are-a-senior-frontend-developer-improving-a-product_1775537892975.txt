@@ -1,0 +1,96 @@
+You are a senior frontend developer improving a production-ready website.
+
+Apply the following updates carefully.
+
+-----------------------------------
+1. RENAME NAV ITEM
+-----------------------------------
+- Change "Portfolio" to:
+
+👉 "Portfolio & Projects"
+
+- Update everywhere:
+  → Navbar
+  → Page titles
+  → Section headers
+  → Routes if needed (keep URL clean if already indexed)
+
+-----------------------------------
+2. PORTFOLIO SECTION TITLE
+-----------------------------------
+- Update main title:
+
+FROM:
+"Portfolio"
+
+TO:
+"Portfolio & Projects"
+
+- Ensure styling remains identical
+
+-----------------------------------
+3. ADD PROFESSIONAL IMAGES (VERY IMPORTANT)
+-----------------------------------
+Replace current images with HIGH-QUALITY images from the web.
+
+Image style requirements:
+- Business consulting
+- Community engagement
+- Workshops / training
+- Entrepreneurs / small business
+- Diverse / professional / modern
+- NO personal/family images
+
+Use sources like:
+- Unsplash
+- Pexels
+
+Search keywords:
+- "business consulting meeting"
+- "community workshop discussion"
+- "entrepreneur coaching session"
+- "small business training"
+- "team strategy meeting"
+- "nonprofit leadership meeting"
+
+Rules:
+- Use consistent aspect ratio (16:9 or square grid)
+- Optimize images for web (lazy loading if possible)
+- Maintain dark overlay if design requires it
+- Ensure images match the purple/dark aesthetic
+
+-----------------------------------
+4. TESTIMONIALS UPDATE
+-----------------------------------
+Replace all testimonial names with:
+
+- Christelle E.
+- Ninfo L. — Home Healthcare Business
+
+- Ensure:
+  → Names display professionally
+  → Keep formatting consistent
+  → No placeholder or fake names remain
+
+-----------------------------------
+5. UI CONSISTENCY
+-----------------------------------
+- Ensure:
+  → No layout shift after image replacement
+  → Grid remains aligned
+  → Text readability over images is preserved
+  → Mobile responsiveness intact
+
+-----------------------------------
+6. OPTIONAL (IF APPLICABLE)
+-----------------------------------
+- Add slight image hover effect:
+  → scale(1.03)
+  → subtle glow or border highlight
+
+-----------------------------------
+
+Return:
+- Updated components
+- List of image URLs used
+- Summary of changes
