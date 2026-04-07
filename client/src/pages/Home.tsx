@@ -901,7 +901,7 @@ export default function Home() {
             {[
               { src: pixiePhotos.p5, alt: "V Powered Brands" },
               { src: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80&auto=format&fit=crop", alt: "Business deal" },
-              { src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80&auto=format&fit=crop", alt: "Professional networking" },
+              { src: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop", alt: "Business networking event" },
               { src: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop", alt: "Executive meeting" },
             ].map((item, i) => (
               <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
