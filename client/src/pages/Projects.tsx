@@ -7,10 +7,9 @@ import { ArrowRight } from "lucide-react";
 const projects = [
   { number: "01", title: "Powered by Purpose: The Launch", category: "Flagship Event", description: "Our debut event bringing together entrepreneurs, leaders, and community advocates for an evening of inspiration and connection — the official launch of V Powered Brands in Boston.", status: "In Progress" },
   { number: "02", title: "Boston Entrepreneur Accelerator Program", category: "Small Business", description: "A 12-week cohort-based accelerator for underrepresented small business owners in Boston, providing mentorship, business development resources, and access to funding opportunities.", status: "Planning" },
-  { number: "03", title: "Economic Empowerment Resource Hub", category: "Community", description: "A free, accessible online hub connecting Boston residents with economic development resources — from business licensing guides to grant databases and workforce training programs.", status: "Planning" },
+  { number: "03", title: "Economic Empowerment Resource Hub", category: "Community", description: "A free, accessible online hub connecting Boston residents with economic development resources — from business licensing guides to workforce training programs and local support organizations.", status: "Planning" },
   { number: "04", title: "Community Business Branding Initiative", category: "Brand Strategy", description: "Pro-bono and subsidized brand strategy services for small businesses and nonprofits in under-resourced Boston neighborhoods — helping them compete at a higher level.", status: "Upcoming" },
   { number: "05", title: "Women in Economic Development Network", category: "Community", description: "A growing network for women working in and around economic development, entrepreneurship, and community building — creating space for mentorship, collaboration, and advocacy.", status: "Planning" },
-  { number: "06", title: "Grant Writing Capacity Building Workshop", category: "Education", description: "A workshop series teaching nonprofit staff and community leaders how to write compelling grant proposals and develop long-term funding strategies.", status: "Upcoming" },
 ];
 
 const statusColors: Record<string, string> = {

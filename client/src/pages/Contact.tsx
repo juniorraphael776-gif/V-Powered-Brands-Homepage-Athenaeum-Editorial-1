@@ -10,7 +10,6 @@ const contactReasons = [
   "Brand Strategy & Identity",
   "Workforce & Leadership Development",
   "Community Engagement",
-  "Grant Writing & Funding",
   "Event Partnership",
   "General Inquiry",
 ];
