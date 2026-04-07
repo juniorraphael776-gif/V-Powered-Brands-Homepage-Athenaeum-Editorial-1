@@ -880,14 +880,14 @@ export default function Home() {
             </div>
             {/* Top right 2 */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p8} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={pixiePhotos.p3} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
               <img src={pixiePhotos.p10} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             {/* Bottom right 2 */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p13} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={pixiePhotos.p5} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
               <img src={pixiePhotos.p15} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
