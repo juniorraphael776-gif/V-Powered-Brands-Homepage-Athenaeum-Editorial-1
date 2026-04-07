@@ -215,7 +215,6 @@ const ticketTiers = [
 ];
 
 const testimonials = [
-  { name: "Maria T.", title: "Executive Director, Nonprofit", quote: "V Powered Brands helped us secure $75K in grants and completely transformed how we communicate our value. Game-changing." },
   { name: "Darnell W.", title: "Small Business Owner, Boston", quote: "I went from idea to launched business in 3 months. The guidance was practical, personalized, and incredibly effective." },
   { name: "Patricia A.", title: "Community Leader", quote: "Their community engagement approach brought 200 people to a meeting where we used to get 15. Authentic and powerful." },
 ];
@@ -789,10 +788,10 @@ export default function Home() {
               <span className="gold-text italic">Testimonials</span>
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {testimonials.map((t, i) => {
-              const avatarPhotos = [pixiePhotos.p5, pixiePhotos.p12, pixiePhotos.p16];
-              const delays = ["reveal-d1", "reveal-d2", "reveal-d3"];
+              const avatarPhotos = [pixiePhotos.p12, pixiePhotos.p16];
+              const delays = ["reveal-d1", "reveal-d2"];
               return (
                 <div key={i} data-testid={`testimonial-${i}`}
                   className={`reveal reveal-scale ${delays[i]} card-cinematic rounded-sm p-8`}>
