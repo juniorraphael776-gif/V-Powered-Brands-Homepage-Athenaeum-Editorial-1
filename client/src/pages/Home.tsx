@@ -8,6 +8,7 @@ import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_177474774
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
 import galleryAudience from "@assets/gallery_audience_event.png";
+import galleryConference from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775540901243.jpeg";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
 import olsonPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.32.03_1775538221257.jpeg";
@@ -887,9 +888,9 @@ export default function Home() {
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
               <img src={pixiePhotos.p3} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
-            {/* Bottom right — professional business */}
+            {/* Bottom right — real event + professional business */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop" alt="Business networking" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={galleryConference} alt="Community event panel" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
               <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80&auto=format&fit=crop" alt="Business meeting" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
