@@ -3,10 +3,12 @@ import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { Star, ArrowRight } from "lucide-react";
+import olsonPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.32.03_1775538221257.jpeg";
 
 const testimonials = [
   { quote: "V Powered Brands completely transformed how I think about growing my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough.", name: "Christelle E.", title: "Client", org: "Boston, MA", service: "Brand Strategy", rating: 5 },
   { quote: "Starting my home healthcare business felt overwhelming — until I found V Powered Brands. They walked me through every step, from branding to launch. Three months later, I was open for business and thriving.", name: "Ninfo L.", title: "Founder", org: "Home Healthcare Business", service: "Small Business Development", rating: 5 },
+  { quote: "V Powered Brands helped us connect with our community in ways we never thought possible. Their strategy is grounded, authentic, and built for real impact. Every leader needs a partner like this.", name: "Olson R.", title: "Community Leader", org: "Boston, MA", service: "Community Engagement", rating: 5, avatar: olsonPhoto },
   { quote: "Working with V Powered Brands changed how we engage our community. We went from 15 people showing up to 200. Their approach to authentic engagement is unlike anything I've seen in this field.", name: "James R.", title: "Community Liaison", org: "City of Boston Initiative", service: "Community Engagement", rating: 5 },
   { quote: "They don't just consult — they invest in your success. The team at V Powered Brands treated our small business like it was Fortune 500 worthy. That energy and belief made all the difference.", name: "Yvonne S.", title: "Founder & CEO", org: "Retail Small Business, Roxbury", service: "Economic Development Strategy", rating: 5 },
   { quote: "The leadership development curriculum they designed for our staff is still one of the best professional development investments we've ever made. The feedback from our team was unanimous — transformative.", name: "Angela K.", title: "HR Director", org: "Mid-Sized Nonprofit Organization", service: "Workforce Development", rating: 5 },
@@ -64,10 +66,20 @@ export default function Testimonials() {
                 <p className="text-sm text-[hsl(45,15%,65%)] leading-relaxed italic mb-6">"{t.quote}"</p>
               </div>
               <div className="border-t border-[hsl(270,15%,18%)] pt-5">
-                <p className="text-sm font-semibold text-[hsl(45,30%,88%)]">{t.name}</p>
-                <p className="text-xs text-[hsl(43,74%,55%)] tracking-wide mt-1">{t.title}</p>
-                <p className="text-xs text-[hsl(45,15%,45%)] mt-0.5">{t.org}</p>
-                <span className="text-[10px] tracking-[0.25em] uppercase text-[hsl(45,15%,40%)] mt-3 block border-t border-[hsl(270,15%,16%)] pt-3">{t.service}</span>
+                <div className="flex items-center gap-3 mb-3">
+                  {t.avatar && (
+                    <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0"
+                      style={{ border: "2px solid rgba(255,78,205,0.45)", boxShadow: "0 0 12px rgba(255,78,205,0.2)" }}>
+                      <img src={t.avatar} alt={t.name} className="w-full h-full object-cover object-top" />
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold text-[hsl(45,30%,88%)]">{t.name}</p>
+                    <p className="text-xs text-[hsl(43,74%,55%)] tracking-wide mt-0.5">{t.title}</p>
+                    <p className="text-xs text-[hsl(45,15%,45%)]">{t.org}</p>
+                  </div>
+                </div>
+                <span className="text-[10px] tracking-[0.25em] uppercase text-[hsl(45,15%,40%)] block border-t border-[hsl(270,15%,16%)] pt-3">{t.service}</span>
               </div>
             </div>
           ))}
