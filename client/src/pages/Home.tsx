@@ -7,6 +7,7 @@ import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
+import galleryAudience from "@assets/gallery_audience_event.png";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
 import olsonPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.32.03_1775538221257.jpeg";
@@ -873,32 +874,37 @@ export default function Home() {
               In the <span className="gold-text italic">Room</span>
             </h2>
           </div>
-          {/* Masonry-style 3-col grid */}
+          {/* Masonry-style grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {/* Large left */}
+            {/* Large featured left — user's photo */}
             <div className="col-span-2 row-span-2 rounded-sm overflow-hidden group" style={{ height: "380px" }}>
-              <img src={pixiePhotos.p2} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={galleryAudience} alt="Audience in the room" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             {/* Top right 2 */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p3} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p10} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             {/* Bottom right 2 */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p5} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p15} alt="Event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
           </div>
           {/* Second row — 4 equal */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
-            {[pixiePhotos.p1, pixiePhotos.p6, pixiePhotos.p11, pixiePhotos.p16].map((src, i) => (
+            {[
+              "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&q=80&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop",
+              "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=800&q=80&auto=format&fit=crop",
+            ].map((src, i) => (
               <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
-                <img src={src} alt={`Gallery ${i}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={src} alt={`Gallery ${i}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </div>
             ))}
           </div>
