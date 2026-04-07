@@ -8,6 +8,7 @@ import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_177474774
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
 import galleryAudience from "@assets/gallery_audience_event.png";
+import eventHeroAudience from "@assets/event_hero_audience.png";
 import galleryConference from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775540901243.jpeg";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
@@ -261,7 +262,7 @@ const pixiePhotos = {
 /* ── Event slideshow ──────────────────────────── */
 function EventSlideshow() {
   const slides = [
-    eventPhoto1, eventPhoto2,
+    eventHeroAudience, eventPhoto1, eventPhoto2,
     pixiePhotos.p1, pixiePhotos.p3,
   ];
   const [current, setCurrent] = useState(0);
