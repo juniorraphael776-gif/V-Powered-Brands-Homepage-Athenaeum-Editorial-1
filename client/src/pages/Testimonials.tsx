@@ -20,7 +20,7 @@ const stats = [
   { value: "100+", label: "Organizations Served" },
   { value: "$500K+", label: "Funding Secured for Clients" },
   { value: "98%", label: "Client Satisfaction Rate" },
-  { value: "6", label: "Service Areas" },
+  { value: "5", label: "Service Areas" },
 ];
 
 export default function Testimonials() {
