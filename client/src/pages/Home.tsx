@@ -881,39 +881,53 @@ export default function Home() {
               In the <span className="gold-text italic">Room</span>
             </h2>
           </div>
-          {/* Masonry-style grid */}
+          {/* ── Gallery grid ──────────────────────── */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {/* Large featured left — event audience */}
-            <div className="col-span-2 row-span-2 rounded-sm overflow-hidden group" style={{ height: "380px" }}>
-              <img src={galleryAudience} alt="Audience in the room" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+
+            {/* ROW 1 — Founder featured (col-span-2) + 2 small right */}
+            <div className="col-span-2 rounded-sm overflow-hidden group relative" style={{ height: "340px" }}>
+              <img src={eventPhoto2} alt="Founder at event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.35)" }} />
             </div>
-            {/* Top right — founder photos */}
-            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p1} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "165px" }}>
+              <img src={pixiePhotos.p1} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
             </div>
-            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={pixiePhotos.p3} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "165px" }}>
+              <img src={pixiePhotos.p3} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
             </div>
-            {/* Bottom right — real event + professional business */}
-            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src={galleryConference} alt="Community event panel" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+
+            {/* ROW 1 continued — 2 small bottom-right (stacked under above two) */}
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "165px" }}>
+              <img src={galleryConference} alt="Community event" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
             </div>
-            <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80&auto=format&fit=crop" alt="Business meeting" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "165px" }}>
+              <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80&auto=format&fit=crop" alt="Business meeting" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
             </div>
-          </div>
-          {/* Second row — 4 equal */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
-            {[
-              { src: pixiePhotos.p5, alt: "V Powered Brands" },
-              { src: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80&auto=format&fit=crop", alt: "Business deal" },
-              { src: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop", alt: "Business networking event" },
-              { src: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop", alt: "Executive meeting" },
-            ].map((item, i) => (
-              <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
-                <img src={item.src} alt={item.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-              </div>
-            ))}
+
+            {/* ROW 2 — 3 medium tiles */}
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "190px" }}>
+              <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80&auto=format&fit=crop" alt="Business networking" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
+            </div>
+            <div className="col-span-2 rounded-sm overflow-hidden group relative" style={{ height: "190px" }}>
+              <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop" alt="Community event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
+            </div>
+            <div className="rounded-sm overflow-hidden group relative" style={{ height: "190px" }}>
+              <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop" alt="Executive meeting" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.4)" }} />
+            </div>
+
+            {/* ROW 3 — Dark audience full-width anchor */}
+            <div className="col-span-2 md:col-span-4 rounded-sm overflow-hidden group relative" style={{ height: "220px" }}>
+              <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)" }} />
+            </div>
+
           </div>
         </div>
       </section>
