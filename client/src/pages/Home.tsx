@@ -876,35 +876,35 @@ export default function Home() {
           </div>
           {/* Masonry-style grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {/* Large featured left — user's photo */}
+            {/* Large featured left — event audience */}
             <div className="col-span-2 row-span-2 rounded-sm overflow-hidden group" style={{ height: "380px" }}>
               <img src={galleryAudience} alt="Audience in the room" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
-            {/* Top right 2 */}
+            {/* Top right — founder photos */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={pixiePhotos.p1} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src={pixiePhotos.p3} alt="V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
-            {/* Bottom right 2 */}
+            {/* Bottom right — professional business */}
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80&auto=format&fit=crop" alt="Business networking" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <div className="rounded-sm overflow-hidden group" style={{ height: "185px" }}>
-              <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=800&q=80&auto=format&fit=crop" alt="Event" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80&auto=format&fit=crop" alt="Business meeting" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
           </div>
           {/* Second row — 4 equal */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
             {[
-              "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80&auto=format&fit=crop",
-              "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&q=80&auto=format&fit=crop",
-              "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop",
-              "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=800&q=80&auto=format&fit=crop",
-            ].map((src, i) => (
+              { src: pixiePhotos.p5, alt: "V Powered Brands" },
+              { src: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80&auto=format&fit=crop", alt: "Business deal" },
+              { src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80&auto=format&fit=crop", alt: "Professional networking" },
+              { src: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop", alt: "Executive meeting" },
+            ].map((item, i) => (
               <div key={i} className="rounded-sm overflow-hidden group" style={{ height: "160px" }}>
-                <img src={src} alt={`Gallery ${i}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img src={item.src} alt={item.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               </div>
             ))}
           </div>
