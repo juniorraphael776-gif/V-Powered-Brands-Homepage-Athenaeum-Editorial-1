@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 
-/* ── Fixed ticket launch date — update when tickets go live ── */
-const LAUNCH_DATE = new Date("2026-04-07T22:00:00Z"); /* April 7, 2026 · 6 PM ET */
+/* ── Fixed ticket launch date — 1 week from April 8, 2026 ── */
+const LAUNCH_DATE = new Date("2026-04-15T18:00:00-04:00"); /* April 15, 2026 · 6 PM ET */
 
 /* ── Countdown hook ── */
 function useCountdown(target: Date) {
@@ -13,11 +13,12 @@ function useCountdown(target: Date) {
     return () => clearInterval(id);
   }, []);
   const total = Math.floor(ms / 1000);
-  const h     = Math.floor(total / 3600);
+  const d     = Math.floor(total / 86400);
+  const h     = Math.floor((total % 86400) / 3600);
   const m     = Math.floor((total % 3600) / 60);
   const s     = total % 60;
   const pad   = (n: number) => String(n).padStart(2, "0");
-  return { h: pad(h), m: pad(m), s: pad(s), done: ms === 0 };
+  return { d: pad(d), h: pad(h), m: pad(m), s: pad(s), done: ms === 0 };
 }
 
 /* ── Particle dots ── */
@@ -107,7 +108,7 @@ function Sep() {
    PAGE
 ══════════════════════════════════════════════════ */
 export default function Launch() {
-  const { h, m, s, done } = useCountdown(LAUNCH_DATE);
+  const { d, h, m, s, done } = useCountdown(LAUNCH_DATE);
   const [email, setEmail]     = useState("");
   const [status, setStatus]   = useState<"idle" | "loading" | "done" | "error">("idle");
   const [errMsg, setErrMsg]   = useState("");
@@ -259,6 +260,8 @@ export default function Launch() {
             marginBottom: "clamp(14px,3vw,22px)",
             flexWrap: "wrap",
           }}>
+            <Digit value={d} label="Days" />
+            <Sep />
             <Digit value={h} label="Hours" />
             <Sep />
             <Digit value={m} label="Minutes" />
