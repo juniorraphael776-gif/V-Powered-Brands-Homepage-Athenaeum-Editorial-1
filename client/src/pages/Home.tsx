@@ -758,7 +758,12 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {projects.map((p, i) => {
-              const photos = [pixiePhotos.p2, pixiePhotos.p6, pixiePhotos.p11, pixiePhotos.p14];
+              const photos = [
+                "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80&auto=format&fit=crop",
+              ];
               const delays = ["reveal-d1", "reveal-d2", "reveal-d3", "reveal-d4"];
               return (
                 <div key={i} data-testid={`project-card-${i}`}
