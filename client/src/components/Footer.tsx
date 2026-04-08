@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { Instagram, Twitter, Linkedin, Mail } from "lucide-react";
+import { Instagram, Linkedin, Mail } from "lucide-react";
+import { SiThreads } from "react-icons/si";
 
 const footerLinks = [
   { label: "Vision", href: "/vision" },
@@ -9,6 +10,13 @@ const footerLinks = [
   { label: "Portfolio & Projects", href: "/portfolio" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Contact", href: "/contact" },
+];
+
+const socials = [
+  { Icon: Instagram,  id: "instagram", href: "https://www.instagram.com/v_poweredbrands?igsh=MTE0YnB1dDBwMzBwbg==" },
+  { Icon: SiThreads,  id: "threads",   href: "https://www.threads.com/@vjean_powered?igshid=NTc4MTIwNjQ2YQ==" },
+  { Icon: Linkedin,   id: "linkedin",  href: "https://www.linkedin.com/in/vanessajean" },
+  { Icon: Mail,       id: "email",     href: "mailto:Vanessa@vpoweredbrands.com" },
 ];
 
 export function Footer() {
@@ -25,18 +33,18 @@ export function Footer() {
               An economic development consulting firm based in Boston — empowering individuals, organizations, and communities to unlock their full economic potential.
             </p>
             <div className="flex gap-4">
-              {[
-                { Icon: Instagram, id: "instagram", href: "https://www.instagram.com/v_poweredbrands?igsh=MTE0YnB1dDBwMzBwbg==", external: true },
-                { Icon: Twitter, id: "twitter", href: "#", external: false },
-                { Icon: Linkedin, id: "linkedin", href: "#", external: false },
-                { Icon: Mail, id: "email", href: "mailto:Vanessa@vpoweredbrands.com", external: false },
-              ].map(({ Icon, id, href, external }) => (
-                <a key={id} href={href} data-testid={`footer-${id}`}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              {socials.map(({ Icon, id, href }) => (
+                <a
+                  key={id}
+                  href={href}
+                  data-testid={`footer-${id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="transition-colors"
                   style={{ color: "rgba(255,255,255,0.4)" }}
                   onMouseEnter={e => { e.currentTarget.style.color = "#ff4ecd"; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}>
+                  onMouseLeave={e => { e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}
+                >
                   <Icon size={18} />
                 </a>
               ))}
@@ -67,7 +75,7 @@ export function Footer() {
             <p className="text-sm leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>
               Building equitable economies and stronger communities — one organization, one neighborhood, one future at a time.
             </p>
-            <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.4)" }}>hello@vpoweredbrands.com</p>
+            <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.4)" }}>Vanessa@vpoweredbrands.com</p>
             <Link
               href="/contact"
               data-testid="footer-cta"
