@@ -724,8 +724,8 @@ export default function Home() {
                   Reserve Your Spot <Ticket size={14} />
                 </Link>
               </div>
-              <div className="relative min-h-[320px] md:min-h-[480px]">
-                <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover absolute inset-0" />
+              <div className="relative min-h-[320px] md:min-h-[480px] overflow-hidden">
+                <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover absolute inset-0" style={{ objectPosition: "center center", filter: "brightness(1.6) contrast(1.15) saturate(0.85)" }} />
               </div>
             </div>
           </div>
