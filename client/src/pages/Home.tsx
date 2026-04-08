@@ -261,6 +261,47 @@ const pixiePhotos = {
   p16: pix("a7f292e53df27a3de5361bbc94884c0b"),
 };
 
+/* ── Event countdown ─────────────────────────── */
+function EventCountdown() {
+  const target = new Date("2026-05-21T18:30:00-04:00").getTime();
+  const calc = () => {
+    const diff = target - Date.now();
+    if (diff <= 0) return { d: 0, h: 0, m: 0, s: 0 };
+    return {
+      d: Math.floor(diff / 86400000),
+      h: Math.floor((diff % 86400000) / 3600000),
+      m: Math.floor((diff % 3600000) / 60000),
+      s: Math.floor((diff % 60000) / 1000),
+    };
+  };
+  const [time, setTime] = useState(calc);
+  useEffect(() => {
+    const id = setInterval(() => setTime(calc()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const units = [
+    { label: "Days", value: time.d },
+    { label: "Hours", value: time.h },
+    { label: "Mins", value: time.m },
+    { label: "Secs", value: time.s },
+  ];
+  return (
+    <div className="flex gap-3 mb-7">
+      {units.map(({ label, value }) => (
+        <div key={label} className="flex flex-col items-center rounded-sm px-3 py-2 min-w-[58px]"
+          style={{ background: "rgba(255,78,205,0.1)", border: "1px solid rgba(255,78,205,0.25)" }}>
+          <span className="serif text-2xl font-medium text-white leading-none">
+            {String(value).padStart(2, "0")}
+          </span>
+          <span className="text-[9px] tracking-[0.2em] uppercase mt-1" style={{ color: "rgba(255,78,205,0.8)" }}>
+            {label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ── Event slideshow ──────────────────────────── */
 function EventSlideshow() {
   const slides = [
@@ -720,6 +761,7 @@ export default function Home() {
                     <span>Thursday, May 21, 2026 · 6:30 PM · From $65</span>
                   </div>
                 </div>
+                <EventCountdown />
                 <Link href="/tickets" data-testid="event-reserve"
                   className="btn-gold px-7 py-3.5 text-xs rounded-sm tracking-widest uppercase inline-flex items-center gap-2 w-fit">
                   Reserve Your Spot <Ticket size={14} />
