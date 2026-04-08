@@ -691,8 +691,8 @@ export default function Home() {
       <section className="py-20 px-6" id="events" data-testid="section-event" style={{ background: "#0f0a1f" }}>
         <div className="max-w-6xl mx-auto">
           <div className="rounded-sm overflow-hidden" style={{ border: "1px solid rgba(255,78,205,0.3)", background: "linear-gradient(135deg, rgba(28,18,56,0.9) 0%, rgba(20,10,40,0.95) 100%)", boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
-            <div className="grid md:grid-cols-2" style={{ minHeight: "420px" }}>
-              <div className="p-10 lg:p-14 flex flex-col justify-center">
+            <div className="grid md:grid-cols-2 md:h-[480px]">
+              <div className="p-10 lg:p-14 flex flex-col justify-center overflow-y-auto">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="text-[10px] tracking-[0.35em] uppercase px-3 py-1 rounded-sm font-semibold"
                     style={{ background: "rgba(255,78,205,0.15)", border: "1px solid rgba(255,78,205,0.3)", color: "#ff7be5" }}>
@@ -724,17 +724,19 @@ export default function Home() {
                   Reserve Your Spot <Ticket size={14} />
                 </Link>
               </div>
-              <div className="flex" style={{ minHeight: "320px" }}>
+              <div className="min-h-[300px]" style={{ position: "relative", overflow: "hidden" }}>
                 <img
                   src={eventHeroAudience}
                   alt="Event audience"
-                  className="w-full object-cover"
                   style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
                     objectPosition: "center center",
                     filter: "brightness(1.2) contrast(1.1)",
                     display: "block",
-                    flex: 1,
-                    minHeight: 0,
                   }}
                 />
               </div>
