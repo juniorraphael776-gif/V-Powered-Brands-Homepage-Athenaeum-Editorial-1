@@ -230,6 +230,7 @@ const testimonials = [
 const blogPosts = [
   { category: "Economic Development", title: "What Is Economic Development and Why Does It Matter?", date: "March 2026" },
   { category: "Small Business", title: "5 Things Every Boston Entrepreneur Needs Before Launching", date: "March 2026" },
+  { category: "Leadership", title: "How to Build a Brand That Reflects Your Community's Values", date: "April 2026" },
 ];
 
 const projects = [
