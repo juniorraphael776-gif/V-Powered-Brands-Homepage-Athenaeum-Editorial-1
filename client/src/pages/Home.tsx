@@ -222,7 +222,7 @@ const ticketTiers = [
 ];
 
 const testimonials = [
-  { name: "Christelle E.", title: "CEO, Cristelle Clear Content", quote: "V Powered Brands completely transformed how I approach my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough.", avatar: christellePhoto },
+  { name: "Christelle E.", title: "CEO, Christelle Clear Content", quote: "V Powered Brands completely transformed how I approach my business. The strategy sessions were personalized, practical, and gave me the confidence to take real action. I can't recommend them enough.", avatar: christellePhoto },
   { name: "Ninfo L.", title: "CEO, Shammah Healthcare Services", quote: "Starting my home healthcare business felt overwhelming — until I found V Powered Brands. They walked me through every step, from branding to launch. Three months later, I was open for business and thriving.", avatar: ninfoPhoto },
   { name: "Olson R.", title: "Community Leader, Boston", quote: "V Powered Brands helped us connect with our community in ways we never thought possible. Their strategy is grounded, authentic, and built for real impact. Every leader needs a partner like this.", avatar: olsonPhoto },
 ];
