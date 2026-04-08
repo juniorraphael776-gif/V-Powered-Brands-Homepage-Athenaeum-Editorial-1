@@ -690,8 +690,8 @@ export default function Home() {
       {/* ── DEBUT EVENT ─────────────────────────── */}
       <section className="py-20 px-6" id="events" data-testid="section-event" style={{ background: "#0f0a1f" }}>
         <div className="max-w-6xl mx-auto">
-          <div className="rounded-sm overflow-hidden" style={{ border: "1px solid rgba(255,78,205,0.3)", background: "linear-gradient(135deg, rgba(28,18,56,0.9) 0%, rgba(20,10,40,0.95) 100%)" }}>
-            <div className="grid md:grid-cols-2">
+          <div className="rounded-sm overflow-hidden" style={{ border: "1px solid rgba(255,78,205,0.3)", background: "linear-gradient(135deg, rgba(28,18,56,0.9) 0%, rgba(20,10,40,0.95) 100%)", boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
+            <div className="grid md:grid-cols-2" style={{ minHeight: "420px" }}>
               <div className="p-10 lg:p-14 flex flex-col justify-center">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="text-[10px] tracking-[0.35em] uppercase px-3 py-1 rounded-sm font-semibold"
@@ -724,8 +724,16 @@ export default function Home() {
                   Reserve Your Spot <Ticket size={14} />
                 </Link>
               </div>
-              <div className="relative min-h-[320px] md:min-h-[480px] overflow-hidden">
-                <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover absolute inset-0" style={{ objectPosition: "center center", filter: "brightness(1.6) contrast(1.15) saturate(0.85)" }} />
+              <div className="relative overflow-hidden" style={{ minHeight: "320px" }}>
+                <img
+                  src={eventHeroAudience}
+                  alt="Event audience"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  style={{
+                    objectPosition: "center center",
+                    filter: "brightness(1.2) contrast(1.1)",
+                  }}
+                />
               </div>
             </div>
           </div>
