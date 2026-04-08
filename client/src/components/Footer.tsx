@@ -26,12 +26,13 @@ export function Footer() {
             </p>
             <div className="flex gap-4">
               {[
-                { Icon: Instagram, id: "instagram" },
-                { Icon: Twitter, id: "twitter" },
-                { Icon: Linkedin, id: "linkedin" },
-                { Icon: Mail, id: "email" },
-              ].map(({ Icon, id }) => (
-                <a key={id} href="#" data-testid={`footer-${id}`}
+                { Icon: Instagram, id: "instagram", href: "https://www.instagram.com/v_poweredbrands?igsh=MTE0YnB1dDBwMzBwbg==", external: true },
+                { Icon: Twitter, id: "twitter", href: "#", external: false },
+                { Icon: Linkedin, id: "linkedin", href: "#", external: false },
+                { Icon: Mail, id: "email", href: "mailto:Vanessa@vpoweredbrands.com", external: false },
+              ].map(({ Icon, id, href, external }) => (
+                <a key={id} href={href} data-testid={`footer-${id}`}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className="transition-colors"
                   style={{ color: "rgba(255,255,255,0.4)" }}
                   onMouseEnter={e => { e.currentTarget.style.color = "#ff4ecd"; }}
