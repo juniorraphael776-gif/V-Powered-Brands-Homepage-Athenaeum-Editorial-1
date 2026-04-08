@@ -59,6 +59,46 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  /* ── POST /api/contact ─ contact form → email to Vanessa ── */
+  app.post("/api/contact", async (req, res) => {
+    const { name, email, organization, reason, message } = req.body;
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: "Name, email and message are required." });
+    }
+    try {
+      const { client, fromEmail } = await getSendGrid();
+      await client.send({
+        to: "Vanessa@vpoweredbrands.com",
+        from: { email: fromEmail, name: "V Powered Brands Website" },
+        replyTo: { email, name },
+        subject: `New Contact: ${reason || "General Inquiry"} — ${name}`,
+        html: `
+          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
+            <h2 style="color:#1a0035;margin-bottom:4px">New message from your website</h2>
+            <p style="color:#888;font-size:13px;margin-top:0">via vpoweredbrands.com/contact</p>
+            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+            <table style="width:100%;font-size:14px;color:#333">
+              <tr><td style="padding:6px 0;font-weight:bold;width:130px">Name</td><td>${name}</td></tr>
+              <tr><td style="padding:6px 0;font-weight:bold">Email</td><td><a href="mailto:${email}" style="color:#7c3aed">${email}</a></td></tr>
+              ${organization ? `<tr><td style="padding:6px 0;font-weight:bold">Organization</td><td>${organization}</td></tr>` : ""}
+              ${reason ? `<tr><td style="padding:6px 0;font-weight:bold">Topic</td><td>${reason}</td></tr>` : ""}
+            </table>
+            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+            <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${message}</p>
+            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+            <p style="font-size:12px;color:#aaa">Hit Reply to respond directly to ${name}.</p>
+          </div>
+        `,
+        text: `New message from ${name} (${email})\nOrg: ${organization || "N/A"}\nTopic: ${reason || "N/A"}\n\n${message}`,
+      });
+      return res.json({ ok: true });
+    } catch (err: any) {
+      const detail = err.response?.body ? JSON.stringify(err.response.body) : err.message;
+      console.error("[contact] SendGrid error:", detail);
+      return res.status(500).json({ error: "Failed to send message. Please email us directly at Vanessa@vpoweredbrands.com" });
+    }
+  });
+
   /* ── GET /test-email ─────────────────────────────── */
   app.get("/test-email", async (_req, res) => {
     const TO = "juniorraphael776@gmail.com";

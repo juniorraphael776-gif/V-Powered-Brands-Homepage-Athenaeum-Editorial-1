@@ -2,7 +2,7 @@ import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { useState } from "react";
-import { CheckCircle2, Mail, MapPin, Clock, ArrowRight } from "lucide-react";
+import { CheckCircle2, Mail, MapPin, Clock, ArrowRight, Loader2 } from "lucide-react";
 
 const contactReasons = [
   "Economic Development Strategy",
@@ -17,10 +17,27 @@ const contactReasons = [
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", organization: "", reason: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      setSubmitted(true);
+    } catch (err: any) {
+      setError(err.message || "Could not send your message. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -97,9 +114,16 @@ export default function Contact() {
                     className="w-full bg-[hsl(270,18%,10%)] border border-[hsl(270,15%,20%)] rounded-sm px-4 py-3 text-sm text-[hsl(45,30%,88%)] focus:outline-none focus:border-[hsl(43,74%,55%)] transition-colors placeholder:text-[hsl(45,15%,35%)] resize-none"
                     placeholder="Tell us about your goals, your organization, and how we can help..." />
                 </div>
-                <button data-testid="contact-submit" type="submit"
-                  className="btn-gold w-full py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center justify-center gap-2 mt-1">
-                  Send Message <ArrowRight size={16} />
+
+                {error && (
+                  <p className="text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-sm px-4 py-3">
+                    {error}
+                  </p>
+                )}
+
+                <button data-testid="contact-submit" type="submit" disabled={loading}
+                  className="btn-gold w-full py-4 text-sm rounded-sm tracking-widest uppercase inline-flex items-center justify-center gap-2 mt-1 disabled:opacity-60">
+                  {loading ? <><Loader2 size={16} className="animate-spin" /> Sending…</> : <>Send Message <ArrowRight size={16} /></>}
                 </button>
               </form>
             )}
@@ -124,7 +148,7 @@ export default function Contact() {
             </div>
             <div className="card-gradient border border-[hsl(270,15%,16%)] rounded-sm p-6 flex flex-col gap-4">
               <div className="flex items-center gap-3"><MapPin size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Boston, Massachusetts</span></div>
-              <div className="flex items-center gap-3"><Mail size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">hello@vpoweredbrands.com</span></div>
+              <div className="flex items-center gap-3"><Mail size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Vanessa@vpoweredbrands.com</span></div>
               <div className="flex items-center gap-3"><Clock size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Response within 1–2 business days</span></div>
             </div>
           </div>
