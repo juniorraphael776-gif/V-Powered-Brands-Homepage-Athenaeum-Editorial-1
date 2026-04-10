@@ -367,6 +367,28 @@ export function registerAdminRoutes(app: Express) {
     }
   });
 
+  /* ── GET /api/admin/waitlist ──────────────────── */
+  app.get("/api/admin/waitlist", requireAdmin, async (_req, res) => {
+    try {
+      const rows = await db.execute(sql`
+        SELECT id, email, created_at FROM waitlist ORDER BY created_at DESC
+      `);
+      return res.json(rows.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── DELETE /api/admin/waitlist/:id ───────────── */
+  app.delete("/api/admin/waitlist/:id", requireAdmin, async (req, res) => {
+    try {
+      await db.execute(sql`DELETE FROM waitlist WHERE id = ${Number(req.params.id)}`);
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
   /* ── GET /api/admin/reminders/logs ────────────── */
   app.get("/api/admin/reminders/logs", requireAdmin, async (req, res) => {
     try {

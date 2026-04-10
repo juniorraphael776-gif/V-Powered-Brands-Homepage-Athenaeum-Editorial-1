@@ -13,8 +13,8 @@ const EVENT = {
   description:
     "Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. This isn't just a launch party. It's the beginning of a movement dedicated to economic empowerment, sustainable communities, and purpose-driven leadership.",
   stats: [
-    { value: "150+", label: "Guests Expected" },
-    { value: "3+",   label: "Keynote Speakers" },
+    { value: "100+", label: "Guests Expected" },
+    { value: "5",    label: "Visionary Leaders" },
     { value: "1",    label: "Night. One Movement." },
   ],
 };
@@ -81,7 +81,7 @@ export default function Tickets() {
             { icon: <Calendar size={16} />, text: EVENT.date },
             { icon: <Clock size={16} />,    text: EVENT.time },
             { icon: <MapPin size={16} />,   text: EVENT.location },
-            { icon: <Users size={16} />,    text: "150+ guests expected" },
+            { icon: <Users size={16} />,    text: "100+ guests expected" },
           ].map(({ icon, text }) => (
             <div key={text} style={{
               display: "flex", alignItems: "center", gap: 8,
