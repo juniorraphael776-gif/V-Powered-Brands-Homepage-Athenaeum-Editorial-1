@@ -148,7 +148,7 @@ export default function Contact() {
             </div>
             <div className="card-gradient border border-[hsl(270,15%,16%)] rounded-sm p-6 flex flex-col gap-4">
               <div className="flex items-center gap-3"><MapPin size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Boston, Massachusetts</span></div>
-              <div className="flex items-center gap-3"><Mail size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Vanessa@vpoweredbrands.com</span></div>
+              <div className="flex items-center gap-3"><Mail size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Hello@vpoweredbrands.com</span></div>
               <div className="flex items-center gap-3"><Clock size={16} className="text-gold" /><span className="text-sm text-[hsl(45,15%,60%)]">Response within 1–2 business days</span></div>
             </div>
           </div>
