@@ -89,7 +89,6 @@ export function Footer() {
             <p className="text-sm leading-relaxed mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>
               Building equitable economies and stronger communities — one organization, one neighborhood, one future at a time.
             </p>
-            <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.4)" }}>Hello@vpoweredbrands.com</p>
             <Link
               href="/contact"
               data-testid="footer-cta"
