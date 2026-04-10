@@ -3,6 +3,8 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
+import { db } from "./db";
+import { contactMessages } from "@shared/schema";
 
 
 async function getSendGrid() {
@@ -67,6 +69,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     try {
       const { client, fromEmail } = await getSendGrid();
+      /* Save to DB first so it's always retrievable even if email fails */
+      await db.insert(contactMessages).values({ name, email, organization: organization || null, reason: reason || null, message });
+
       console.log(`[contact] Sending email FROM ${fromEmail} TO Vanessa@vpoweredbrands.com — subject: New Contact: ${reason || "General Inquiry"} — ${name}`);
       await client.send({
         to: "Vanessa@vpoweredbrands.com",

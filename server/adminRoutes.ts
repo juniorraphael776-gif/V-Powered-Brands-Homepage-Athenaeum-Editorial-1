@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { sql, eq, desc } from "drizzle-orm";
-import { adminUsers, users, tickets, blogPosts, events } from "@shared/schema";
+import { adminUsers, users, tickets, blogPosts, events, contactMessages } from "@shared/schema";
 
 /* ── Auth middleware ─────────────────────────────── */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -383,6 +383,81 @@ export function registerAdminRoutes(app: Express) {
   app.delete("/api/admin/waitlist/:id", requireAdmin, async (req, res) => {
     try {
       await db.execute(sql`DELETE FROM waitlist WHERE id = ${Number(req.params.id)}`);
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/admin/messages ─────────────────── */
+  app.get("/api/admin/messages", requireAdmin, async (_req, res) => {
+    try {
+      const rows = await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt));
+      return res.json(rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── PATCH /api/admin/messages/:id/read ──────── */
+  app.patch("/api/admin/messages/:id/read", requireAdmin, async (req, res) => {
+    try {
+      await db.update(contactMessages).set({ read: true }).where(eq(contactMessages.id, req.params.id));
+      return res.json({ ok: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/admin/messages/:id/reply ──────── */
+  app.post("/api/admin/messages/:id/reply", requireAdmin, async (req, res) => {
+    const { replyText } = req.body;
+    if (!replyText?.trim()) return res.status(400).json({ error: "Reply text required" });
+    try {
+      const [msg] = await db.select().from(contactMessages).where(eq(contactMessages.id, req.params.id));
+      if (!msg) return res.status(404).json({ error: "Message not found" });
+
+      const sgMail = (await import("@sendgrid/mail")).default;
+      const apiKey = process.env.SENDGRID_API_KEY;
+      if (!apiKey) return res.status(500).json({ error: "SendGrid not configured" });
+      sgMail.setApiKey(apiKey);
+      const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+
+      await sgMail.send({
+        to: msg.email,
+        from: { email: fromEmail, name: "Vanessa — V Powered Brands" },
+        replyTo: { email: "Vanessa@vpoweredbrands.com", name: "Vanessa" },
+        subject: `Re: ${msg.reason || "Your message"} — V Powered Brands`,
+        html: `
+          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
+            <h2 style="color:#1a0035;margin-bottom:4px">V Powered Brands</h2>
+            <p style="color:#888;font-size:13px;margin-top:0">vpoweredbrands.com</p>
+            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+            <p style="font-size:14px;color:#333">Hi ${msg.name},</p>
+            <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${replyText}</p>
+            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+            <p style="font-size:12px;color:#aaa">Your original message: "${msg.message.substring(0, 120)}${msg.message.length > 120 ? "…" : ""}"</p>
+          </div>
+        `,
+        text: `Hi ${msg.name},\n\n${replyText}\n\n— Vanessa, V Powered Brands`,
+      });
+
+      await db.update(contactMessages)
+        .set({ replied: true, replyText, repliedAt: new Date(), read: true })
+        .where(eq(contactMessages.id, req.params.id));
+
+      return res.json({ ok: true });
+    } catch (err: any) {
+      const detail = err.response?.body ? JSON.stringify(err.response.body) : err.message;
+      console.error("[reply] SendGrid error:", detail);
+      return res.status(500).json({ error: "Failed to send reply" });
+    }
+  });
+
+  /* ── DELETE /api/admin/messages/:id ──────────── */
+  app.delete("/api/admin/messages/:id", requireAdmin, async (req, res) => {
+    try {
+      await db.delete(contactMessages).where(eq(contactMessages.id, req.params.id));
       return res.json({ ok: true });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
