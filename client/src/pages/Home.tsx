@@ -970,7 +970,7 @@ export default function Home() {
             {/* ROW 1 — Hero: founder left half + audience right half */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
-                <img src={founderSeated} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "50% 30%" }} />
+                <img src={founderSeated} alt="Founder V Powered Brands" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={{ objectPosition: "top" }} />
                 <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.2)", borderRadius: "12px" }} />
               </div>
               <div className="overflow-hidden group relative" style={{ borderRadius: "12px", height: "420px" }}>
