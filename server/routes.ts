@@ -67,6 +67,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     try {
       const { client, fromEmail } = await getSendGrid();
+      console.log(`[contact] Sending email FROM ${fromEmail} TO Vanessa@vpoweredbrands.com — subject: New Contact: ${reason || "General Inquiry"} — ${name}`);
       await client.send({
         to: "Vanessa@vpoweredbrands.com",
         from: { email: fromEmail, name: "V Powered Brands Website" },
