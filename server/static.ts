@@ -11,12 +11,15 @@ export function serveStatic(app: Express) {
   }
 
   // No-cache for favicon and preview image so browsers always fetch the latest
-  app.get(["/favicon*.png", "/preview-image.png"], (req, res, next) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Expires", "0");
-    next();
-  });
+  app.get(
+    ["/favicon.png", "/favicon-vpb.png", "/favicon-vpb-v2.png", "/preview-image.png"],
+    (_req, res, next) => {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
+      next();
+    }
+  );
 
   app.use(express.static(distPath));
 
