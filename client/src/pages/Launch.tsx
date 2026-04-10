@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 
 /* ── Fixed ticket launch date — 1 week from April 8, 2026 ── */
-const LAUNCH_DATE = new Date("2026-04-15T18:00:00-04:00"); /* April 15, 2026 · 6 PM ET */
+const LAUNCH_DATE = new Date("2026-04-11T12:00:00-04:00"); /* April 11, 2026 · 12 PM ET — 24h window */
 
 /* ── Countdown hook ── */
 function useCountdown(target: Date) {
