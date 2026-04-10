@@ -9,7 +9,7 @@ import {
   LogOut, ChevronRight, Plus, Pencil, Trash2, X, Check,
   TrendingUp, DollarSign, TicketCheck, UserCheck, BarChart2,
   Eye, MousePointerClick, ShoppingCart, Percent,
-  ScanLine, Mail, Download
+  ScanLine, Mail, Download, MessageSquare, Reply, Circle
 } from "lucide-react";
 
 /* ── helpers ── */
@@ -690,14 +690,179 @@ function WaitlistSection() {
   );
 }
 
+/* ─────────────────────────────── MESSAGES ─── */
+function MessagesSection() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<any>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [replyError, setReplyError] = useState("");
+
+  const load = () => {
+    setLoading(true);
+    fetch("/api/admin/messages")
+      .then(r => r.json())
+      .then(d => { setRows(Array.isArray(d) ? d : []); setLoading(false); });
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const open = async (msg: any) => {
+    setSelected(msg);
+    setReplyText("");
+    setReplyError("");
+    if (!msg.read) {
+      await fetch(`/api/admin/messages/${msg.id}/read`, { method: "PATCH" });
+      setRows(prev => prev.map(r => r.id === msg.id ? { ...r, read: true } : r));
+    }
+  };
+
+  const sendReply = async () => {
+    if (!replyText.trim() || !selected) return;
+    setSending(true); setReplyError("");
+    try {
+      const res = await fetch(`/api/admin/messages/${selected.id}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ replyText }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setReplyError(data.error || "Failed to send"); setSending(false); return; }
+      setRows(prev => prev.map(r => r.id === selected.id ? { ...r, replied: true, reply_text: replyText, read: true } : r));
+      setSelected((s: any) => ({ ...s, replied: true, reply_text: replyText }));
+      setReplyText("");
+    } catch {
+      setReplyError("Network error");
+    }
+    setSending(false);
+  };
+
+  const remove = async (id: string) => {
+    if (!confirm("Delete this message?")) return;
+    await fetch(`/api/admin/messages/${id}`, { method: "DELETE" });
+    if (selected?.id === id) setSelected(null);
+    load();
+  };
+
+  const unread = rows.filter(r => !r.read).length;
+
+  if (loading) return <p style={{ color: MUTED, padding: "40px" }}>Loading…</p>;
+
+  return (
+    <div style={{ display: "flex", gap: "20px", height: "calc(100vh - 180px)", minHeight: 500 }}>
+      {/* Left: message list */}
+      <div style={{ width: 320, flexShrink: 0, display: "flex", flexDirection: "column", gap: 0, overflowY: "auto", border: `1px solid ${BORDER}` }}>
+        <div style={{ padding: "14px 16px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <p style={{ fontSize: "11px", letterSpacing: "0.25em", textTransform: "uppercase", color: MUTED }}>Inbox</p>
+          {unread > 0 && <span style={{ background: PINK, color: "#fff", fontSize: "10px", borderRadius: "10px", padding: "2px 8px" }}>{unread} new</span>}
+        </div>
+        {rows.length === 0 ? (
+          <div style={{ padding: "48px 24px", textAlign: "center" }}>
+            <MessageSquare size={28} style={{ color: MUTED, marginBottom: 12 }} />
+            <p style={{ color: MUTED, fontSize: "13px" }}>No messages yet.</p>
+          </div>
+        ) : rows.map((msg: any) => (
+          <div key={msg.id} onClick={() => open(msg)} style={{
+            padding: "14px 16px", borderBottom: `1px solid ${BORDER}`, cursor: "pointer",
+            background: selected?.id === msg.id ? `${PINK}10` : !msg.read ? "rgba(255,255,255,0.03)" : "none",
+            borderLeft: selected?.id === msg.id ? `2px solid ${PINK}` : "2px solid transparent",
+            transition: "all .15s",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+              <p style={{ fontSize: "13px", color: !msg.read ? TEXT : MUTED, fontWeight: !msg.read ? 600 : 400, margin: 0 }}>{msg.name}</p>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                {msg.replied && <span style={{ fontSize: "9px", color: "#4ade80", letterSpacing: "0.15em" }}>REPLIED</span>}
+                {!msg.read && <Circle size={7} style={{ color: PINK, fill: PINK }} />}
+              </div>
+            </div>
+            <p style={{ fontSize: "11px", color: MUTED, margin: 0, marginBottom: 2 }}>{msg.email}</p>
+            <p style={{ fontSize: "11px", color: MUTED, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{msg.message?.substring(0, 55)}…</p>
+            <p style={{ fontSize: "10px", color: "rgba(255,255,255,0.25)", margin: "4px 0 0" }}>{fmtDate(msg.created_at)}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Right: message detail + reply */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", border: `1px solid ${BORDER}`, overflow: "hidden" }}>
+        {!selected ? (
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+            <MessageSquare size={36} style={{ color: MUTED }} />
+            <p style={{ color: MUTED, fontSize: "13px" }}>Select a message to read and reply</p>
+          </div>
+        ) : (
+          <>
+            {/* Header */}
+            <div style={{ padding: "20px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div>
+                <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "20px", fontWeight: 300, color: TEXT, margin: 0 }}>{selected.name}</p>
+                <p style={{ fontSize: "12px", color: MUTED, margin: "2px 0 0" }}>{selected.email}{selected.organization ? ` · ${selected.organization}` : ""}</p>
+                {selected.reason && <p style={{ fontSize: "11px", color: PINK, margin: "4px 0 0", letterSpacing: "0.1em" }}>{selected.reason}</p>}
+              </div>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <p style={{ fontSize: "11px", color: MUTED }}>{fmtDate(selected.created_at)}</p>
+                <button onClick={() => remove(selected.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(248,113,113,0.6)", padding: 4 }} title="Delete">
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            </div>
+
+            {/* Message body */}
+            <div style={{ flex: 1, overflowY: "auto", padding: "24px" }}>
+              <p style={{ fontSize: "14px", color: TEXT, lineHeight: 1.8, whiteSpace: "pre-wrap", margin: 0 }}>{selected.message}</p>
+              {selected.reply_text && (
+                <div style={{ marginTop: 24, background: `${PINK}08`, border: `1px solid ${PINK}25`, padding: "16px 20px" }}>
+                  <p style={{ fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: PINK, marginBottom: 10 }}>Your reply</p>
+                  <p style={{ fontSize: "13px", color: TEXT, lineHeight: 1.7, whiteSpace: "pre-wrap", margin: 0 }}>{selected.reply_text}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Reply box */}
+            {!selected.replied && (
+              <div style={{ padding: "16px 24px", borderTop: `1px solid ${BORDER}` }}>
+                <textarea
+                  value={replyText}
+                  onChange={e => setReplyText(e.target.value)}
+                  placeholder={`Reply to ${selected.name}…`}
+                  rows={4}
+                  style={{ ...inp(), resize: "vertical", marginBottom: 10 }}
+                />
+                {replyError && <p style={{ color: "#f87171", fontSize: "12px", marginBottom: 8 }}>{replyError}</p>}
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button onClick={sendReply} disabled={sending || !replyText.trim()} style={{
+                    display: "flex", alignItems: "center", gap: 8, padding: "10px 22px",
+                    background: sending || !replyText.trim() ? "rgba(255,78,205,0.2)" : PINK,
+                    border: "none", color: "#fff", fontSize: "11px", letterSpacing: "0.15em",
+                    textTransform: "uppercase", cursor: sending || !replyText.trim() ? "not-allowed" : "pointer",
+                  }}>
+                    <Reply size={12} /> {sending ? "Sending…" : "Send Reply"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {selected.replied && (
+              <div style={{ padding: "14px 24px", borderTop: `1px solid ${BORDER}`, display: "flex", alignItems: "center", gap: 8 }}>
+                <Check size={14} style={{ color: "#4ade80" }} />
+                <p style={{ fontSize: "12px", color: "#4ade80", margin: 0 }}>Reply sent to {selected.email}</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const NAV = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "analytics", label: "Analytics", icon: BarChart2 },
-  { id: "tickets",   label: "Tickets",   icon: Ticket },
-  { id: "users",     label: "Users",     icon: Users },
-  { id: "blog",      label: "Blog",      icon: FileText },
-  { id: "events",    label: "Events",    icon: Calendar },
-  { id: "waitlist",  label: "Waitlist",  icon: Mail },
+  { id: "dashboard", label: "Dashboard",  icon: LayoutDashboard },
+  { id: "messages",  label: "Messages",   icon: MessageSquare },
+  { id: "analytics", label: "Analytics",  icon: BarChart2 },
+  { id: "tickets",   label: "Tickets",    icon: Ticket },
+  { id: "users",     label: "Users",      icon: Users },
+  { id: "blog",      label: "Blog",       icon: FileText },
+  { id: "events",    label: "Events",     icon: Calendar },
+  { id: "waitlist",  label: "Waitlist",   icon: Mail },
 ];
 
 export default function Admin() {
@@ -793,7 +958,7 @@ export default function Admin() {
                 {NAV.find(n => n.id === section)?.label}
               </p>
               <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "28px", fontWeight: 300, color: TEXT }}>
-                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : section === "waitlist" ? "Waitlist Signups" : "Events"}
+                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : section === "waitlist" ? "Waitlist Signups" : section === "messages" ? "Contact Inbox" : "Events"}
               </h1>
             </div>
             {section === "dashboard" && stats && (
@@ -806,6 +971,7 @@ export default function Admin() {
 
           {/* Section content */}
           {section === "dashboard" && <Dashboard stats={stats} />}
+          {section === "messages"  && <MessagesSection />}
           {section === "analytics" && <AnalyticsSection />}
           {section === "tickets"   && <TicketsSection />}
           {section === "users"     && <UsersSection />}

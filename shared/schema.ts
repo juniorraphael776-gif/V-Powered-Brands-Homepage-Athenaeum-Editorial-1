@@ -114,6 +114,23 @@ export const insertWaitlistSchema = createInsertSchema(waitlist).omit({ id: true
 export type InsertWaitlist = z.infer<typeof insertWaitlistSchema>;
 export type Waitlist = typeof waitlist.$inferSelect;
 
+/* ── Contact Messages ───────────────────────────── */
+export const contactMessages = pgTable("contact_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  organization: text("organization"),
+  reason: text("reason"),
+  message: text("message").notNull(),
+  read: boolean("read").default(false).notNull(),
+  replied: boolean("replied").default(false).notNull(),
+  replyText: text("reply_text"),
+  repliedAt: timestamp("replied_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ContactMessage = typeof contactMessages.$inferSelect;
+
 /* ── Reminder Logs ─────────────────────────────── */
 export const reminderLogs = pgTable("reminder_logs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
