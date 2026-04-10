@@ -217,8 +217,34 @@ const services = [
 ];
 
 const ticketTiers = [
-  { name: "General", price: "$65", perks: ["Event Access", "Networking Session"] },
-  { name: "VIP", price: "$125", perks: ["Priority Seating", "VIP Lounge Access", "Gift Bag"], featured: true },
+  {
+    badge: "Entry",
+    name: "General Admission",
+    subtitle: "Step into the room. Make your presence known.",
+    price: "$65",
+    sectionLabel: "What's Included",
+    perks: [
+      { title: "Curated Networking Floor", desc: "Access to our main floor — where top-tier business professionals and creatives collide." },
+      { title: "Elevated Atmosphere", desc: "Premium hors d'oeuvres and a crafted welcome cocktail waiting on your arrival." },
+      { title: "Panel Access", desc: "Sit front-row to conversations that challenge, inspire, and push you further." },
+    ],
+    cta: "Claim Your Seat",
+  },
+  {
+    badge: "VIP Experience",
+    name: "The VIP Experience",
+    subtitle: "For those who don't just attend — they arrive with intention.",
+    price: "$125",
+    sectionLabel: "All GA Benefits, Plus",
+    perks: [
+      { title: "Exclusive VIP Seating", desc: "Reserved seating in a dedicated space designed for deeper, high-value conversations." },
+      { title: "Premium Drink Tickets", desc: "Two complimentary drinks from the private bar — because your experience should feel like it." },
+      { title: "Curated Introductions", desc: "Our team personally connects you with guests aligned to your goals. Not random. Intentional." },
+      { title: "Executive Gift Bag", desc: "Leave with more than memories — curated resources and premium goods from our sponsors." },
+    ],
+    cta: "Secure Your VIP Access",
+    featured: true,
+  },
 ];
 
 const testimonials = [
@@ -1002,35 +1028,43 @@ export default function Home() {
               Choose Your <span className="gold-text italic">Experience</span>
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {ticketTiers.map((tier, i) => {
               const delays = ["reveal-d1", "reveal-d2"];
               return (
               <div key={i} data-testid={`ticket-tier-${i}`}
-                className={`reveal reveal-scale ${delays[i]} rounded-sm p-8 text-center transition-all duration-500 ${tier.featured ? "pink-glow" : "card-cinematic"}`}
+                className={`reveal reveal-scale ${delays[i]} rounded-sm p-8 flex flex-col transition-all duration-500 ${tier.featured ? "pink-glow" : "card-cinematic"}`}
                 style={{
-                  border: tier.featured ? "1px solid rgba(255,78,205,0.55)" : undefined,
+                  border: tier.featured ? "1px solid rgba(255,78,205,0.55)" : "1px solid rgba(255,255,255,0.08)",
                   background: tier.featured
                     ? "linear-gradient(135deg, rgba(255,78,205,0.14), rgba(208,102,255,0.12))"
-                    : undefined
+                    : "rgba(255,255,255,0.03)"
                 }}>
-                {tier.featured && (
-                  <span className="text-[10px] tracking-[0.3em] uppercase px-2.5 py-1 rounded-sm font-bold inline-block mb-4"
-                    style={{ background: "#ff4ecd", color: "#0f0a1f" }}>Most Popular</span>
-                )}
+                <span className="text-[9px] tracking-[0.35em] uppercase px-2.5 py-1 rounded-sm font-bold inline-block mb-5 self-start"
+                  style={{ border: tier.featured ? "1px solid #ff4ecd" : "1px solid rgba(255,255,255,0.2)", color: tier.featured ? "#ff4ecd" : "rgba(255,255,255,0.45)" }}>
+                  {tier.badge}
+                </span>
                 <h3 className="serif text-2xl font-medium text-white mb-2">{tier.name}</h3>
-                <div className="mb-6"><span className="serif text-5xl font-light text-[#ff7be5]">{tier.price}</span></div>
-                <ul className="flex flex-col gap-2.5 mb-8 text-left">
+                <p className="text-sm italic mb-5" style={{ color: "rgba(255,255,255,0.45)" }}>{tier.subtitle}</p>
+                <div className="mb-6"><span className="serif font-light" style={{ fontSize: "3.5rem", color: tier.featured ? "#ffd77a" : "#ff7be5" }}>${tier.price.replace("$","")}</span></div>
+                <p className="text-[9px] tracking-[0.35em] uppercase font-semibold mb-4" style={{ color: tier.featured ? "#ff4ecd" : "rgba(255,255,255,0.3)" }}>{tier.sectionLabel}</p>
+                <ul className="flex flex-col gap-4 mb-8">
                   {tier.perks.map((perk, j) => (
-                    <li key={j} className="text-sm flex items-center gap-2.5" style={{ color: "rgba(255,255,255,0.65)" }}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#ff4ecd] flex-shrink-0" />{perk}
+                    <li key={j} className="flex items-start gap-3">
+                      <span className="mt-[3px] flex-shrink-0" style={{ color: tier.featured ? "#ffd77a" : "#ff4ecd" }}>◆</span>
+                      <div>
+                        <p className="text-[11px] tracking-[0.15em] uppercase font-bold mb-0.5" style={{ color: "rgba(255,255,255,0.85)" }}>{perk.title}</p>
+                        <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{perk.desc}</p>
+                      </div>
                     </li>
                   ))}
                 </ul>
-                <Link href="/tickets" data-testid={`ticket-reserve-${i}`}
-                  className={`w-full py-3 text-xs rounded-sm tracking-widest uppercase inline-flex items-center justify-center gap-2 ${tier.featured ? "btn-gold" : "btn-outline-gold"}`}>
-                  Reserve <Ticket size={13} />
-                </Link>
+                <div className="mt-auto">
+                  <Link href="/tickets" data-testid={`ticket-reserve-${i}`}
+                    className={`w-full py-3.5 text-[11px] rounded-sm tracking-widest uppercase inline-flex items-center justify-center gap-2 ${tier.featured ? "btn-gold" : "btn-outline-gold"}`}>
+                    {tier.cta}
+                  </Link>
+                </div>
               </div>
             );
             })}
