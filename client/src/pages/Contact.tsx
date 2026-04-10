@@ -72,7 +72,7 @@ export default function Contact() {
                 <CheckCircle2 size={48} className="text-gold mx-auto mb-4" />
                 <h3 className="serif text-2xl text-[hsl(45,30%,92%)] mb-3">Message Received!</h3>
                 <p className="text-sm text-[hsl(45,15%,58%)] leading-relaxed">
-                  Thank you, {form.name}. We'll be in touch at {form.email} within 1–2 business days. We're looking forward to connecting.
+                  Thank you, {form.name}. We'll reply to your message within 1–2 business days. We're looking forward to connecting.
                 </p>
               </div>
             ) : (
