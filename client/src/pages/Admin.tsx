@@ -9,7 +9,7 @@ import {
   LogOut, ChevronRight, Plus, Pencil, Trash2, X, Check,
   TrendingUp, DollarSign, TicketCheck, UserCheck, BarChart2,
   Eye, MousePointerClick, ShoppingCart, Percent,
-  ScanLine
+  ScanLine, Mail, Download
 } from "lucide-react";
 
 /* ── helpers ── */
@@ -607,7 +607,89 @@ function AnalyticsSection() {
   );
 }
 
-/* ─────────────────────────────── ADMIN SHELL ─── */
+/* ─────────────────────────────────── WAITLIST ─── */
+function WaitlistSection() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = () => {
+    setLoading(true);
+    fetch("/api/admin/waitlist")
+      .then(r => r.json())
+      .then(d => { setRows(Array.isArray(d) ? d : []); setLoading(false); });
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const remove = async (id: number) => {
+    if (!confirm("Remove this email from the waitlist?")) return;
+    await fetch(`/api/admin/waitlist/${id}`, { method: "DELETE" });
+    load();
+  };
+
+  const exportCsv = () => {
+    const csv = ["Email,Signed Up"].concat(rows.map(r => `${r.email},${r.created_at}`)).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "waitlist.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (loading) return <p style={{ color: MUTED, padding: "40px" }}>Loading…</p>;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <div style={{ background: PANEL, border: `1px solid ${BORDER}`, padding: "16px 24px", display: "flex", alignItems: "center", gap: 12 }}>
+            <Mail size={16} style={{ color: PINK }} />
+            <div>
+              <p style={{ fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", color: MUTED, marginBottom: 2 }}>Total Signups</p>
+              <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "28px", fontWeight: 300, color: TEXT, lineHeight: 1 }}>{rows.length}</p>
+            </div>
+          </div>
+        </div>
+        <button onClick={exportCsv} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 18px", background: `${PINK}15`, border: `1px solid ${PINK}40`, color: PINK, fontSize: "11px", letterSpacing: "0.15em", textTransform: "uppercase", cursor: "pointer" }}>
+          <Download size={13} /> Export CSV
+        </button>
+      </div>
+
+      {rows.length === 0 ? (
+        <div style={{ background: PANEL, border: `1px solid ${BORDER}`, padding: "48px", textAlign: "center" }}>
+          <Mail size={32} style={{ color: MUTED, marginBottom: 12 }} />
+          <p style={{ color: MUTED, fontSize: "13px" }}>No waitlist signups yet.</p>
+          <p style={{ color: MUTED, fontSize: "11px", marginTop: 6 }}>Emails appear here when visitors sign up at /tickets or /launch.</p>
+        </div>
+      ) : (
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "500px" }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${BORDER}` }}>
+                {["Email", "Signed Up", ""].map(h => (
+                  <th key={h} style={{ padding: "10px 14px", textAlign: "left", fontSize: "9px", letterSpacing: "0.25em", textTransform: "uppercase", color: MUTED, fontWeight: 400 }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r: any) => (
+                <tr key={r.id} style={{ borderBottom: `1px solid ${BORDER}` }}>
+                  <td style={{ padding: "12px 14px", fontSize: "13px", color: TEXT }}>{r.email}</td>
+                  <td style={{ padding: "12px 14px", fontSize: "12px", color: MUTED }}>{fmtDate(r.created_at)}</td>
+                  <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                    <button onClick={() => remove(r.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(248,113,113,0.6)", padding: 4 }} title="Remove">
+                      <Trash2 size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "analytics", label: "Analytics", icon: BarChart2 },
@@ -615,6 +697,7 @@ const NAV = [
   { id: "users",     label: "Users",     icon: Users },
   { id: "blog",      label: "Blog",      icon: FileText },
   { id: "events",    label: "Events",    icon: Calendar },
+  { id: "waitlist",  label: "Waitlist",  icon: Mail },
 ];
 
 export default function Admin() {
@@ -710,7 +793,7 @@ export default function Admin() {
                 {NAV.find(n => n.id === section)?.label}
               </p>
               <h1 style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "28px", fontWeight: 300, color: TEXT }}>
-                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : "Events"}
+                {section === "dashboard" ? "Overview" : section === "analytics" ? "Traffic & Conversions" : section === "tickets" ? "All Tickets" : section === "users" ? "Attendees" : section === "blog" ? "The Chapters" : section === "waitlist" ? "Waitlist Signups" : "Events"}
               </h1>
             </div>
             {section === "dashboard" && stats && (
@@ -728,6 +811,7 @@ export default function Admin() {
           {section === "users"     && <UsersSection />}
           {section === "blog"      && <BlogSection />}
           {section === "events"    && <EventsSection />}
+          {section === "waitlist"  && <WaitlistSection />}
         </div>
       </main>
     </div>
