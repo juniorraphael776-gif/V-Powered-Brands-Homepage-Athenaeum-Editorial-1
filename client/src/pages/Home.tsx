@@ -9,7 +9,7 @@ import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_177551443
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
 import galleryAudience from "@assets/gallery_audience_event.png";
 import eventHeroAudience from "@assets/event_hero_audience.png";
-import founderSeated from "@assets/founder_seated_white.png";
+import founderSeated from "@assets/IMG_3810_1775827387595.jpeg";
 import galleryConference from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775540901243.jpeg";
 import christellePhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.13.16_1775537887377.jpeg";
 import ninfoPhoto from "@assets/WhatsApp_Image_2026-04-07_at_00.18.09_1775537887378.jpeg";
