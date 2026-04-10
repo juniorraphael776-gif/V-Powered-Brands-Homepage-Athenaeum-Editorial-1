@@ -1007,12 +1007,6 @@ export default function Home() {
               ))}
             </div>
 
-            {/* ROW 4 — Dark audience anchor, full width */}
-            <div className="w-full overflow-hidden group relative" style={{ borderRadius: "12px", height: "220px" }}>
-              <img src={eventHeroAudience} alt="Event audience" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
-              <div className="absolute inset-0" style={{ background: "rgba(10,10,30,0.5)", borderRadius: "12px" }} />
-            </div>
-
           </div>
         </div>
       </section>
