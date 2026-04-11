@@ -697,9 +697,14 @@ function WaitlistSection() {
 
   useEffect(() => { load(); }, []);
 
-  const remove = async (id: number) => {
+  const remove = async (id: string) => {
     if (!confirm("Remove this email from the waitlist?")) return;
-    await fetch(`/api/admin/waitlist/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/waitlist/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Failed to delete entry.");
+      return;
+    }
     load();
   };
 

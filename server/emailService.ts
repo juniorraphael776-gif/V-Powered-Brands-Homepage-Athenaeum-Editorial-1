@@ -37,7 +37,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     ``,
     `Present your QR code at the door. A .ics calendar file is attached.`,
     ``,
-    `Questions? hello@vpoweredbrands.com`,
+    `Questions? ${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}`,
     ``,
     `See you May 21st,`,
     `Vanessa & the V Powered Brands team`,
@@ -126,7 +126,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
           </p>
           <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
             Questions? Reply to this email or contact us at
-            <a href="mailto:hello@vpoweredbrands.com" style="color:#7c3aed;text-decoration:none;">hello@vpoweredbrands.com</a>
+            <a href="mailto:${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}" style="color:#7c3aed;text-decoration:none;">${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}</a>
           </p>
         </td></tr>
 
@@ -183,6 +183,107 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     } else {
       console.error(`[email] Failed to send to ${user.email}:`, err.response?.body || err.message);
       throw err;
+    }
+  }
+}
+
+/* ────────────────────────────────────────────────────────────
+   Contact form auto-reply — sent to the person who submitted
+──────────────────────────────────────────────────────────── */
+export async function sendContactAutoReply(opts: {
+  name:    string;
+  email:   string;
+  reason?: string;
+}): Promise<void> {
+  const { name, email, reason } = opts;
+  const firstName  = name.split(" ")[0] || name;
+  const topicLabel = reason?.trim() ? ` regarding "${reason.trim()}"` : "";
+  const fromEmail  = process.env.FROM_EMAIL!;
+
+  const text = [
+    `Hi ${firstName},`,
+    ``,
+    `Thank you for reaching out to V Powered Brands${topicLabel}.`,
+    ``,
+    `We received your message and will get back to you within 1–2 business days.`,
+    ``,
+    `In the meantime, you can learn more about our work at vpoweredbrands.com.`,
+    ``,
+    `Warmly,`,
+    `Vanessa & the V Powered Brands team`,
+    ``,
+    `V Powered Brands · Boston, MA · vpoweredbrands.com`,
+  ].join("\n");
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>We received your message</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1a1a2e;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+    <tr><td align="center" style="padding:40px 20px;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
+
+        <tr><td style="padding-bottom:6px;">
+          <p style="margin:0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7c3aed;font-weight:600;">V Powered Brands</p>
+        </td></tr>
+        <tr><td style="padding-bottom:28px;">
+          <h1 style="margin:0;font-size:26px;font-weight:700;color:#1a1a2e;line-height:1.2;">Message received, ${firstName}!</h1>
+        </td></tr>
+
+        <tr><td style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:22px;margin-bottom:24px;">
+          <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
+            Thank you for reaching out${topicLabel}. We've received your message and will reply within <strong>1–2 business days</strong>.
+          </p>
+        </td></tr>
+
+        <tr><td style="height:24px;"></td></tr>
+
+        <tr><td>
+          <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
+            While you wait, explore our work at
+            <a href="https://vpoweredbrands.com" style="color:#7c3aed;text-decoration:none;">vpoweredbrands.com</a>.
+          </p>
+        </td></tr>
+
+        <tr><td style="height:32px;border-top:1px solid #f3f4f6;margin-top:28px;"></td></tr>
+
+        <tr><td>
+          <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.6;">
+            V Powered Brands &middot; Boston, MA<br>
+            You received this email because you submitted a contact form at vpoweredbrands.com.
+          </p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  try {
+    const { client } = getSendGridClient();
+    await client.send({
+      to:      email,
+      from:    { email: fromEmail, name: "V Powered Brands" },
+      replyTo: fromEmail,
+      subject: `We received your message — V Powered Brands`,
+      text,
+      html,
+      headers: {
+        "List-Unsubscribe": `<mailto:${fromEmail}?subject=unsubscribe>`,
+      },
+    });
+    console.log(`[email] Auto-reply sent to ${email}`);
+  } catch (err: any) {
+    if (err.message?.includes('SENDGRID_API_KEY not set')) {
+      console.log(`[email] Auto-reply skipped — SENDGRID_API_KEY not configured`);
+    } else {
+      /* Non-fatal — never throw, contact was already saved */
+      console.error(`[email] Auto-reply failed to ${email}:`, err.response?.body || err.message);
     }
   }
 }
