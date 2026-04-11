@@ -189,6 +189,7 @@ function TestFlowPanel() {
       const res  = await fetch("/api/admin/test-ticket-flow", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ email, tier, quantity: qty, firstName: fname, lastName: lname }),
       });
       const data = await res.json();
