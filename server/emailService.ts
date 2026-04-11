@@ -12,98 +12,168 @@ function getSendGridClient() {
 }
 
 export async function sendTicketConfirmation(user: User, ticket: Ticket): Promise<void> {
-  const eventDate = "Thursday, May 21, 2026 · 6:30 PM";
+  const eventDate     = "Thursday, May 21, 2026 at 6:30 PM ET";
   const eventLocation = "UMass Club — 1 Beacon Street, Boston, MA";
-  const tierName = ticket.tier;
+  const tierName      = ticket.tier;
   const quantityLabel = ticket.quantity > 1 ? `${ticket.quantity} tickets` : "1 ticket";
-  const totalLabel = `$${(ticket.totalPaid / 100).toFixed(0)}`;
-  const firstName = user.firstName || "Guest";
+  const totalLabel    = `$${(ticket.totalPaid / 100).toFixed(0)}`;
+  const firstName     = user.firstName || "Guest";
+  const walletUrl     = `https://vpoweredbrands.com/ticket?token=${ticket.qrCodeData}`;
 
-  const html = `
-    <!DOCTYPE html>
-    <html>
-    <body style="margin:0;padding:0;background:#0a061a;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#f5f0e8;">
-      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;padding:40px 20px;">
+  /* ── Plain-text version (required for inbox delivery) ── */
+  const text = [
+    `Hi ${firstName},`,
+    ``,
+    `You're registered for Powered by Purpose: The Launch!`,
+    ``,
+    `EVENT DETAILS`,
+    `Date:     ${eventDate}`,
+    `Location: ${eventLocation}`,
+    `Ticket:   ${tierName} · ${quantityLabel}`,
+    `Total:    ${totalLabel}`,
+    ``,
+    `View your ticket & QR code here:`,
+    walletUrl,
+    ``,
+    `Present your QR code at the door. A .ics calendar file is attached.`,
+    ``,
+    `Questions? hello@vpoweredbrands.com`,
+    ``,
+    `See you May 21st,`,
+    `Vanessa & the V Powered Brands team`,
+    ``,
+    `V Powered Brands · Boston, MA`,
+    `Tickets are refundable up to 14 days before the event.`,
+  ].join("\n");
+
+  /* ── HTML version ── */
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Ticket — Powered by Purpose: The Launch</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1a1a2e;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;">
+    <tr><td align="center" style="padding:40px 20px;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+
+        <!-- Header -->
+        <tr><td style="padding-bottom:8px;">
+          <p style="margin:0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7c3aed;font-weight:600;">V Powered Brands</p>
+        </td></tr>
+        <tr><td style="padding-bottom:4px;">
+          <h1 style="margin:0;font-size:28px;font-weight:700;color:#1a1a2e;line-height:1.2;">You're in, ${firstName}!</h1>
+        </td></tr>
+        <tr><td style="padding-bottom:32px;">
+          <p style="margin:0;font-size:15px;color:#6b7280;">Powered by Purpose: The Launch</p>
+        </td></tr>
+
+        <!-- Ticket details box -->
+        <tr><td style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:24px;margin-bottom:24px;">
+          <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7c3aed;font-weight:600;">Your Ticket Details</p>
+          <table cellpadding="0" cellspacing="0" style="width:100%;margin-top:12px;">
+            <tr>
+              <td style="font-size:14px;color:#374151;padding:4px 0;width:100px;">Date</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${eventDate}</td>
+            </tr>
+            <tr>
+              <td style="font-size:14px;color:#374151;padding:4px 0;">Location</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${eventLocation}</td>
+            </tr>
+            <tr>
+              <td style="font-size:14px;color:#374151;padding:4px 0;">Ticket</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${tierName} &middot; ${quantityLabel}</td>
+            </tr>
+            <tr>
+              <td style="font-size:14px;color:#374151;padding:4px 0;">Total paid</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${totalLabel}</td>
+            </tr>
+          </table>
+        </td></tr>
+
+        <!-- Spacer -->
+        <tr><td style="height:24px;"></td></tr>
+
+        <!-- View ticket button (QR in browser, not inline image) -->
+        <tr><td align="center" style="padding:24px;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+          <p style="margin:0 0 16px;font-size:13px;color:#6b7280;">Tap the button to view your QR code for entry</p>
+          <a href="${walletUrl}"
+             style="display:inline-block;padding:14px 32px;background:#7c3aed;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;border-radius:6px;letter-spacing:0.05em;">
+            View My Ticket &amp; QR Code
+          </a>
+          <p style="margin:12px 0 0;font-size:11px;color:#9ca3af;">Present your QR code at the door on May 21st</p>
+        </td></tr>
+
+        <!-- Spacer -->
+        <tr><td style="height:24px;"></td></tr>
+
+        <!-- Calendar note -->
         <tr><td>
-          <p style="font-size:9px;letter-spacing:0.5em;text-transform:uppercase;color:#ff4ecd;margin:0 0 24px;">V Powered Brands</p>
-          <h1 style="font-size:36px;font-weight:300;color:#f5f0e8;margin:0 0 8px;">You're In, ${firstName}.</h1>
-          <h2 style="font-size:16px;font-weight:400;color:rgba(255,255,255,0.5);margin:0 0 40px;">Powered by Purpose: The Launch</h2>
-
-          <table width="100%" style="background:rgba(255,78,205,0.06);border:1px solid rgba(255,78,205,0.2);padding:28px;margin-bottom:32px;">
-            <tr><td>
-              <p style="font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:#ff4ecd;margin:0 0 16px;">Your Ticket Details</p>
-              <p style="margin:0 0 8px;font-size:14px;color:rgba(255,255,255,0.75);">📅 ${eventDate}</p>
-              <p style="margin:0 0 8px;font-size:14px;color:rgba(255,255,255,0.75);">📍 ${eventLocation}</p>
-              <p style="margin:0 0 8px;font-size:14px;color:rgba(255,255,255,0.75);">🎫 ${tierName} · ${quantityLabel}</p>
-              <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.75);">💳 Total paid: ${totalLabel}</p>
-            </td></tr>
-          </table>
-
-          ${ticket.qrCode ? `
-          <table width="100%" style="text-align:center;margin-bottom:32px;">
-            <tr><td>
-              <p style="font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin:0 0 16px;">Present this QR code at the door</p>
-              <img src="cid:qrcode" alt="Your event QR code" style="width:200px;height:200px;background:#fff;padding:12px;" />
-              <p style="font-size:9px;color:rgba(255,255,255,0.25);margin:12px 0 0;font-family:monospace;letter-spacing:0.2em;">${ticket.qrCodeData}</p>
-            </td></tr>
-          </table>
-          ` : ""}
-
-          <table width="100%" style="text-align:center;margin-bottom:32px;">
-            <tr><td>
-              <a href="data:text/calendar;charset=utf8," style="display:inline-block;padding:12px 28px;background:rgba(255,78,205,0.12);border:1px solid rgba(255,78,205,0.35);color:#ff4ecd;text-decoration:none;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;">
-                📆 Add to Calendar
-              </a>
-              <p style="font-size:11px;color:rgba(255,255,255,0.3);margin:10px 0 0;">A .ics calendar file is attached to this email</p>
-            </td></tr>
-          </table>
-
-          <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.8;margin:0 0 40px;">
-            Join us for an electrifying evening of connection, inspiration, and community. This isn't just a launch party — it's the beginning of a movement.<br><br>
-            Questions? Contact us at <a href="mailto:hello@vpoweredbrands.com" style="color:#ff4ecd;text-decoration:none;">hello@vpoweredbrands.com</a>
-          </p>
-
-          <p style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(255,255,255,0.18);">
-            V Powered Brands · Boston, MA · Refundable 14 days prior to event
+          <p style="margin:0;font-size:13px;color:#6b7280;">
+            A calendar invite (.ics) is attached to this email — add it to your calendar so you don't miss it.
           </p>
         </td></tr>
+
+        <!-- Spacer -->
+        <tr><td style="height:32px;"></td></tr>
+
+        <!-- Body copy -->
+        <tr><td>
+          <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.7;">
+            Join us for an evening of connection, inspiration, and community. This isn't just a launch — it's the beginning of a movement.
+          </p>
+          <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
+            Questions? Reply to this email or contact us at
+            <a href="mailto:hello@vpoweredbrands.com" style="color:#7c3aed;text-decoration:none;">hello@vpoweredbrands.com</a>
+          </p>
+        </td></tr>
+
+        <!-- Spacer -->
+        <tr><td style="height:40px;border-top:1px solid #f3f4f6;margin-top:32px;"></td></tr>
+
+        <!-- Footer -->
+        <tr><td>
+          <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.6;">
+            V Powered Brands &middot; Boston, MA<br>
+            Tickets are refundable up to 14 days before the event.<br>
+            You received this email because you purchased a ticket at vpoweredbrands.com.
+          </p>
+        </td></tr>
+
       </table>
-    </body>
-    </html>
-  `;
+    </td></tr>
+  </table>
+</body>
+</html>`;
 
   try {
     const { client, fromEmail } = getSendGridClient();
 
     const icsContent = generateICS(ticket);
-    const icsBase64 = Buffer.from(icsContent).toString("base64");
+    const icsBase64  = Buffer.from(icsContent).toString("base64");
 
     const msg: any = {
-      to: user.email,
-      from: { email: fromEmail, name: "V Powered Brands" },
-      replyTo: process.env.SENDGRID_REPLY_TO || fromEmail,
-      subject: `You're in — Powered by Purpose: The Launch (${tierName})`,
+      to:      user.email,
+      from:    { email: fromEmail, name: "V Powered Brands" },
+      replyTo: "hello@vpoweredbrands.com",
+      subject: `You're registered — Powered by Purpose: The Launch`,
+      text,
       html,
-      attachments: [],
+      headers: {
+        "List-Unsubscribe": "<mailto:hello@vpoweredbrands.com?subject=unsubscribe>",
+        "X-Entity-Ref-ID":  ticket.id,
+      },
+      attachments: [
+        {
+          filename:    "powered-by-purpose-2026.ics",
+          content:     icsBase64,
+          type:        "text/calendar; method=PUBLISH",
+          disposition: "attachment",
+        },
+      ],
     };
-
-    if (ticket.qrCode) {
-      msg.attachments.push({
-        filename: "ticket-qr.png",
-        content: ticket.qrCode.replace(/^data:image\/png;base64,/, ""),
-        type: "image/png",
-        disposition: "inline",
-        content_id: "qrcode",
-      });
-    }
-
-    // Always attach the .ics calendar file
-    msg.attachments.push({
-      filename: "powered-by-purpose-2026.ics",
-      content: icsBase64,
-      type: "text/calendar; method=PUBLISH",
-      disposition: "attachment",
-    });
 
     await client.send(msg);
     console.log(`[email] Confirmation sent to ${user.email}`);
