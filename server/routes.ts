@@ -1,10 +1,11 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
-import { registerAdminRoutes } from "./adminRoutes";
+import { registerAdminRoutes, requireAdmin } from "./adminRoutes";
 import { generateICS } from "./calendarService";
 import { sendTicketConfirmation, sendContactAutoReply } from "./emailService";
 import { escapeHtml, escapeHref, escapeSubject, maskEmail, maskName, maskToken } from "./sanitize";
+import { contactLimiter, waitlistLimiter, checkoutLimiter, generalApiLimiter } from "./rateLimit";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { contactMessages, waitlist } from "@shared/schema";
@@ -93,8 +94,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ── Admin routes ────────────────────────────────── */
   registerAdminRoutes(app);
 
+  /* ── General API rate limit (skip Stripe webhook) ── */
+  app.use("/api", generalApiLimiter);
+
   /* ── POST /api/waitlist ─ pre-launch email capture ── */
-  app.post("/api/waitlist", async (req, res) => {
+  app.post("/api/waitlist", waitlistLimiter, async (req, res) => {
     const raw   = req.body?.email;
     const email = typeof raw === "string" ? raw.toLowerCase().trim() : "";
 
@@ -149,7 +153,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   /* ── POST /api/contact ─ contact form → DB + email to Vanessa ── */
-  app.post("/api/contact", async (req, res) => {
+  app.post("/api/contact", contactLimiter, async (req, res) => {
     const { name, email, organization, reason, message } = req.body;
 
     /* ── Validate ── */
@@ -247,8 +251,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  /* ── GET /test-email ─────────────────────────────── */
-  app.get("/test-email", async (_req, res) => {
+  /* ── GET /test-email — dev-only, admin-protected ─── */
+  app.get("/test-email", requireAdmin, async (_req, res) => {
+    if (process.env.NODE_ENV === "production") {
+      return res.status(404).json({ error: "Not found." });
+    }
     const TO = process.env.CONTACT_NOTIFICATION_EMAIL!;
     try {
       const { client, fromEmail } = await getSendGrid();
@@ -260,10 +267,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         html: "<p>Test email working</p>",
       });
       console.log(`[test-email] ✓ Sent — ${maskEmail(TO)}`);
-      return res.send("✓ Test email sent to " + TO);
+      return res.send("✓ Test email sent to " + maskEmail(TO));
     } catch (err: any) {
       console.error("[test-email] ✗ Error:", err.message);
-      return res.status(500).send("✗ Failed: " + err.message);
+      return res.status(500).json({ error: "Failed to send test email." });
     }
   });
 
@@ -302,7 +309,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   /* ── POST /api/tickets/checkout — Create Stripe Checkout Session ── */
-  app.post("/api/tickets/checkout", async (req, res) => {
+  app.post("/api/tickets/checkout", checkoutLimiter, async (req, res) => {
     const { tier, quantity = 1 } = req.body;
 
     if (!tier || !TIERS[tier]) {
