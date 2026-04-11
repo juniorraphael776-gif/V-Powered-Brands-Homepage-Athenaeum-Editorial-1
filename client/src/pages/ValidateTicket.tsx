@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { CheckCircle2, XCircle, AlertTriangle, ShieldCheck, ScanLine, Keyboard } from "lucide-react";
 
 /* ─── Types ────────────────────────────────────────── */
-type Screen = "pin" | "idle" | "scanning" | "result" | "error";
+type Screen = "pin" | "idle" | "scanning" | "result" | "error" | "permission";
 type Status  = "valid" | "used" | "invalid";
 
 interface Result {
@@ -110,12 +110,32 @@ export default function ValidateTicket() {
     }
   }, []);
 
+  /* ─── Request camera permission explicitly (iOS requires this) ── */
+  const requestCameraPermission = useCallback(async (): Promise<boolean> => {
+    if (!navigator.mediaDevices?.getUserMedia) return false;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      stream.getTracks().forEach(t => t.stop()); /* release immediately */
+      return true;
+    } catch (err: any) {
+      /* NotAllowedError = user denied; NotFoundError = no camera */
+      return false;
+    }
+  }, []);
+
   /* ─── Start scanner ───────────────────────────────── */
   const startScan = useCallback(async () => {
     if (scanner.current) return;   /* only ONE instance */
     scanned.current = false;
-    setScreen("scanning");
 
+    /* Step 1: check / request permission */
+    const hasPermission = await requestCameraPermission();
+    if (!hasPermission) {
+      setScreen("permission");
+      return;
+    }
+
+    setScreen("scanning");
     await stopScanner();
     await new Promise<void>(r => setTimeout(r, 400));   /* iOS camera release */
 
@@ -142,7 +162,7 @@ export default function ValidateTicket() {
       await stopScanner();
       setScreen("error");
     }
-  }, [validate, stopScanner]);
+  }, [validate, stopScanner, requestCameraPermission]);
 
   /* ─── PIN submit ──────────────────────────────────── */
   const submitPin = () => {
@@ -202,17 +222,50 @@ export default function ValidateTicket() {
     );
   }
 
-  /* Error */
+  /* Permission denied */
+  if (screen === "permission") return (
+    <div style={page("#0a061a")}>
+      <div style={{ width: 60, height: 60, borderRadius: "50%", background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.35)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24, fontSize: 26 }}>📷</div>
+      <p style={eyebrow("#fbbf24")}>Accès caméra requis</p>
+      <h1 style={serif(26)}>Autoriser la caméra</h1>
+
+      <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", padding: "20px 24px", maxWidth: 320, textAlign: "left", marginBottom: 28, lineHeight: 1.9 }}>
+        <p style={{ fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "#fbbf24", margin: "0 0 12px" }}>Sur iPhone / Safari</p>
+        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", margin: "0 0 6px" }}>1. Ouvre <strong style={{ color: "#f5f0e8" }}>Réglages</strong> de l'iPhone</p>
+        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", margin: "0 0 6px" }}>2. Appuie sur <strong style={{ color: "#f5f0e8" }}>Safari</strong> → <strong style={{ color: "#f5f0e8" }}>Caméra</strong></p>
+        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", margin: "0 0 6px" }}>3. Sélectionne <strong style={{ color: "#f5f0e8" }}>Autoriser</strong></p>
+        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", margin: 0 }}>4. Reviens ici et clique <strong style={{ color: "#f5f0e8" }}>Réessayer</strong></p>
+      </div>
+
+      <button onClick={startScan} data-testid="btn-scan-again"
+        style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 40px", background: "rgba(255,78,205,0.08)", border: "1px solid rgba(255,78,205,0.45)", color: "#ff4ecd", fontSize: 11, fontWeight: 600, letterSpacing: "0.45em", textTransform: "uppercase", cursor: "pointer", marginBottom: 20 }}>
+        <ScanLine size={14} /> Réessayer
+      </button>
+
+      <p style={{ fontSize: 10, color: "rgba(255,255,255,0.15)", marginBottom: 16 }}>— ou —</p>
+      <button onClick={() => { setShowManual(true); setScreen("idle"); }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.4)", fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", cursor: "pointer", padding: "10px 24px" }}>
+        <Keyboard size={11} /> Entrer le token manuellement
+      </button>
+      <CSS />
+    </div>
+  );
+
+  /* Error (hardware/other) */
   if (screen === "error") return (
     <div style={page("#0a061a")}>
       <p style={eyebrow("#f87171")}>V Powered Brands</p>
-      <h1 style={serif(28)}>Camera Unavailable</h1>
+      <h1 style={serif(28)}>Caméra indisponible</h1>
       <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)", lineHeight: 1.8, marginBottom: 28, maxWidth: 280 }}>
-        Camera not available. Please allow access.
+        Impossible d'accéder à la caméra. Utilise l'entrée manuelle ou réessaie.
       </p>
       <button onClick={startScan} data-testid="btn-scan-again"
-        style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 40px", background: "rgba(255,78,205,0.08)", border: "1px solid rgba(255,78,205,0.45)", color: "#ff4ecd", fontSize: 11, fontWeight: 600, letterSpacing: "0.45em", textTransform: "uppercase", cursor: "pointer" }}>
-        <ScanLine size={14} /> Scan Again
+        style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "16px 40px", background: "rgba(255,78,205,0.08)", border: "1px solid rgba(255,78,205,0.45)", color: "#ff4ecd", fontSize: 11, fontWeight: 600, letterSpacing: "0.45em", textTransform: "uppercase", cursor: "pointer", marginBottom: 20 }}>
+        <ScanLine size={14} /> Réessayer
+      </button>
+      <button onClick={() => { setShowManual(true); setScreen("idle"); }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.4)", fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", cursor: "pointer", padding: "10px 24px" }}>
+        <Keyboard size={11} /> Entrer le token manuellement
       </button>
       <CSS />
     </div>
