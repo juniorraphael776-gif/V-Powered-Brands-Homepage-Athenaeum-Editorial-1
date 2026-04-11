@@ -213,10 +213,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       /* ── Step 2: Send email notification (non-blocking — never blocks success) ── */
       (async () => {
+        const toEmail = process.env.TO_EMAIL;
+        if (!toEmail) {
+          console.error("[contact] TO_EMAIL env var is not set — notification email not sent");
+          return;
+        }
         try {
           const { client, fromEmail } = await getSendGrid();
           await client.send({
-            to:      process.env.ADMIN_NOTIFY_EMAIL || "juniorraphael776@gmail.com",
+            to:      toEmail,
             from:    { email: fromEmail, name: "V Powered Brands Website" },
             replyTo: { email: cleanEmail, name: cleanName },
             subject: `New Contact: ${reason?.trim() || "General Inquiry"} — ${cleanName}`,
