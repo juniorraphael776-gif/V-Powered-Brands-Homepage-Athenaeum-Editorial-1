@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
-import { sendTicketConfirmation } from "./emailService";
+import { sendTicketConfirmation, sendContactAutoReply } from "./emailService";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { contactMessages, waitlist } from "@shared/schema";
@@ -183,8 +183,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!row) throw new Error("Insert returned no row");
       console.log(`[contact] ✅ Saved — ${cleanName} <${cleanEmail}>`);
 
-      /* ── Step 2: Send email notification (non-blocking — never blocks success) ── */
+      /* ── Step 2: Send emails (non-blocking — never blocks success) ── */
       (async () => {
+        /* Auto-reply to the sender */
+        try {
+          await sendContactAutoReply({ name: cleanName, email: cleanEmail, reason: reason?.trim() || undefined });
+        } catch { /* logged inside sendContactAutoReply */ }
+
+        /* Notification to Vanessa */
         const toEmail = process.env.CONTACT_NOTIFICATION_EMAIL;
         if (!toEmail) {
           console.error("[contact] CONTACT_NOTIFICATION_EMAIL env var is not set — notification email not sent");

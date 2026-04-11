@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { sql, eq, desc } from "drizzle-orm";
-import { adminUsers, users, tickets, blogPosts, events, contactMessages } from "@shared/schema";
+import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "@shared/schema";
 
 /* ── Auth middleware ─────────────────────────────── */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -384,10 +384,18 @@ export function registerAdminRoutes(app: Express) {
 
   /* ── DELETE /api/admin/waitlist/:id ───────────── */
   app.delete("/api/admin/waitlist/:id", requireAdmin, async (req, res) => {
+    const { id } = req.params;
+    if (!id || typeof id !== "string" || id.trim() === "") {
+      return res.status(400).json({ error: "Invalid ID." });
+    }
     try {
-      await db.execute(sql`DELETE FROM waitlist WHERE id = ${Number(req.params.id)}`);
+      const result = await db.delete(waitlist).where(eq(waitlist.id, id)).returning();
+      if (result.length === 0) {
+        return res.status(404).json({ error: "Waitlist entry not found." });
+      }
       return res.json({ ok: true });
     } catch (err: any) {
+      console.error("[admin] waitlist delete error:", err.message);
       return res.status(500).json({ error: err.message });
     }
   });
