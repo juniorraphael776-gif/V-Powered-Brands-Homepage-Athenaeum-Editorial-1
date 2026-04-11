@@ -464,6 +464,100 @@ export function registerAdminRoutes(app: Express) {
     }
   });
 
+  /* ── POST /api/admin/test-ticket-flow ─────────── */
+  /* Simulates the full post-payment workflow: creates ticket + sends email */
+  app.post("/api/admin/test-ticket-flow", requireAdmin, async (req, res) => {
+    const { email, tier = "VIP", quantity = 1, firstName = "Test", lastName = "Attendee" } = req.body;
+    if (!email) return res.status(400).json({ error: "email required" });
+    if (!["General", "VIP"].includes(tier)) return res.status(400).json({ error: "Invalid tier" });
+
+    try {
+      const QRCode  = (await import("qrcode")).default;
+      const crypto  = await import("crypto");
+      const { storage } = await import("./storage");
+
+      const PRICES: Record<string, number> = { General: 6500, VIP: 12500 };
+      const totalPaid = PRICES[tier] * quantity;
+
+      /* Find or create user */
+      let user = await storage.getUserByEmail(email);
+      if (!user) {
+        user = await storage.createUser({ email, firstName, lastName });
+      }
+
+      /* Generate QR */
+      const token      = crypto.randomUUID();
+      const walletUrl  = `https://vpoweredbrands.com/ticket?token=${token}`;
+      const qrDataUrl  = await QRCode.toDataURL(walletUrl, { width: 400, margin: 2 });
+
+      /* Create ticket */
+      const fakeSessionId = `test_${Date.now()}`;
+      const ticket = await storage.createTicket({
+        userId:               user.id,
+        tier,
+        quantity,
+        totalPaid,
+        stripeSessionId:      fakeSessionId,
+        stripePaymentIntentId: null,
+        qrCode:               qrDataUrl,
+        qrCodeData:           token,
+        status:               "paid",
+        organization:         null,
+        emailSent:            false,
+      });
+
+      /* Send email */
+      let emailSent = false;
+      try {
+        const sgMail = (await import("@sendgrid/mail")).default;
+        const apiKey = process.env.SENDGRID_API_KEY;
+        if (apiKey) {
+          sgMail.setApiKey(apiKey);
+          const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+          await sgMail.send({
+            to: email,
+            from: { email: fromEmail, name: "V Powered Brands" },
+            subject: `[TEST] Your Ticket — Powered by Purpose: The Launch 🎟`,
+            html: `
+              <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#0a061a;color:#f5f0e8;border-radius:8px">
+                <p style="background:#fbbf24;color:#000;padding:8px 16px;font-size:12px;font-weight:700;margin:0 0 24px">🧪 TEST EMAIL — Simulated post-payment workflow</p>
+                <h1 style="font-family:Georgia,serif;font-weight:300;font-size:32px;color:#ff4ecd;margin-bottom:4px">You're In.</h1>
+                <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:0">Powered by Purpose: The Launch</p>
+                <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
+                <p style="font-size:15px">Hi ${firstName},</p>
+                <p style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.7">Your <strong style="color:#ff4ecd">${tier}</strong> ticket is confirmed. We can't wait to see you.</p>
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,78,205,0.2);padding:20px;border-radius:4px;margin:24px 0">
+                  <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5)">📅 Thursday, May 21, 2026 · 6:30 PM ET</p>
+                  <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">📍 UMass Club — 1 Beacon Street, Boston, MA</p>
+                  <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">🎟 ${quantity}× ${tier} — $${(totalPaid / 100).toFixed(0)} total</p>
+                </div>
+                <p style="font-size:13px;color:rgba(255,255,255,0.5)">Show this QR code at the door:</p>
+                <div style="text-align:center;margin:24px 0">
+                  <img src="${qrDataUrl}" alt="QR Code" style="width:200px;height:200px;"/>
+                </div>
+                <p style="font-size:12px;color:rgba(255,255,255,0.3)">Ticket wallet: <a href="${walletUrl}" style="color:#ff4ecd">${walletUrl}</a></p>
+              </div>
+            `,
+          });
+          emailSent = true;
+        }
+      } catch (emailErr: any) {
+        console.error("[test-flow] Email error:", emailErr.message);
+      }
+
+      return res.json({
+        ok: true,
+        ticketId:   ticket.id,
+        token,
+        walletUrl,
+        emailSent,
+        message:    `Test ticket created for ${email}. Check your inbox.`,
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
   /* ── GET /api/admin/reminders/logs ────────────── */
   app.get("/api/admin/reminders/logs", requireAdmin, async (req, res) => {
     try {
