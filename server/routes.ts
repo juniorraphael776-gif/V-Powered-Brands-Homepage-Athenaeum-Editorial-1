@@ -288,6 +288,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           },
           quantity,
         }],
+        payment_method_types: ["card"],
         metadata:     { tier, quantity: String(quantity) },
         success_url:  `${origin}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:   `${origin}/tickets`,
