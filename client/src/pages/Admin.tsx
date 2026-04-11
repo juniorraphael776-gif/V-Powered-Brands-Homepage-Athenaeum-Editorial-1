@@ -173,6 +173,80 @@ function Dashboard({ stats }: { stats: any }) {
 }
 
 /* ─────────────────────────────────── TICKETS ─── */
+function TestFlowPanel() {
+  const [email,    setEmail]    = useState("");
+  const [tier,     setTier]     = useState("VIP");
+  const [qty,      setQty]      = useState(1);
+  const [fname,    setFname]    = useState("Junior");
+  const [lname,    setLname]    = useState("Test");
+  const [running,  setRunning]  = useState(false);
+  const [result,   setResult]   = useState<any>(null);
+
+  const run = async () => {
+    if (!email) return;
+    setRunning(true); setResult(null);
+    try {
+      const res  = await fetch("/api/admin/test-ticket-flow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, tier, quantity: qty, firstName: fname, lastName: lname }),
+      });
+      const data = await res.json();
+      setResult({ ok: res.ok, ...data });
+    } catch (e: any) {
+      setResult({ ok: false, error: e.message });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <div style={{ background: "rgba(251,191,36,0.05)", border: "1px solid rgba(251,191,36,0.25)", padding: "20px 24px", marginBottom: 28 }}>
+      <p style={{ fontSize: 10, letterSpacing: "0.3em", textTransform: "uppercase", color: "#fbbf24", marginBottom: 12 }}>
+        🧪 Test du workflow post-paiement
+      </p>
+      <p style={{ fontSize: 12, color: MUTED, marginBottom: 16, lineHeight: 1.6 }}>
+        Simule un paiement Stripe réussi : crée un ticket en DB, génère un QR code et envoie un vrai email de confirmation.
+      </p>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+        <input placeholder="Email destinataire" value={email} onChange={e => setEmail(e.target.value)}
+          style={{ flex: "2 1 200px", padding: "9px 12px", background: "rgba(255,255,255,0.04)", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+        <input placeholder="Prénom" value={fname} onChange={e => setFname(e.target.value)}
+          style={{ flex: "1 1 100px", padding: "9px 12px", background: "rgba(255,255,255,0.04)", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+        <input placeholder="Nom" value={lname} onChange={e => setLname(e.target.value)}
+          style={{ flex: "1 1 100px", padding: "9px 12px", background: "rgba(255,255,255,0.04)", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }} />
+        <select value={tier} onChange={e => setTier(e.target.value)}
+          style={{ padding: "9px 12px", background: "#1a1030", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }}>
+          <option value="General">General ($65)</option>
+          <option value="VIP">VIP ($125)</option>
+        </select>
+        <select value={qty} onChange={e => setQty(Number(e.target.value))}
+          style={{ padding: "9px 12px", background: "#1a1030", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12 }}>
+          {[1,2,3,4].map(n => <option key={n} value={n}>×{n}</option>)}
+        </select>
+        <button onClick={run} disabled={running || !email}
+          style={{ padding: "9px 20px", background: running ? "rgba(251,191,36,0.15)" : "#fbbf24", border: "none", color: "#000", fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", cursor: running ? "not-allowed" : "pointer" }}>
+          {running ? "Envoi…" : "Lancer le test"}
+        </button>
+      </div>
+      {result && (
+        <div style={{ padding: "12px 16px", background: result.ok ? "rgba(34,197,94,0.08)" : "rgba(239,68,68,0.08)", border: `1px solid ${result.ok ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}`, fontSize: 12 }}>
+          {result.ok ? (
+            <>
+              <p style={{ color: "#22c55e", margin: "0 0 6px", fontWeight: 700 }}>✅ Succès</p>
+              <p style={{ color: MUTED, margin: "0 0 4px" }}>Email envoyé : {result.emailSent ? "✅ oui" : "❌ non (SENDGRID_API_KEY manquant?)"}</p>
+              <p style={{ color: MUTED, margin: "0 0 4px" }}>Ticket ID : <code style={{ color: TEXT }}>{result.ticketId}</code></p>
+              <p style={{ color: MUTED, margin: 0 }}>Wallet : <a href={result.walletUrl} target="_blank" rel="noreferrer" style={{ color: PINK }}>{result.walletUrl}</a></p>
+            </>
+          ) : (
+            <p style={{ color: "#f87171", margin: 0 }}>❌ Erreur : {result.error || result.message}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TicketsSection() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [filter, setFilter] = useState("all");
@@ -191,6 +265,7 @@ function TicketsSection() {
 
   return (
     <div>
+      <TestFlowPanel />
       <div style={{ display: "flex", gap: "8px", marginBottom: "24px", flexWrap: "wrap" }}>
         {["all", "paid", "used", "pending", "cancelled"].map(f => (
           <button key={f} onClick={() => setFilter(f)} style={{
