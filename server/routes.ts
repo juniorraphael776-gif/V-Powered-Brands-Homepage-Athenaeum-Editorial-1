@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
 import { sendTicketConfirmation, sendContactAutoReply } from "./emailService";
+import { escapeHtml, escapeHref, escapeSubject } from "./sanitize";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { contactMessages, waitlist } from "@shared/schema";
@@ -196,28 +197,37 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           console.error("[contact] CONTACT_NOTIFICATION_EMAIL env var is not set — notification email not sent");
           return;
         }
+
+        /* Escape all user-supplied values before inserting into HTML */
+        const safeName  = escapeHtml(cleanName);
+        const safeEmail = escapeHtml(cleanEmail);
+        const safeOrg   = organization?.trim() ? escapeHtml(organization.trim()) : "";
+        const safeReason = reason?.trim() ? escapeHtml(reason.trim()) : "";
+        const safeMsg   = escapeHtml(cleanMsg);
+        const safeSubject = escapeSubject(`New Contact: ${reason?.trim() || "General Inquiry"} — ${cleanName}`);
+
         try {
           const { client, fromEmail } = await getSendGrid();
           await client.send({
             to:      toEmail,
             from:    { email: fromEmail, name: "V Powered Brands Website" },
             replyTo: { email: cleanEmail, name: cleanName },
-            subject: `New Contact: ${reason?.trim() || "General Inquiry"} — ${cleanName}`,
+            subject: safeSubject,
             html: `
               <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
                 <h2 style="color:#1a0035;margin-bottom:4px">New message from your website</h2>
                 <p style="color:#888;font-size:13px;margin-top:0">via vpoweredbrands.com/contact</p>
                 <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
                 <table style="width:100%;font-size:14px;color:#333">
-                  <tr><td style="padding:6px 0;font-weight:bold;width:130px">Name</td><td>${cleanName}</td></tr>
-                  <tr><td style="padding:6px 0;font-weight:bold">Email</td><td><a href="mailto:${cleanEmail}" style="color:#7c3aed">${cleanEmail}</a></td></tr>
-                  ${organization?.trim() ? `<tr><td style="padding:6px 0;font-weight:bold">Organization</td><td>${organization.trim()}</td></tr>` : ""}
-                  ${reason?.trim() ? `<tr><td style="padding:6px 0;font-weight:bold">Topic</td><td>${reason.trim()}</td></tr>` : ""}
+                  <tr><td style="padding:6px 0;font-weight:bold;width:130px">Name</td><td>${safeName}</td></tr>
+                  <tr><td style="padding:6px 0;font-weight:bold">Email</td><td><a href="mailto:${escapeHref(cleanEmail)}" style="color:#7c3aed">${safeEmail}</a></td></tr>
+                  ${safeOrg ? `<tr><td style="padding:6px 0;font-weight:bold">Organization</td><td>${safeOrg}</td></tr>` : ""}
+                  ${safeReason ? `<tr><td style="padding:6px 0;font-weight:bold">Topic</td><td>${safeReason}</td></tr>` : ""}
                 </table>
                 <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-                <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${cleanMsg}</p>
+                <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${safeMsg}</p>
                 <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-                <p style="font-size:12px;color:#aaa">Reply to respond directly to ${cleanName}.</p>
+                <p style="font-size:12px;color:#aaa">Reply to respond directly to ${safeName}.</p>
               </div>
             `,
             text: `From: ${cleanName} (${cleanEmail})\nOrg: ${organization?.trim() || "N/A"}\nTopic: ${reason?.trim() || "N/A"}\n\n${cleanMsg}`,
