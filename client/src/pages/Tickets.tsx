@@ -1,8 +1,8 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
-import { useLocation } from "wouter";
-import { MapPin, Clock, Calendar, ArrowRight, Users } from "lucide-react";
+import { useState } from "react";
+import { MapPin, Clock, Calendar, Users, Check, ArrowRight, Loader2, Star } from "lucide-react";
 import { trackEvent } from "@/hooks/useAnalytics";
 
 const EVENT = {
@@ -10,23 +10,195 @@ const EVENT = {
   date: "Thursday, May 21, 2026",
   time: "6:30 PM — Doors open, networking begins",
   location: "UMass Club — 1 Beacon Street, Boston, MA",
-  description:
-    "Join us for the official launch of V Powered Brands — an electrifying evening of connection, inspiration, and community in the heart of Boston. This isn't just a launch party. It's the beginning of a movement dedicated to economic empowerment, sustainable communities, and purpose-driven leadership.",
-  stats: [
-    { value: "100+", label: "Guests Expected" },
-    { value: "5",    label: "Visionary Leaders" },
-    { value: "1",    label: "Night. One Movement." },
-  ],
 };
 
-export default function Tickets() {
-  const [, navigate] = useLocation();
+const TIERS = [
+  {
+    id: "General",
+    name: "General Admission",
+    price: 65,
+    badge: null,
+    perks: [
+      "Full event access",
+      "Networking reception",
+      "Keynote & panel sessions",
+      "Light refreshments",
+      "Digital event program",
+    ],
+    cta: "Claim Your Seat",
+    highlighted: false,
+  },
+  {
+    id: "VIP",
+    name: "VIP — Exclusive Access",
+    price: 125,
+    badge: "Most Popular",
+    perks: [
+      "Everything in General",
+      "Priority seating (front section)",
+      "VIP pre-event cocktail hour",
+      "Meet & greet with speakers",
+      "Exclusive gift bag",
+      "Photo opportunity with Vanessa",
+    ],
+    cta: "Secure Your VIP Access",
+    highlighted: true,
+  },
+];
 
-  const handleCTA = () => {
-    trackEvent("tickets_cta_click", { page: "/tickets" });
-    navigate("/launch");
+function TierCard({ tier }: { tier: typeof TIERS[0] }) {
+  const [qty, setQty]       = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]   = useState("");
+
+  const checkout = async () => {
+    setLoading(true);
+    setError("");
+    trackEvent("checkout_start", { tier: tier.id, quantity: qty });
+    try {
+      const res  = await fetch("/api/tickets/checkout", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ tier: tier.id, quantity: qty }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Something went wrong."); setLoading(false); return; }
+      window.location.href = data.url;
+    } catch {
+      setError("Network error — please try again.");
+      setLoading(false);
+    }
   };
 
+  const pink   = "#ff4ecd";
+  const violet = "#d066ff";
+  const border = tier.highlighted
+    ? "1px solid rgba(255,78,205,0.45)"
+    : "1px solid rgba(255,255,255,0.08)";
+
+  return (
+    <div
+      data-testid={`ticket-card-${tier.id.toLowerCase()}`}
+      style={{
+        background:    tier.highlighted ? "rgba(255,78,205,0.05)" : "rgba(255,255,255,0.02)",
+        border,
+        padding:       "36px 32px",
+        display:       "flex",
+        flexDirection: "column",
+        gap:           "24px",
+        position:      "relative",
+        flex:          "1 1 300px",
+        maxWidth:      "460px",
+        boxShadow:     tier.highlighted ? "0 0 60px rgba(255,78,205,0.08)" : "none",
+        transition:    "transform .2s",
+      }}
+    >
+      {tier.badge && (
+        <div style={{
+          position:    "absolute",
+          top:         "-14px",
+          left:        "50%",
+          transform:   "translateX(-50%)",
+          background:  `linear-gradient(90deg,${pink},${violet})`,
+          padding:     "4px 20px",
+          fontSize:    10,
+          letterSpacing: "0.3em",
+          textTransform: "uppercase",
+          color:       "#fff",
+          fontWeight:  700,
+          whiteSpace:  "nowrap",
+        }}>
+          <Star size={9} style={{ marginRight: 6, display: "inline", verticalAlign: "middle" }} />
+          {tier.badge}
+        </div>
+      )}
+
+      <div>
+        <p style={{ fontSize: 10, letterSpacing: "0.35em", textTransform: "uppercase", color: pink, marginBottom: 8 }}>
+          {tier.name}
+        </p>
+        <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: "clamp(40px,6vw,56px)", fontWeight: 300, color: "#f5f0e8", lineHeight: 1, margin: 0 }}>
+          ${tier.price}
+        </p>
+        <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginTop: 4 }}>per ticket · USD</p>
+      </div>
+
+      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+        {tier.perks.map(p => (
+          <li key={p} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13, color: "rgba(255,255,255,0.65)", lineHeight: 1.5 }}>
+            <Check size={13} style={{ color: tier.highlighted ? pink : "rgba(255,255,255,0.3)", flexShrink: 0, marginTop: 2 }} />
+            {p}
+          </li>
+        ))}
+      </ul>
+
+      {/* Quantity selector */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <p style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", margin: 0 }}>Qty</p>
+        {[1, 2, 3, 4].map(n => (
+          <button
+            key={n}
+            data-testid={`qty-${tier.id.toLowerCase()}-${n}`}
+            onClick={() => setQty(n)}
+            style={{
+              width: 34, height: 34,
+              background:  qty === n ? (tier.highlighted ? pink : "rgba(255,255,255,0.12)") : "rgba(255,255,255,0.04)",
+              border:      qty === n ? `1px solid ${tier.highlighted ? pink : "rgba(255,255,255,0.3)"}` : "1px solid rgba(255,255,255,0.07)",
+              color:       qty === n ? "#fff" : "rgba(255,255,255,0.4)",
+              fontSize:    13,
+              fontWeight:  qty === n ? 700 : 400,
+              cursor:      "pointer",
+              transition:  "all .15s",
+            }}
+          >{n}</button>
+        ))}
+      </div>
+
+      {error && (
+        <p style={{ fontSize: 12, color: "#f87171", margin: 0 }}>{error}</p>
+      )}
+
+      <button
+        data-testid={`btn-checkout-${tier.id.toLowerCase()}`}
+        onClick={checkout}
+        disabled={loading}
+        style={{
+          display:         "flex",
+          alignItems:      "center",
+          justifyContent:  "center",
+          gap:             10,
+          padding:         "16px 28px",
+          background:      loading
+            ? "rgba(255,78,205,0.2)"
+            : tier.highlighted
+              ? `linear-gradient(135deg,${pink},${violet})`
+              : "rgba(255,255,255,0.06)",
+          border:          tier.highlighted ? "none" : "1px solid rgba(255,255,255,0.15)",
+          color:           "#fff",
+          fontSize:        11,
+          letterSpacing:   "0.3em",
+          textTransform:   "uppercase",
+          fontWeight:      700,
+          cursor:          loading ? "not-allowed" : "pointer",
+          transition:      "all .2s",
+          width:           "100%",
+        }}
+      >
+        {loading ? (
+          <><Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> Processing…</>
+        ) : (
+          <>{tier.cta} <ArrowRight size={13} /></>
+        )}
+      </button>
+
+      <p style={{ fontSize: 10, color: "rgba(255,255,255,0.2)", textAlign: "center", margin: 0 }}>
+        Secure checkout · Powered by Stripe
+      </p>
+    </div>
+  );
+}
+
+export default function Tickets() {
   return (
     <div style={{ minHeight: "100vh", background: "#0a061a", color: "#fff", fontFamily: "'Inter', sans-serif" }}>
       <Navigation />
@@ -34,63 +206,42 @@ export default function Tickets() {
 
       {/* ── Hero ── */}
       <section style={{
-        paddingTop: "clamp(100px,16vw,160px)",
-        paddingBottom: "clamp(60px,10vw,100px)",
-        textAlign: "center",
-        padding: "clamp(100px,16vw,160px) clamp(20px,6vw,80px) clamp(60px,10vw,100px)",
+        paddingTop:    "clamp(120px,16vw,180px)",
+        paddingBottom: "clamp(40px,6vw,60px)",
+        padding:       "clamp(120px,16vw,180px) clamp(20px,6vw,80px) clamp(40px,6vw,60px)",
+        textAlign:     "center",
       }}>
-        <p style={{
-          fontSize: 11, letterSpacing: "0.4em", color: "rgba(255,78,205,0.7)",
-          textTransform: "uppercase", marginBottom: 24,
-        }}>
-          The Event
+        <p style={{ fontSize: 10, letterSpacing: "0.5em", color: "rgba(255,78,205,0.7)", textTransform: "uppercase", marginBottom: 20 }}>
+          Tickets
         </p>
-
         <h1 style={{
-          fontSize: "clamp(32px,6vw,72px)",
-          fontWeight: 800,
-          lineHeight: 1.1,
-          marginBottom: 20,
-          background: "linear-gradient(135deg, #fff 30%, #ff4ecd 70%, #d066ff 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
+          fontSize:               "clamp(32px,6vw,72px)",
+          fontWeight:             800,
+          lineHeight:             1.05,
+          marginBottom:           16,
+          background:             "linear-gradient(135deg,#fff 30%,#ff4ecd 70%,#d066ff 100%)",
+          WebkitBackgroundClip:   "text",
+          WebkitTextFillColor:    "transparent",
+          backgroundClip:         "text",
         }}>
           {EVENT.name}
         </h1>
 
-        <p style={{
-          fontSize: "clamp(14px,2vw,18px)",
-          color: "rgba(255,255,255,0.5)",
-          maxWidth: 600,
-          margin: "0 auto 48px",
-          lineHeight: 1.7,
-        }}>
-          {EVENT.description}
-        </p>
-
-        {/* ── Event details ── */}
-        <div style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 20,
-          justifyContent: "center",
-          marginBottom: 56,
-        }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, justifyContent: "center", marginBottom: 56 }}>
           {[
-            { icon: <Calendar size={16} />, text: EVENT.date },
-            { icon: <Clock size={16} />,    text: EVENT.time },
-            { icon: <MapPin size={16} />,   text: EVENT.location },
-            { icon: <Users size={16} />,    text: "100+ guests expected" },
+            { icon: <Calendar size={14} />, text: EVENT.date },
+            { icon: <Clock    size={14} />, text: "6:30 PM ET — Doors open" },
+            { icon: <MapPin   size={14} />, text: EVENT.location },
+            { icon: <Users    size={14} />, text: "100+ guests expected" },
           ].map(({ icon, text }) => (
             <div key={text} style={{
               display: "flex", alignItems: "center", gap: 8,
-              padding: "10px 20px",
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,78,205,0.12)",
+              padding: "9px 18px",
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,78,205,0.1)",
               borderRadius: 100,
-              fontSize: 13,
-              color: "rgba(255,255,255,0.6)",
+              fontSize: 12.5,
+              color: "rgba(255,255,255,0.55)",
             }}>
               <span style={{ color: "#ff4ecd" }}>{icon}</span>
               {text}
@@ -98,62 +249,28 @@ export default function Tickets() {
           ))}
         </div>
 
-        {/* ── Stats ── */}
+        {/* ── Tier cards ── */}
         <div style={{
-          display: "flex", gap: 40, justifyContent: "center", flexWrap: "wrap",
-          marginBottom: 64,
+          display:         "flex",
+          gap:             24,
+          justifyContent:  "center",
+          alignItems:      "flex-start",
+          flexWrap:        "wrap",
+          maxWidth:        980,
+          margin:          "0 auto",
+          paddingTop:      8,
         }}>
-          {EVENT.stats.map(({ value, label }) => (
-            <div key={label} style={{ textAlign: "center" }}>
-              <div style={{
-                fontSize: "clamp(28px,5vw,48px)", fontWeight: 800,
-                background: "linear-gradient(135deg, #ff4ecd, #d066ff)",
-                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}>{value}</div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", letterSpacing: "0.15em", textTransform: "uppercase" }}>{label}</div>
-            </div>
-          ))}
+          {TIERS.map(tier => <TierCard key={tier.id} tier={tier} />)}
         </div>
 
-        {/* ── CTA ── */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-          <button
-            data-testid="tickets-cta"
-            onClick={handleCTA}
-            style={{
-              padding: "18px 48px",
-              background: "linear-gradient(135deg, rgba(255,78,205,0.85), rgba(208,102,255,0.85))",
-              border: "none",
-              color: "#fff",
-              fontSize: 12,
-              letterSpacing: "0.3em",
-              textTransform: "uppercase",
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              transition: "transform 0.2s ease, box-shadow 0.2s ease",
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 12px 40px rgba(255,78,205,0.35)";
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = "none";
-            }}
-          >
-            Get Notified When Tickets Open <ArrowRight size={16} />
-          </button>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.2)", letterSpacing: "0.2em" }}>
-            Tickets launching soon — join the waitlist
-          </p>
-        </div>
+        {/* Secure badge */}
+        <p style={{ fontSize: 11, color: "rgba(255,255,255,0.2)", marginTop: 32, letterSpacing: "0.1em" }}>
+          🔒 All transactions secured by Stripe · No data stored on our end
+        </p>
       </section>
 
       <Footer />
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
