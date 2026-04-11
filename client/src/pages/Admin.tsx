@@ -949,7 +949,7 @@ export default function Admin() {
 
   /* Check auth on mount */
   useEffect(() => {
-    fetch("/api/admin/me")
+    fetch("/api/admin/me", { credentials: "include" })
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(d => { setUsername(d.username); setAuthChecked(true); })
       .catch(() => navigate("/admin/login"));
