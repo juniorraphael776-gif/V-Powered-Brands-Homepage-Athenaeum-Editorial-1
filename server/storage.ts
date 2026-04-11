@@ -16,6 +16,7 @@ export interface IStorage {
   createTicket(data: InsertTicket): Promise<Ticket>;
   updateTicketPayment(ticketId: string, data: Partial<Ticket>): Promise<Ticket>;
   checkInTicket(ticketId: string): Promise<Ticket>;
+  markEmailSent(ticketId: string): Promise<void>;
   getUserTickets(userId: string): Promise<Ticket[]>;
 
   /* Stripe (read from stripe schema) */
@@ -82,6 +83,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(tickets.id, ticketId))
       .returning();
     return ticket;
+  }
+
+  async markEmailSent(ticketId: string): Promise<void> {
+    await db.update(tickets).set({ emailSent: true }).where(eq(tickets.id, ticketId));
   }
 
   async updateTicketPayment(ticketId: string, data: Partial<Ticket>): Promise<Ticket> {

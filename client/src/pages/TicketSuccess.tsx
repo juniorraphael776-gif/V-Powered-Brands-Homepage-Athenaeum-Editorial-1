@@ -28,17 +28,34 @@ function useSessionId(): string | null {
 }
 
 export default function TicketSuccess() {
+  const [, navigate] = useLocation();
   const sessionId = useSessionId();
 
-  const { data, isLoading, isError } = useQuery<TicketData>({
+  /* Guard — no session_id means someone landed here directly */
+  if (!sessionId || !sessionId.startsWith("cs_")) {
+    navigate("/tickets");
+    return null;
+  }
+
+  const { data, isLoading, isError, error, failureCount } = useQuery<TicketData>({
     queryKey: ["/api/tickets/session", sessionId],
     queryFn: async () => {
       const res = await fetch(`/api/tickets/session/${sessionId}`);
-      if (!res.ok) throw new Error("Failed to load ticket");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        /* 402 = payment not completed — don't retry */
+        if (res.status === 402 || res.status === 400) {
+          navigate("/tickets");
+          return Promise.reject(new Error(body.error || "Payment not completed"));
+        }
+        throw new Error(body.error || "Failed to load ticket");
+      }
       return res.json();
     },
     enabled: !!sessionId,
     staleTime: Infinity,
+    retry: 4,
+    retryDelay: (attempt) => Math.min(1500 * (attempt + 1), 6000),
   });
 
   return (
@@ -65,7 +82,7 @@ export default function TicketSuccess() {
               animation: "spin 1s linear infinite",
             }} />
             <p style={{ fontSize: "11px", letterSpacing: "0.4em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)" }}>
-              Generating your ticket...
+              {failureCount > 0 ? `Confirming payment… (${failureCount}/4)` : "Generating your ticket..."}
             </p>
           </div>
         )}

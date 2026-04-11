@@ -3,6 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
+import { sendTicketConfirmation } from "./emailService";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { contactMessages, waitlist } from "@shared/schema";
@@ -49,7 +50,7 @@ async function fulfillCheckout(session: Stripe.Checkout.Session) {
   const qrDataUrl  = await QRCode.toDataURL(walletUrl, { width: 400, margin: 2 });
 
   /* Create ticket */
-  await storage.createTicket({
+  const ticket = await storage.createTicket({
     userId:               user.id,
     tier,
     quantity:             qty,
@@ -63,45 +64,16 @@ async function fulfillCheckout(session: Stripe.Checkout.Session) {
     emailSent:            false,
   });
 
-  /* Send confirmation email */
-  try {
-    const sgMail = (await import("@sendgrid/mail")).default;
-    const apiKey = process.env.SENDGRID_API_KEY;
-    if (apiKey) {
-      sgMail.setApiKey(apiKey);
-      const fromEmail = process.env.FROM_EMAIL!;
-      await sgMail.send({
-        to: email,
-        from: { email: fromEmail, name: "V Powered Brands" },
-        subject: `Your Ticket — Powered by Purpose: The Launch 🎟`,
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#0a061a;color:#f5f0e8;border-radius:8px">
-            <h1 style="font-family:Georgia,serif;font-weight:300;font-size:32px;color:#ff4ecd;margin-bottom:4px">You're In.</h1>
-            <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:0">Powered by Purpose: The Launch</p>
-            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
-            <p style="font-size:15px">Hi ${firstName || "there"},</p>
-            <p style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.7">Your <strong style="color:#ff4ecd">${tier}</strong> ticket has been confirmed. We can't wait to see you.</p>
-            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,78,205,0.2);padding:20px;border-radius:4px;margin:24px 0">
-              <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5)">📅 Thursday, May 21, 2026 · 6:30 PM ET</p>
-              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">📍 UMass Club — 1 Beacon Street, Boston, MA</p>
-              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">🎟 ${qty}× ${tier} — $${(totalPaid / 100).toFixed(0)} total</p>
-            </div>
-            <p style="font-size:13px;color:rgba(255,255,255,0.5)">Your QR code is below. Present it at the door.</p>
-            <div style="text-align:center;margin:24px 0">
-              <img src="${qrDataUrl}" alt="QR Code" style="width:200px;height:200px;"/>
-            </div>
-            <p style="font-size:12px;color:rgba(255,255,255,0.3)">You can also access your ticket wallet at any time at vpoweredbrands.com/ticket?token=${encodeURIComponent(token)}</p>
-            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
-            <p style="font-size:11px;color:rgba(255,255,255,0.25)">V Powered Brands · Boston, MA · vpoweredbrands.com</p>
-          </div>
-        `,
-      });
-    }
-  } catch (emailErr: any) {
-    console.error("[checkout] Email error:", emailErr.message);
-  }
-
   console.log(`[checkout] ✅ Ticket created — ${email} · ${tier} × ${qty} · $${(totalPaid / 100).toFixed(0)}`);
+
+  /* Send confirmation email via emailService (clean HTML + plain text + .ics attachment) */
+  try {
+    await sendTicketConfirmation(user, ticket);
+    await storage.markEmailSent(ticket.id);
+    console.log(`[checkout] 📧 Confirmation sent — ${email}`);
+  } catch (emailErr: any) {
+    console.error(`[checkout] Email failed (ticket saved) — ${emailErr.message}`);
+  }
 }
 
 
@@ -490,26 +462,46 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /* ── GET /api/tickets/session/:sessionId — for TicketSuccess page ── */
   app.get("/api/tickets/session/:sessionId", async (req, res) => {
+    const { sessionId } = req.params;
+
+    /* Basic format guard — Stripe session IDs start with cs_ */
+    if (!sessionId || !sessionId.startsWith("cs_")) {
+      return res.status(400).json({ error: "Invalid session ID." });
+    }
+
     try {
-      const ticket = await storage.getTicketBySessionId(req.params.sessionId);
-      if (!ticket) {
-        /* Ticket may still be processing — try once from Stripe directly */
-        try {
-          const stripe  = getStripe();
-          const session = await stripe.checkout.sessions.retrieve(req.params.sessionId);
-          if (session.payment_status === "paid") {
-            await fulfillCheckout(session);
-            const created = await storage.getTicketBySessionId(req.params.sessionId);
-            if (created) {
-              const user = await storage.getUserById(created.userId);
-              return res.json({ ticket: created, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
-            }
-          }
-        } catch { /* ignore */ }
-        return res.status(404).json({ error: "Ticket not found. If you completed payment, it may take a moment." });
+      const ticket = await storage.getTicketBySessionId(sessionId);
+
+      if (ticket) {
+        /* Ticket already fulfilled — verify it was actually paid */
+        if (ticket.status !== "paid") {
+          return res.status(402).json({ error: "Payment not completed." });
+        }
+        const user = await storage.getUserById(ticket.userId);
+        return res.json({ ticket, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
       }
-      const user = await storage.getUserById(ticket.userId);
-      return res.json({ ticket, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
+
+      /* Ticket not in DB yet — fetch from Stripe to check payment status */
+      try {
+        const stripe  = getStripe();
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+        if (session.payment_status !== "paid") {
+          return res.status(402).json({ error: "Payment not completed." });
+        }
+
+        /* Payment confirmed — fulfill now (webhook may still be in flight) */
+        await fulfillCheckout(session);
+        const created = await storage.getTicketBySessionId(sessionId);
+        if (created) {
+          const user = await storage.getUserById(created.userId);
+          return res.json({ ticket: created, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
+        }
+      } catch (stripeErr: any) {
+        console.error("[session] Stripe retrieve error:", stripeErr.message);
+      }
+
+      return res.status(404).json({ error: "Ticket not found. If you just paid, please wait a moment and refresh." });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
