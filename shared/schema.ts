@@ -34,6 +34,8 @@ export const tickets = pgTable("tickets", {
   organization: text("organization"),
   emailSent: boolean("email_sent").default(false),
   unlockedAt: timestamp("unlocked_at"),
+  checkedIn: boolean("checked_in").default(false),
+  checkedInAt: timestamp("checked_in_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

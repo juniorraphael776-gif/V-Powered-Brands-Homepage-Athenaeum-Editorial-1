@@ -12,8 +12,10 @@ export interface IStorage {
   /* Tickets */
   getTicketById(id: string): Promise<Ticket | undefined>;
   getTicketBySessionId(sessionId: string): Promise<Ticket | undefined>;
+  getTicketByQrToken(token: string): Promise<Ticket | undefined>;
   createTicket(data: InsertTicket): Promise<Ticket>;
   updateTicketPayment(ticketId: string, data: Partial<Ticket>): Promise<Ticket>;
+  checkInTicket(ticketId: string): Promise<Ticket>;
   getUserTickets(userId: string): Promise<Ticket[]>;
 
   /* Stripe (read from stripe schema) */
@@ -60,8 +62,25 @@ export class DatabaseStorage implements IStorage {
     return ticket;
   }
 
+  async getTicketByQrToken(token: string): Promise<Ticket | undefined> {
+    const [ticket] = await db
+      .select()
+      .from(tickets)
+      .where(eq(tickets.qrCodeData, token));
+    return ticket;
+  }
+
   async createTicket(data: InsertTicket): Promise<Ticket> {
     const [ticket] = await db.insert(tickets).values(data).returning();
+    return ticket;
+  }
+
+  async checkInTicket(ticketId: string): Promise<Ticket> {
+    const [ticket] = await db
+      .update(tickets)
+      .set({ checkedIn: true, checkedInAt: new Date() })
+      .where(eq(tickets.id, ticketId))
+      .returning();
     return ticket;
   }
 

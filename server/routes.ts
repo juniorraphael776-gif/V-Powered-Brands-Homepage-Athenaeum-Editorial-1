@@ -43,8 +43,9 @@ async function fulfillCheckout(session: Stripe.Checkout.Session) {
   }
 
   /* Generate unique QR token */
-  const token   = crypto.randomUUID();
-  const qrDataUrl = await QRCode.toDataURL(token, { width: 400, margin: 2 });
+  const token      = crypto.randomUUID();
+  const walletUrl  = `https://vpoweredbrands.com/ticket?token=${token}`;
+  const qrDataUrl  = await QRCode.toDataURL(walletUrl, { width: 400, margin: 2 });
 
   /* Create ticket */
   await storage.createTicket({
@@ -300,6 +301,132 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     } catch (err: any) {
       console.error("[checkout] Stripe error:", err.message);
       return res.status(500).json({ error: "Failed to create checkout session." });
+    }
+  });
+
+  /* ── POST /api/tickets/validate — staff QR validation (used by ValidateTicket page) ── */
+  app.post("/api/tickets/validate", async (req, res) => {
+    const pin        = req.headers["x-staff-pin"] as string | undefined;
+    const validPin   = process.env.STAFF_PIN || "VP0426";
+    const { token }  = req.body;
+
+    if (!pin || pin !== validPin) return res.status(401).json({ error: "Invalid PIN" });
+    if (!token?.trim()) return res.status(400).json({ error: "Token required" });
+
+    try {
+      const ticket = await storage.getTicketByQrToken(token.trim());
+      if (!ticket) return res.json({ status: "invalid" });
+
+      const user     = await storage.getUserById(ticket.userId);
+      const attendee = { firstName: user?.firstName ?? null, lastName: user?.lastName ?? null, email: user?.email ?? "" };
+      const ticketInfo = { tier: ticket.tier, quantity: ticket.quantity, eventName: "Powered by Purpose: The Launch" };
+
+      if (ticket.checkedIn) {
+        return res.json({ status: "used", attendee, ticket: ticketInfo });
+      }
+      if (ticket.status !== "paid") {
+        return res.json({ status: "invalid", attendee, ticket: ticketInfo });
+      }
+
+      await storage.checkInTicket(ticket.id);
+      console.log(`[validate] ✅ ${attendee.firstName} ${attendee.lastName} — ${ticket.tier}`);
+      return res.json({ status: "valid", attendee, ticket: ticketInfo });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/tickets/view/:token — attendee ticket wallet ── */
+  app.get("/api/tickets/view/:token", async (req, res) => {
+    try {
+      const ticket = await storage.getTicketByQrToken(req.params.token);
+      if (!ticket) return res.status(404).json({ error: "Ticket not found" });
+      const user = await storage.getUserById(ticket.userId);
+      return res.json({
+        ticket: {
+          id:          ticket.id,
+          tier:        ticket.tier,
+          quantity:    ticket.quantity,
+          totalPaid:   ticket.totalPaid,
+          status:      ticket.checkedIn ? "used" : ticket.status,
+          qrCode:      ticket.qrCode,
+          qrCodeData:  ticket.qrCodeData,
+          eventName:   "Powered by Purpose: The Launch",
+          eventDate:   "Thursday, May 21, 2026",
+          eventTime:   "6:30 PM ET",
+          eventLocation: "UMass Club — 1 Beacon St, Boston, MA",
+          isLocked:    false,
+          isExpired:   false,
+          expiresAt:   null,
+          checkedIn:   ticket.checkedIn,
+          checkedInAt: ticket.checkedInAt,
+        },
+        attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email },
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/tickets/unlock/:token — (kept for compat) ── */
+  app.post("/api/tickets/unlock/:token", async (req, res) => {
+    try {
+      const ticket = await storage.getTicketByQrToken(req.params.token);
+      if (!ticket) return res.status(404).json({ error: "Ticket not found" });
+      return res.json({ ticket: { ...ticket, isLocked: false, isExpired: false } });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── GET /api/tickets/wallet/:token — public ticket wallet ── */
+  app.get("/api/tickets/wallet/:token", async (req, res) => {
+    try {
+      const ticket = await storage.getTicketByQrToken(req.params.token);
+      if (!ticket) return res.status(404).json({ error: "Ticket not found" });
+      const user = await storage.getUserById(ticket.userId);
+      return res.json({
+        ticket: { ...ticket, qrCode: ticket.qrCode },
+        attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email },
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  /* ── POST /api/tickets/checkin — staff scan + check-in ── */
+  app.post("/api/tickets/checkin", async (req, res) => {
+    const { token, pin } = req.body;
+    const validPin = process.env.STAFF_PIN || "VP0426";
+
+    if (pin !== validPin) return res.status(401).json({ error: "Invalid PIN" });
+    if (!token?.trim()) return res.status(400).json({ error: "Token required" });
+
+    try {
+      const ticket = await storage.getTicketByQrToken(token.trim());
+      if (!ticket) return res.status(404).json({ error: "Ticket not found — QR code invalid" });
+
+      const user = await storage.getUserById(ticket.userId);
+      const attendee = { firstName: user?.firstName, lastName: user?.lastName, email: user?.email };
+
+      if (ticket.checkedIn) {
+        return res.status(409).json({
+          status: "already_used",
+          ticket,
+          attendee,
+          message: `Already checked in at ${ticket.checkedInAt ? new Date(ticket.checkedInAt).toLocaleString("en-US", { timeZone: "America/New_York" }) : "unknown time"}`,
+        });
+      }
+
+      if (ticket.status !== "paid") {
+        return res.status(400).json({ status: "invalid", ticket, attendee, message: "Ticket not paid" });
+      }
+
+      const updated = await storage.checkInTicket(ticket.id);
+      console.log(`[checkin] ✅ ${attendee.firstName} ${attendee.lastName} — ${ticket.tier} — ${ticket.id}`);
+      return res.json({ status: "valid", ticket: updated, attendee });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
     }
   });
 
