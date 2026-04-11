@@ -17,7 +17,7 @@ function getSendGrid() {
   const apiKey = process.env.SENDGRID_API_KEY;
   if (!apiKey) throw new Error("SENDGRID_API_KEY not set");
   sgMail.setApiKey(apiKey);
-  const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+  const fromEmail = process.env.FROM_EMAIL!;
   return { client: sgMail, fromEmail };
 }
 

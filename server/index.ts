@@ -4,9 +4,12 @@ import session from "express-session";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { validateEnv } from "./validateEnv";
+
+validateEnv();
 
 Sentry.init({
-  dsn: "https://98045df27823993316d4678e9fb96a301@o4511107503489024.ingest.us.sentry.io/4511160257544192",
+  dsn: process.env.SENTRY_DSN,
   sendDefaultPii: true,
 });
 
@@ -31,7 +34,7 @@ declare module "express-session" {
 
 /* ── Session middleware ───────────────────────────── */
 app.use(session({
-  secret: process.env.SESSION_SECRET || "vpowered-admin-secret-2026",
+  secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
   cookie: {
@@ -207,13 +210,17 @@ app.use((req, res, next) => {
     const bcrypt = bcryptMod.default || bcryptMod;
     const existing = await db.execute(sql`SELECT id FROM admin_users LIMIT 1`);
     if (existing.rows.length === 0) {
-      const DEFAULT_PASSWORD = "vpowered2026";
-      const hash = await bcrypt.hash(DEFAULT_PASSWORD, 10);
-      await db.execute(sql`
-        INSERT INTO admin_users (username, password_hash)
-        VALUES ('admin', ${hash})
-      `);
-      log(`Admin seeded — username: admin / password: ${DEFAULT_PASSWORD}`, "admin");
+      const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD;
+      if (!adminPassword) {
+        console.error("[admin] ADMIN_DEFAULT_PASSWORD not set — cannot seed admin user");
+      } else {
+        const hash = await bcrypt.hash(adminPassword, 10);
+        await db.execute(sql`
+          INSERT INTO admin_users (username, password_hash)
+          VALUES ('admin', ${hash})
+        `);
+        log("Admin seeded — username: admin (password set from ADMIN_DEFAULT_PASSWORD)", "admin");
+      }
     }
   } catch (err: any) {
     console.error("[db] Failed to create tables:", err.message);

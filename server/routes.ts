@@ -69,7 +69,7 @@ async function fulfillCheckout(session: Stripe.Checkout.Session) {
     const apiKey = process.env.SENDGRID_API_KEY;
     if (apiKey) {
       sgMail.setApiKey(apiKey);
-      const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+      const fromEmail = process.env.FROM_EMAIL!;
       await sgMail.send({
         to: email,
         from: { email: fromEmail, name: "V Powered Brands" },
@@ -110,7 +110,7 @@ async function getSendGrid() {
   const apiKey = process.env.SENDGRID_API_KEY;
   if (!apiKey) throw new Error("SENDGRID_API_KEY not set");
   sgMail.setApiKey(apiKey);
-  const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+  const fromEmail = process.env.FROM_EMAIL!;
   return { client: sgMail, fromEmail };
 }
 
@@ -213,9 +213,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       /* ── Step 2: Send email notification (non-blocking — never blocks success) ── */
       (async () => {
-        const toEmail = process.env.TO_EMAIL;
+        const toEmail = process.env.CONTACT_NOTIFICATION_EMAIL;
         if (!toEmail) {
-          console.error("[contact] TO_EMAIL env var is not set — notification email not sent");
+          console.error("[contact] CONTACT_NOTIFICATION_EMAIL env var is not set — notification email not sent");
           return;
         }
         try {
@@ -262,7 +262,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /* ── GET /test-email ─────────────────────────────── */
   app.get("/test-email", async (_req, res) => {
-    const TO = "juniorraphael776@gmail.com";
+    const TO = process.env.CONTACT_NOTIFICATION_EMAIL!;
     try {
       const { client, fromEmail } = await getSendGrid();
       await client.send({
