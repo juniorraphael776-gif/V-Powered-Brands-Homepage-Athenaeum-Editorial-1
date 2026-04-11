@@ -28,7 +28,10 @@ export function registerAdminRoutes(app: Express) {
 
       req.session.adminId = admin.id;
       req.session.adminUsername = admin.username;
-      return res.json({ ok: true, username: admin.username });
+      req.session.save((err) => {
+        if (err) return res.status(500).json({ error: "Session save failed" });
+        return res.json({ ok: true, username: admin.username });
+      });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
