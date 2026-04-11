@@ -509,43 +509,15 @@ export function registerAdminRoutes(app: Express) {
         emailSent:            false,
       });
 
-      /* Send email */
+      /* Send email via the same service as real ticket confirmations */
       let emailSent = false;
       try {
-        const sgMail = (await import("@sendgrid/mail")).default;
-        const apiKey = process.env.SENDGRID_API_KEY;
-        if (apiKey) {
-          sgMail.setApiKey(apiKey);
-          const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
-          await sgMail.send({
-            to: email,
-            from: { email: fromEmail, name: "V Powered Brands" },
-            subject: `[TEST] Your Ticket — Powered by Purpose: The Launch 🎟`,
-            html: `
-              <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#0a061a;color:#f5f0e8;border-radius:8px">
-                <p style="background:#fbbf24;color:#000;padding:8px 16px;font-size:12px;font-weight:700;margin:0 0 24px">🧪 TEST EMAIL — Simulated post-payment workflow</p>
-                <h1 style="font-family:Georgia,serif;font-weight:300;font-size:32px;color:#ff4ecd;margin-bottom:4px">You're In.</h1>
-                <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:0">Powered by Purpose: The Launch</p>
-                <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
-                <p style="font-size:15px">Hi ${firstName},</p>
-                <p style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.7">Your <strong style="color:#ff4ecd">${tier}</strong> ticket is confirmed. We can't wait to see you.</p>
-                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,78,205,0.2);padding:20px;border-radius:4px;margin:24px 0">
-                  <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5)">📅 Thursday, May 21, 2026 · 6:30 PM ET</p>
-                  <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">📍 UMass Club — 1 Beacon Street, Boston, MA</p>
-                  <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">🎟 ${quantity}× ${tier} — $${(totalPaid / 100).toFixed(0)} total</p>
-                </div>
-                <p style="font-size:13px;color:rgba(255,255,255,0.5)">Show this QR code at the door:</p>
-                <div style="text-align:center;margin:24px 0">
-                  <img src="${qrDataUrl}" alt="QR Code" style="width:200px;height:200px;"/>
-                </div>
-                <p style="font-size:12px;color:rgba(255,255,255,0.3)">Ticket wallet: <a href="${walletUrl}" style="color:#ff4ecd">${walletUrl}</a></p>
-              </div>
-            `,
-          });
-          emailSent = true;
-        }
+        const { sendTicketConfirmation } = await import("./emailService");
+        await sendTicketConfirmation(user, ticket);
+        emailSent = true;
+        console.log(`[test-flow] ✅ Confirmation email sent to ${email}`);
       } catch (emailErr: any) {
-        console.error("[test-flow] Email error:", emailErr.message);
+        console.error("[test-flow] Email error:", emailErr.message, emailErr.response?.body);
       }
 
       return res.json({
