@@ -1,6 +1,7 @@
 import sgMail from '@sendgrid/mail';
 import type { Ticket, User } from "@shared/schema";
 import { generateICS } from "./calendarService";
+import { escapeHtml, escapeSubject } from "./sanitize";
 
 function getSendGridClient() {
   const apiKey = process.env.SENDGRID_API_KEY;
@@ -19,6 +20,13 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
   const totalLabel    = `$${(ticket.totalPaid / 100).toFixed(0)}`;
   const firstName     = user.firstName || "Guest";
   const walletUrl     = `https://vpoweredbrands.com/ticket?token=${ticket.qrCodeData}`;
+
+  /* Safe HTML-escaped versions for use inside HTML templates */
+  const safeFirstName     = escapeHtml(firstName);
+  const safeTierName      = escapeHtml(tierName);
+  const safeQuantityLabel = escapeHtml(quantityLabel);
+  const safeEventDate     = escapeHtml(eventDate);
+  const safeEventLocation = escapeHtml(eventLocation);
 
   /* ── Plain-text version (required for inbox delivery) ── */
   const text = [
@@ -64,7 +72,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
           <p style="margin:0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7c3aed;font-weight:600;">V Powered Brands</p>
         </td></tr>
         <tr><td style="padding-bottom:4px;">
-          <h1 style="margin:0;font-size:28px;font-weight:700;color:#1a1a2e;line-height:1.2;">You're in, ${firstName}!</h1>
+          <h1 style="margin:0;font-size:28px;font-weight:700;color:#1a1a2e;line-height:1.2;">You're in, ${safeFirstName}!</h1>
         </td></tr>
         <tr><td style="padding-bottom:32px;">
           <p style="margin:0;font-size:15px;color:#6b7280;">Powered by Purpose: The Launch</p>
@@ -76,15 +84,15 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
           <table cellpadding="0" cellspacing="0" style="width:100%;margin-top:12px;">
             <tr>
               <td style="font-size:14px;color:#374151;padding:4px 0;width:100px;">Date</td>
-              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${eventDate}</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${safeEventDate}</td>
             </tr>
             <tr>
               <td style="font-size:14px;color:#374151;padding:4px 0;">Location</td>
-              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${eventLocation}</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${safeEventLocation}</td>
             </tr>
             <tr>
               <td style="font-size:14px;color:#374151;padding:4px 0;">Ticket</td>
-              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${tierName} &middot; ${quantityLabel}</td>
+              <td style="font-size:14px;color:#1a1a2e;font-weight:500;padding:4px 0;">${safeTierName} &middot; ${safeQuantityLabel}</td>
             </tr>
             <tr>
               <td style="font-size:14px;color:#374151;padding:4px 0;">Total paid</td>
@@ -200,6 +208,12 @@ export async function sendContactAutoReply(opts: {
   const topicLabel = reason?.trim() ? ` regarding "${reason.trim()}"` : "";
   const fromEmail  = process.env.FROM_EMAIL!;
 
+  /* Safe HTML-escaped versions for use inside HTML templates */
+  const safeFirstName  = escapeHtml(firstName);
+  const safeTopicLabel = reason?.trim()
+    ? ` regarding &ldquo;${escapeHtml(reason.trim())}&rdquo;`
+    : "";
+
   const text = [
     `Hi ${firstName},`,
     ``,
@@ -231,12 +245,12 @@ export async function sendContactAutoReply(opts: {
           <p style="margin:0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7c3aed;font-weight:600;">V Powered Brands</p>
         </td></tr>
         <tr><td style="padding-bottom:28px;">
-          <h1 style="margin:0;font-size:26px;font-weight:700;color:#1a1a2e;line-height:1.2;">Message received, ${firstName}!</h1>
+          <h1 style="margin:0;font-size:26px;font-weight:700;color:#1a1a2e;line-height:1.2;">Message received, ${safeFirstName}!</h1>
         </td></tr>
 
         <tr><td style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:22px;margin-bottom:24px;">
           <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
-            Thank you for reaching out${topicLabel}. We've received your message and will reply within <strong>1–2 business days</strong>.
+            Thank you for reaching out${safeTopicLabel}. We've received your message and will reply within <strong>1–2 business days</strong>.
           </p>
         </td></tr>
 

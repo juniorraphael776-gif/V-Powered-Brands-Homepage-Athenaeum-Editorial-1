@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { sql, eq, desc } from "drizzle-orm";
 import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "@shared/schema";
+import { escapeHtml, escapeSubject } from "./sanitize";
 
 /* ── Auth middleware ─────────────────────────────── */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -434,23 +435,29 @@ export function registerAdminRoutes(app: Express) {
       sgMail.setApiKey(apiKey);
       const fromEmail = process.env.FROM_EMAIL!;
 
+      /* Escape all values inserted into HTML — msg.* came from user-submitted form */
+      const safeMsgName    = escapeHtml(msg.name);
+      const safeReplyText  = escapeHtml(replyText.trim());
+      const safeOrigMsg    = escapeHtml(msg.message.substring(0, 120)) + (msg.message.length > 120 ? "&hellip;" : "");
+      const safeSubject    = escapeSubject(`Re: ${msg.reason || "Your message"} — V Powered Brands`);
+
       await sgMail.send({
         to: msg.email,
         from: { email: fromEmail, name: "Vanessa — V Powered Brands" },
         replyTo: { email: fromEmail, name: "Vanessa" },
-        subject: `Re: ${msg.reason || "Your message"} — V Powered Brands`,
+        subject: safeSubject,
         html: `
           <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
             <h2 style="color:#1a0035;margin-bottom:4px">V Powered Brands</h2>
             <p style="color:#888;font-size:13px;margin-top:0">vpoweredbrands.com</p>
             <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-            <p style="font-size:14px;color:#333">Hi ${msg.name},</p>
-            <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${replyText}</p>
+            <p style="font-size:14px;color:#333">Hi ${safeMsgName},</p>
+            <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${safeReplyText}</p>
             <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-            <p style="font-size:12px;color:#aaa">Your original message: "${msg.message.substring(0, 120)}${msg.message.length > 120 ? "…" : ""}"</p>
+            <p style="font-size:12px;color:#aaa">Your original message: &ldquo;${safeOrigMsg}&rdquo;</p>
           </div>
         `,
-        text: `Hi ${msg.name},\n\n${replyText}\n\n— Vanessa, V Powered Brands`,
+        text: `Hi ${msg.name},\n\n${replyText.trim()}\n\n— Vanessa, V Powered Brands`,
       });
 
       await db.update(contactMessages)
