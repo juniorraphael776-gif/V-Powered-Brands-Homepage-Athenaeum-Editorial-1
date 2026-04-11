@@ -157,12 +157,12 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     const msg: any = {
       to:      user.email,
       from:    { email: fromEmail, name: "V Powered Brands" },
-      replyTo: "hello@vpoweredbrands.com",
+      replyTo: process.env.FROM_EMAIL!,
       subject: `You're registered — Powered by Purpose: The Launch`,
       text,
       html,
       headers: {
-        "List-Unsubscribe": "<mailto:hello@vpoweredbrands.com?subject=unsubscribe>",
+        "List-Unsubscribe": `<mailto:${process.env.FROM_EMAIL}?subject=unsubscribe>`,
         "X-Entity-Ref-ID":  ticket.id,
       },
       attachments: [
