@@ -4,7 +4,8 @@ import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
 import { db } from "./db";
-import { contactMessages } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { contactMessages, waitlist } from "@shared/schema";
 import Stripe from "stripe";
 import QRCode from "qrcode";
 import crypto from "crypto";
@@ -121,21 +122,37 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /* ── POST /api/waitlist ─ pre-launch email capture ── */
   app.post("/api/waitlist", async (req, res) => {
-    const { email } = req.body;
-    if (!email || typeof email !== "string" || !email.includes("@")) {
-      return res.status(400).json({ error: "Valid email required" });
+    const raw   = req.body?.email;
+    const email = typeof raw === "string" ? raw.toLowerCase().trim() : "";
+
+    /* Validate format */
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRe.test(email)) {
+      return res.status(400).json({ error: "A valid email address is required." });
     }
+
     try {
-      const { db } = await import("./db");
-      const { sql } = await import("drizzle-orm");
-      await db.execute(sql`
-        INSERT INTO waitlist (email)
-        VALUES (${email.toLowerCase().trim()})
-        ON CONFLICT (email) DO NOTHING
-      `);
+      /* Check duplicate BEFORE inserting */
+      const [existing] = await db
+        .select()
+        .from(waitlist)
+        .where(eq(waitlist.email, email));
+      if (existing) {
+        return res.status(409).json({ error: "This email is already on the waitlist." });
+      }
+
+      /* Insert — must succeed for us to return ok */
+      const [row] = await db
+        .insert(waitlist)
+        .values({ email })
+        .returning();
+      if (!row) throw new Error("Insert returned no row");
+
+      console.log(`[waitlist] ✅ ${email}`);
       return res.json({ ok: true });
     } catch (err: any) {
-      return res.status(500).json({ error: err.message });
+      console.error("[waitlist] Error:", err.message);
+      return res.status(500).json({ error: "Failed to save email. Please try again." });
     }
   });
 
@@ -158,47 +175,83 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  /* ── POST /api/contact ─ contact form → email to Vanessa ── */
+  /* ── POST /api/contact ─ contact form → DB + email to Vanessa ── */
   app.post("/api/contact", async (req, res) => {
     const { name, email, organization, reason, message } = req.body;
-    if (!name || !email || !message) {
-      return res.status(400).json({ error: "Name, email and message are required." });
-    }
-    try {
-      const { client, fromEmail } = await getSendGrid();
-      /* Save to DB first so it's always retrievable even if email fails */
-      await db.insert(contactMessages).values({ name, email, organization: organization || null, reason: reason || null, message });
 
-      console.log(`[contact] Sending email FROM ${fromEmail} TO Vanessa@vpoweredbrands.com — subject: New Contact: ${reason || "General Inquiry"} — ${name}`);
-      await client.send({
-        to: "Vanessa@vpoweredbrands.com",
-        from: { email: fromEmail, name: "V Powered Brands Website" },
-        replyTo: { email, name },
-        subject: `New Contact: ${reason || "General Inquiry"} — ${name}`,
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
-            <h2 style="color:#1a0035;margin-bottom:4px">New message from your website</h2>
-            <p style="color:#888;font-size:13px;margin-top:0">via vpoweredbrands.com/contact</p>
-            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-            <table style="width:100%;font-size:14px;color:#333">
-              <tr><td style="padding:6px 0;font-weight:bold;width:130px">Name</td><td>${name}</td></tr>
-              <tr><td style="padding:6px 0;font-weight:bold">Email</td><td><a href="mailto:${email}" style="color:#7c3aed">${email}</a></td></tr>
-              ${organization ? `<tr><td style="padding:6px 0;font-weight:bold">Organization</td><td>${organization}</td></tr>` : ""}
-              ${reason ? `<tr><td style="padding:6px 0;font-weight:bold">Topic</td><td>${reason}</td></tr>` : ""}
-            </table>
-            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-            <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${message}</p>
-            <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
-            <p style="font-size:12px;color:#aaa">Hit Reply to respond directly to ${name}.</p>
-          </div>
-        `,
-        text: `New message from ${name} (${email})\nOrg: ${organization || "N/A"}\nTopic: ${reason || "N/A"}\n\n${message}`,
-      });
+    /* ── Validate ── */
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({ error: "Name is required." });
+    }
+    if (!email || !emailRe.test(email.trim())) {
+      return res.status(400).json({ error: "A valid email address is required." });
+    }
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "Message is required." });
+    }
+
+    const cleanName  = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanMsg   = message.trim();
+
+    try {
+      /* ── Step 1: Save to DB — success depends on this ── */
+      const [row] = await db
+        .insert(contactMessages)
+        .values({
+          name:         cleanName,
+          email:        cleanEmail,
+          organization: organization?.trim() || null,
+          reason:       reason?.trim()       || null,
+          message:      cleanMsg,
+        })
+        .returning();
+
+      if (!row) throw new Error("Insert returned no row");
+      console.log(`[contact] ✅ Saved — ${cleanName} <${cleanEmail}>`);
+
+      /* ── Step 2: Send email notification (non-blocking — never blocks success) ── */
+      (async () => {
+        try {
+          const { client, fromEmail } = await getSendGrid();
+          await client.send({
+            to:      "Vanessa@vpoweredbrands.com",
+            from:    { email: fromEmail, name: "V Powered Brands Website" },
+            replyTo: { email: cleanEmail, name: cleanName },
+            subject: `New Contact: ${reason?.trim() || "General Inquiry"} — ${cleanName}`,
+            html: `
+              <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
+                <h2 style="color:#1a0035;margin-bottom:4px">New message from your website</h2>
+                <p style="color:#888;font-size:13px;margin-top:0">via vpoweredbrands.com/contact</p>
+                <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+                <table style="width:100%;font-size:14px;color:#333">
+                  <tr><td style="padding:6px 0;font-weight:bold;width:130px">Name</td><td>${cleanName}</td></tr>
+                  <tr><td style="padding:6px 0;font-weight:bold">Email</td><td><a href="mailto:${cleanEmail}" style="color:#7c3aed">${cleanEmail}</a></td></tr>
+                  ${organization?.trim() ? `<tr><td style="padding:6px 0;font-weight:bold">Organization</td><td>${organization.trim()}</td></tr>` : ""}
+                  ${reason?.trim() ? `<tr><td style="padding:6px 0;font-weight:bold">Topic</td><td>${reason.trim()}</td></tr>` : ""}
+                </table>
+                <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+                <p style="font-size:14px;color:#333;line-height:1.7;white-space:pre-wrap">${cleanMsg}</p>
+                <hr style="border:none;border-top:1px solid #e0e0e0;margin:20px 0"/>
+                <p style="font-size:12px;color:#aaa">Reply to respond directly to ${cleanName}.</p>
+              </div>
+            `,
+            text: `From: ${cleanName} (${cleanEmail})\nOrg: ${organization?.trim() || "N/A"}\nTopic: ${reason?.trim() || "N/A"}\n\n${cleanMsg}`,
+          });
+          console.log(`[contact] 📧 Email sent to Vanessa`);
+        } catch (emailErr: any) {
+          const detail = emailErr.response?.body ? JSON.stringify(emailErr.response.body) : emailErr.message;
+          console.error("[contact] Email failed (message was saved):", detail);
+        }
+      })();
+
+      /* ── Success: DB save succeeded ── */
       return res.json({ ok: true });
+
     } catch (err: any) {
-      const detail = err.response?.body ? JSON.stringify(err.response.body) : err.message;
-      console.error("[contact] SendGrid error:", detail);
-      return res.status(500).json({ error: "Failed to send message. Please email us directly at Vanessa@vpoweredbrands.com" });
+      console.error("[contact] DB error:", err.message);
+      return res.status(500).json({ error: "Failed to save your message. Please try again or email Vanessa@vpoweredbrands.com directly." });
     }
   });
 
