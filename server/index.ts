@@ -10,7 +10,7 @@ validateEnv();
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
-  sendDefaultPii: true,
+  sendDefaultPii: false,          // never attach PII (IP, cookies, user data) to error reports
 });
 
 const app = express();
@@ -39,8 +39,9 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 24 * 60 * 60 * 1000, // 24h
+    secure:   process.env.NODE_ENV === "production",
+    sameSite: "lax",              // CSRF: blocks cross-origin POST/PUT/DELETE from sending cookies
+    maxAge:   24 * 60 * 60 * 1000, // 24h
   },
 }));
 
@@ -65,6 +66,14 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
+/* Paths whose response bodies must never be logged (contain PII/ticket data) */
+const SENSITIVE_RESPONSE_PATHS = [
+  "/api/webhook",
+  "/api/tickets",
+  "/api/admin",
+  "/api/users",
+];
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -78,7 +87,10 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) logLine += ` :: ${JSON.stringify(capturedJsonResponse).slice(0, 120)}`;
+      const isSensitive = SENSITIVE_RESPONSE_PATHS.some((p) => path.startsWith(p));
+      if (capturedJsonResponse && !isSensitive) {
+        logLine += ` :: ${JSON.stringify(capturedJsonResponse).slice(0, 80)}`;
+      }
       log(logLine);
     }
   });
