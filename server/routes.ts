@@ -216,7 +216,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         try {
           const { client, fromEmail } = await getSendGrid();
           await client.send({
-            to:      "Vanessa@vpoweredbrands.com",
+            to:      process.env.ADMIN_NOTIFY_EMAIL || "juniorraphael776@gmail.com",
             from:    { email: fromEmail, name: "V Powered Brands Website" },
             replyTo: { email: cleanEmail, name: cleanName },
             subject: `New Contact: ${reason?.trim() || "General Inquiry"} — ${cleanName}`,

@@ -429,7 +429,7 @@ export function registerAdminRoutes(app: Express) {
       await sgMail.send({
         to: msg.email,
         from: { email: fromEmail, name: "Vanessa — V Powered Brands" },
-        replyTo: { email: "Vanessa@vpoweredbrands.com", name: "Vanessa" },
+        replyTo: { email: process.env.SENDGRID_FROM_EMAIL || "vanessa@vpoweredbrands.com", name: "Vanessa" },
         subject: `Re: ${msg.reason || "Your message"} — V Powered Brands`,
         html: `
           <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
