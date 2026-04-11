@@ -4,6 +4,7 @@ import { db } from "./db";
 import { sql, eq, and } from "drizzle-orm";
 import { tickets, users, reminderLogs } from "@shared/schema";
 import { generateICS } from "./calendarService";
+import { maskEmail } from "./sanitize";
 
 // Fixed event — May 21, 2026 · 6:30 PM ET (Boston)
 const EVENT_DATE = new Date("2026-05-21T22:30:00Z"); // UTC
@@ -121,7 +122,7 @@ async function sendReminderEmail(
   });
 
   await client.send(msg);
-  console.log(`[reminder] Sent ${daysBefore}-day reminder to ${user.email}`);
+  console.log(`[reminder] Sent ${daysBefore}-day reminder — ${maskEmail(user.email)}`);
 }
 
 export async function runReminderJob(): Promise<{ sent: number; skipped: number; errors: number }> {

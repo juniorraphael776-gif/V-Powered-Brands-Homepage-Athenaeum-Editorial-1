@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { sql, eq, desc } from "drizzle-orm";
 import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "@shared/schema";
-import { escapeHtml, escapeSubject } from "./sanitize";
+import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
 
 /* ── Auth middleware ─────────────────────────────── */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -530,9 +530,9 @@ export function registerAdminRoutes(app: Express) {
         const { sendTicketConfirmation } = await import("./emailService");
         await sendTicketConfirmation(user, ticket);
         emailSent = true;
-        console.log(`[test-flow] ✅ Confirmation email sent to ${email}`);
+        console.log(`[test-flow] ✅ Confirmation email sent — ${maskEmail(email)}`);
       } catch (emailErr: any) {
-        console.error("[test-flow] Email error:", emailErr.message, emailErr.response?.body);
+        console.error("[test-flow] Email error:", emailErr.message);
       }
 
       return res.json({

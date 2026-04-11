@@ -1,7 +1,7 @@
 import sgMail from '@sendgrid/mail';
 import type { Ticket, User } from "@shared/schema";
 import { generateICS } from "./calendarService";
-import { escapeHtml, escapeSubject } from "./sanitize";
+import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
 
 function getSendGridClient() {
   const apiKey = process.env.SENDGRID_API_KEY;
@@ -184,12 +184,12 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     };
 
     await client.send(msg);
-    console.log(`[email] Confirmation sent to ${user.email}`);
+    console.log(`[email] Confirmation sent — ${maskEmail(user.email)}`);
   } catch (err: any) {
     if (err.message?.includes('SENDGRID_API_KEY not set')) {
       console.log(`[email] Skipped — SENDGRID_API_KEY not configured`);
     } else {
-      console.error(`[email] Failed to send to ${user.email}:`, err.response?.body || err.message);
+      console.error(`[email] Failed — ${maskEmail(user.email)}: ${err.message}`);
       throw err;
     }
   }
@@ -291,13 +291,13 @@ export async function sendContactAutoReply(opts: {
         "List-Unsubscribe": `<mailto:${fromEmail}?subject=unsubscribe>`,
       },
     });
-    console.log(`[email] Auto-reply sent to ${email}`);
+    console.log(`[email] Auto-reply sent — ${maskEmail(email)}`);
   } catch (err: any) {
     if (err.message?.includes('SENDGRID_API_KEY not set')) {
       console.log(`[email] Auto-reply skipped — SENDGRID_API_KEY not configured`);
     } else {
       /* Non-fatal — never throw, contact was already saved */
-      console.error(`[email] Auto-reply failed to ${email}:`, err.response?.body || err.message);
+      console.error(`[email] Auto-reply failed — ${maskEmail(email)}: ${err.message}`);
     }
   }
 }

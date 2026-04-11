@@ -5,7 +5,7 @@
  * Exit code 0 = all pass.  Non-zero = failures found.
  */
 
-import { escapeHtml, escapeSubject, escapeHref } from "../sanitize";
+import { escapeHtml, escapeSubject, escapeHref, maskEmail, maskName, maskToken } from "../sanitize";
 import assert from "node:assert/strict";
 
 let passed = 0;
@@ -151,6 +151,98 @@ test("blocks javascript: with leading whitespace", () => {
 test("escapes < in href", () => {
   const out = escapeHref('user"<script>"@example.com');
   assert.doesNotMatch(out, /<script>/);
+});
+
+/* ── maskEmail ──────────────────────────────────────────── */
+
+console.log("\nmaskEmail");
+
+test("masks standard email", () => {
+  assert.equal(maskEmail("john.doe@example.com"), "jo***@example.com");
+});
+
+test("masks short local part", () => {
+  assert.equal(maskEmail("a@b.com"), "a***@b.com");
+});
+
+test("masks 2-char local part", () => {
+  assert.equal(maskEmail("ab@test.org"), "ab***@test.org");
+});
+
+test("masks long local part — shows only first 2 chars", () => {
+  const out = maskEmail("verylongemail@domain.com");
+  assert.match(out, /^ve\*{3}@domain\.com$/);
+});
+
+test("returns *** for non-email input", () => {
+  assert.equal(maskEmail("notanemail"), "***");
+});
+
+test("handles undefined gracefully", () => {
+  assert.match(maskEmail(undefined as any), /\*\*\*/);
+});
+
+test("never exposes full email", () => {
+  const email = "vanessa@vpoweredbrands.com";
+  const out = maskEmail(email);
+  assert.notEqual(out, email);
+  assert.doesNotMatch(out, /vanessa@/);
+});
+
+/* ── maskName ───────────────────────────────────────────── */
+
+console.log("\nmaskName");
+
+test("returns initials for full name", () => {
+  assert.equal(maskName("Jane Marie Doe"), "J.M.D.");
+});
+
+test("returns initial for single name", () => {
+  assert.equal(maskName("Jane"), "J.");
+});
+
+test("uppercases initials", () => {
+  assert.equal(maskName("alice bob"), "A.B.");
+});
+
+test("returns [name] for empty input", () => {
+  assert.equal(maskName(""), "[name]");
+});
+
+test("never returns full name", () => {
+  const full = "John Doe";
+  assert.notEqual(maskName(full), full);
+  assert.doesNotMatch(maskName(full), /John/);
+});
+
+/* ── maskToken ──────────────────────────────────────────── */
+
+console.log("\nmaskToken");
+
+test("truncates long Stripe session ID", () => {
+  const id  = "cs_live_aBcDeFg1234567890XYZ";
+  const out = maskToken(id);
+  assert.match(out, /\.\.\.$/);
+  assert.doesNotMatch(out, /XYZ/);
+});
+
+test("keeps short tokens unchanged", () => {
+  assert.equal(maskToken("short"), "short");
+});
+
+test("shows only first 12 chars by default", () => {
+  const id  = "cs_live_aBcDeFgHiJkLmNoPqRsTuV";
+  const out = maskToken(id);
+  assert.equal(out, "cs_live_aBcD...");
+});
+
+test("custom visibleChars respected", () => {
+  const out = maskToken("abcdefghij", 4);
+  assert.equal(out, "abcd...");
+});
+
+test("handles undefined gracefully", () => {
+  assert.equal(typeof maskToken(undefined as any), "string");
 });
 
 /* ── Summary ────────────────────────────────────────────── */

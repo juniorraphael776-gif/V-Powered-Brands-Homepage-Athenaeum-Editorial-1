@@ -51,3 +51,47 @@ export function escapeHref(raw: unknown): string {
  * Same as escapeHtml — exposed as a named alias for clarity.
  */
 export const escapePreformatted = escapeHtml;
+
+/* ── Log-masking helpers ──────────────────────────────────────
+   Use in console.log / console.error to avoid exposing PII.
+──────────────────────────────────────────────────────────── */
+
+/**
+ * Mask an email address for safe logging.
+ * "john.doe@example.com" → "jo***@example.com"
+ * "a@b.com"              → "a***@b.com"
+ */
+export function maskEmail(raw: unknown): string {
+  const s = String(raw ?? "").trim();
+  const at = s.indexOf("@");
+  if (at < 1) return "***";
+  const local  = s.slice(0, at);
+  const domain = s.slice(at);             // includes the @
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***${domain}`;
+}
+
+/**
+ * Reduce a full name to initials for safe logging.
+ * "Jane Marie Doe" → "J.M.D."
+ * "Jane"           → "J."
+ */
+export function maskName(raw: unknown): string {
+  const s = String(raw ?? "").trim();
+  if (!s) return "[name]";
+  return s
+    .split(/\s+/)
+    .map((w) => w[0]?.toUpperCase() + ".")
+    .join("");
+}
+
+/**
+ * Truncate an opaque token/ID for safe logging.
+ * Reveals only the first `visibleChars` characters.
+ * "cs_live_aBcDeFg1234567890" → "cs_live_aBc..."   (visibleChars = 11)
+ */
+export function maskToken(raw: unknown, visibleChars = 12): string {
+  const s = String(raw ?? "").trim();
+  if (s.length <= visibleChars) return s;
+  return `${s.slice(0, visibleChars)}...`;
+}
