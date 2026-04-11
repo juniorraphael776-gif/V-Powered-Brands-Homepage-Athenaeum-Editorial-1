@@ -424,12 +424,12 @@ export function registerAdminRoutes(app: Express) {
       const apiKey = process.env.SENDGRID_API_KEY;
       if (!apiKey) return res.status(500).json({ error: "SendGrid not configured" });
       sgMail.setApiKey(apiKey);
-      const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+      const fromEmail = process.env.FROM_EMAIL!;
 
       await sgMail.send({
         to: msg.email,
         from: { email: fromEmail, name: "Vanessa — V Powered Brands" },
-        replyTo: { email: process.env.SENDGRID_FROM_EMAIL || "vanessa@vpoweredbrands.com", name: "Vanessa" },
+        replyTo: { email: fromEmail, name: "Vanessa" },
         subject: `Re: ${msg.reason || "Your message"} — V Powered Brands`,
         html: `
           <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#f9f9f9;border-radius:8px">
