@@ -5,6 +5,102 @@ import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
 import { db } from "./db";
 import { contactMessages } from "@shared/schema";
+import Stripe from "stripe";
+import QRCode from "qrcode";
+import crypto from "crypto";
+
+/* ── Stripe singleton ──────────────────────────────── */
+function getStripe() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("STRIPE_SECRET_KEY not set");
+  return new Stripe(key, { apiVersion: "2023-10-16" as any });
+}
+
+/* ── Ticket prices ─────────────────────────────────── */
+const TIERS: Record<string, { label: string; amount: number }> = {
+  General: { label: "General Admission",  amount: 6500  }, // $65
+  VIP:     { label: "VIP — Exclusive Access", amount: 12500 }, // $125
+};
+
+/* ── Fulfill a completed Stripe checkout ───────────── */
+async function fulfillCheckout(session: Stripe.Checkout.Session) {
+  /* Idempotency — skip if ticket already created for this session */
+  const existing = await storage.getTicketBySessionId(session.id);
+  if (existing) return;
+
+  const tier     = (session.metadata?.tier as string) || "General";
+  const qty      = parseInt(session.metadata?.quantity || "1", 10);
+  const email    = session.customer_details?.email || "";
+  const fullName = session.customer_details?.name  || "";
+  const [firstName, ...rest] = fullName.trim().split(" ");
+  const lastName = rest.join(" ") || "";
+  const totalPaid = session.amount_total || 0;
+
+  /* Find or create user */
+  let user = await storage.getUserByEmail(email);
+  if (!user) {
+    user = await storage.createUser({ email, firstName: firstName || null, lastName: lastName || null });
+  }
+
+  /* Generate unique QR token */
+  const token   = crypto.randomUUID();
+  const qrDataUrl = await QRCode.toDataURL(token, { width: 400, margin: 2 });
+
+  /* Create ticket */
+  await storage.createTicket({
+    userId:               user.id,
+    tier,
+    quantity:             qty,
+    totalPaid,
+    stripeSessionId:      session.id,
+    stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : null,
+    qrCode:               qrDataUrl,
+    qrCodeData:           token,
+    status:               "paid",
+    organization:         null,
+    emailSent:            false,
+  });
+
+  /* Send confirmation email */
+  try {
+    const sgMail = (await import("@sendgrid/mail")).default;
+    const apiKey = process.env.SENDGRID_API_KEY;
+    if (apiKey) {
+      sgMail.setApiKey(apiKey);
+      const fromEmail = process.env.SENDGRID_FROM_EMAIL || "hello@vpoweredbrands.com";
+      await sgMail.send({
+        to: email,
+        from: { email: fromEmail, name: "V Powered Brands" },
+        subject: `Your Ticket — Powered by Purpose: The Launch 🎟`,
+        html: `
+          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:32px;background:#0a061a;color:#f5f0e8;border-radius:8px">
+            <h1 style="font-family:Georgia,serif;font-weight:300;font-size:32px;color:#ff4ecd;margin-bottom:4px">You're In.</h1>
+            <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-top:0">Powered by Purpose: The Launch</p>
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
+            <p style="font-size:15px">Hi ${firstName || "there"},</p>
+            <p style="font-size:14px;color:rgba(255,255,255,0.7);line-height:1.7">Your <strong style="color:#ff4ecd">${tier}</strong> ticket has been confirmed. We can't wait to see you.</p>
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,78,205,0.2);padding:20px;border-radius:4px;margin:24px 0">
+              <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.5)">📅 Thursday, May 21, 2026 · 6:30 PM ET</p>
+              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">📍 UMass Club — 1 Beacon Street, Boston, MA</p>
+              <p style="margin:8px 0 0;font-size:13px;color:rgba(255,255,255,0.5)">🎟 ${qty}× ${tier} — $${(totalPaid / 100).toFixed(0)} total</p>
+            </div>
+            <p style="font-size:13px;color:rgba(255,255,255,0.5)">Your QR code is below. Present it at the door.</p>
+            <div style="text-align:center;margin:24px 0">
+              <img src="${qrDataUrl}" alt="QR Code" style="width:200px;height:200px;"/>
+            </div>
+            <p style="font-size:12px;color:rgba(255,255,255,0.3)">You can also access your ticket wallet at any time at vpoweredbrands.com/ticket?token=${encodeURIComponent(token)}</p>
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:24px 0"/>
+            <p style="font-size:11px;color:rgba(255,255,255,0.25)">V Powered Brands · Boston, MA · vpoweredbrands.com</p>
+          </div>
+        `,
+      });
+    }
+  } catch (emailErr: any) {
+    console.error("[checkout] Email error:", emailErr.message);
+  }
+
+  console.log(`[checkout] ✅ Ticket created — ${email} · ${tier} × ${qty} · $${(totalPaid / 100).toFixed(0)}`);
+}
 
 
 async function getSendGrid() {
@@ -126,9 +222,111 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  /* ── POST /api/tickets/checkout — DISABLED (no payment system) ── */
-  app.post("/api/tickets/checkout", (_req, res) => {
-    res.status(503).json({ error: "Payment system not available." });
+  /* ── POST /api/webhook — Stripe payment confirmation ── */
+  app.post("/api/webhook", async (req, res) => {
+    const sig           = req.headers["stripe-signature"] as string | undefined;
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (!webhookSecret) {
+      console.error("[webhook] STRIPE_WEBHOOK_SECRET not set");
+      return res.status(400).json({ error: "Webhook not configured" });
+    }
+    if (!sig) {
+      return res.status(400).json({ error: "Missing stripe-signature header" });
+    }
+
+    let event: Stripe.Event;
+    try {
+      const stripe = getStripe();
+      event = stripe.webhooks.constructEvent(req.rawBody as Buffer, sig, webhookSecret);
+    } catch (err: any) {
+      console.error("[webhook] Signature failed:", err.message);
+      return res.status(400).json({ error: `Webhook error: ${err.message}` });
+    }
+
+    if (event.type === "checkout.session.completed") {
+      try {
+        await fulfillCheckout(event.data.object as Stripe.Checkout.Session);
+      } catch (err: any) {
+        console.error("[webhook] Fulfill error:", err.message);
+        return res.status(500).json({ error: "Fulfillment failed" });
+      }
+    }
+
+    return res.json({ received: true });
+  });
+
+  /* ── POST /api/tickets/checkout — Create Stripe Checkout Session ── */
+  app.post("/api/tickets/checkout", async (req, res) => {
+    const { tier, quantity = 1 } = req.body;
+
+    if (!tier || !TIERS[tier]) {
+      return res.status(400).json({ error: "Invalid tier. Choose General or VIP." });
+    }
+    if (quantity < 1 || quantity > 10) {
+      return res.status(400).json({ error: "Quantity must be between 1 and 10." });
+    }
+
+    try {
+      const stripe    = getStripe();
+      const tierInfo  = TIERS[tier];
+      const origin    = process.env.NODE_ENV === "production"
+        ? "https://vpoweredbrands.com"
+        : (req.headers.origin || "http://localhost:5000");
+
+      const session = await stripe.checkout.sessions.create({
+        mode:            "payment",
+        line_items: [{
+          price_data: {
+            currency:     "usd",
+            product_data: {
+              name:        `Powered by Purpose: The Launch — ${tierInfo.label}`,
+              description: "Thursday, May 21, 2026 · 6:30 PM ET · UMass Club, 1 Beacon St, Boston MA",
+              images:      ["https://vpoweredbrands.com/og-image.png"],
+            },
+            unit_amount: tierInfo.amount,
+          },
+          quantity,
+        }],
+        metadata:     { tier, quantity: String(quantity) },
+        success_url:  `${origin}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url:   `${origin}/tickets`,
+        billing_address_collection: "auto",
+      });
+
+      console.log(`[checkout] Session created — ${tier} × ${quantity} — ${session.id}`);
+      return res.json({ url: session.url });
+    } catch (err: any) {
+      console.error("[checkout] Stripe error:", err.message);
+      return res.status(500).json({ error: "Failed to create checkout session." });
+    }
+  });
+
+  /* ── GET /api/tickets/session/:sessionId — for TicketSuccess page ── */
+  app.get("/api/tickets/session/:sessionId", async (req, res) => {
+    try {
+      const ticket = await storage.getTicketBySessionId(req.params.sessionId);
+      if (!ticket) {
+        /* Ticket may still be processing — try once from Stripe directly */
+        try {
+          const stripe  = getStripe();
+          const session = await stripe.checkout.sessions.retrieve(req.params.sessionId);
+          if (session.payment_status === "paid") {
+            await fulfillCheckout(session);
+            const created = await storage.getTicketBySessionId(req.params.sessionId);
+            if (created) {
+              const user = await storage.getUserById(created.userId);
+              return res.json({ ticket: created, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
+            }
+          }
+        } catch { /* ignore */ }
+        return res.status(404).json({ error: "Ticket not found. If you completed payment, it may take a moment." });
+      }
+      const user = await storage.getUserById(ticket.userId);
+      return res.json({ ticket, attendee: { firstName: user?.firstName, lastName: user?.lastName, email: user?.email } });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
   });
 
   /* ── GET /api/tickets/calendar/:sessionId ─────────── */
