@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { registerAdminRoutes } from "./adminRoutes";
 import { generateICS } from "./calendarService";
 import { sendTicketConfirmation, sendContactAutoReply } from "./emailService";
-import { escapeHtml, escapeHref, escapeSubject } from "./sanitize";
+import { escapeHtml, escapeHref, escapeSubject, maskEmail, maskName, maskToken } from "./sanitize";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { contactMessages, waitlist } from "@shared/schema";
@@ -65,13 +65,13 @@ async function fulfillCheckout(session: Stripe.Checkout.Session) {
     emailSent:            false,
   });
 
-  console.log(`[checkout] ✅ Ticket created — ${email} · ${tier} × ${qty} · $${(totalPaid / 100).toFixed(0)}`);
+  console.log(`[checkout] ✅ Ticket created — ${maskEmail(email)} · ${tier} × ${qty} · $${(totalPaid / 100).toFixed(0)}`);
 
   /* Send confirmation email via emailService (clean HTML + plain text + .ics attachment) */
   try {
     await sendTicketConfirmation(user, ticket);
     await storage.markEmailSent(ticket.id);
-    console.log(`[checkout] 📧 Confirmation sent — ${email}`);
+    console.log(`[checkout] 📧 Confirmation sent — ${maskEmail(email)}`);
   } catch (emailErr: any) {
     console.error(`[checkout] Email failed (ticket saved) — ${emailErr.message}`);
   }
@@ -121,7 +121,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         .returning();
       if (!row) throw new Error("Insert returned no row");
 
-      console.log(`[waitlist] ✅ ${email}`);
+      console.log(`[waitlist] ✅ ${maskEmail(email)}`);
       return res.json({ ok: true });
     } catch (err: any) {
       console.error("[waitlist] Error:", err.message);
@@ -182,7 +182,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         .returning();
 
       if (!row) throw new Error("Insert returned no row");
-      console.log(`[contact] ✅ Saved — ${cleanName} <${cleanEmail}>`);
+      console.log(`[contact] ✅ Saved — ${maskName(cleanName)} <${maskEmail(cleanEmail)}>`);
 
       /* ── Step 2: Send emails (non-blocking — never blocks success) ── */
       (async () => {
@@ -234,8 +234,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           });
           console.log(`[contact] 📧 Email sent to Vanessa`);
         } catch (emailErr: any) {
-          const detail = emailErr.response?.body ? JSON.stringify(emailErr.response.body) : emailErr.message;
-          console.error("[contact] Email failed (message was saved):", detail);
+          console.error("[contact] Email failed (message was saved):", emailErr.message);
         }
       })();
 
@@ -260,12 +259,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         text: "Test email working",
         html: "<p>Test email working</p>",
       });
-      console.log(`[test-email] ✓ Sent to ${TO}`);
+      console.log(`[test-email] ✓ Sent — ${maskEmail(TO)}`);
       return res.send("✓ Test email sent to " + TO);
     } catch (err: any) {
-      const detail = err.response?.body ? JSON.stringify(err.response.body) : err.message;
-      console.error("[test-email] ✗ Error:", detail);
-      return res.status(500).send("✗ Failed: " + detail);
+      console.error("[test-email] ✗ Error:", err.message);
+      return res.status(500).send("✗ Failed: " + err.message);
     }
   });
 
@@ -342,7 +340,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         billing_address_collection: "auto",
       });
 
-      console.log(`[checkout] Session created — ${tier} × ${quantity} — ${session.id}`);
+      console.log(`[checkout] Session created — ${tier} × ${quantity} — ${maskToken(session.id)}`);
       return res.json({ url: session.url });
     } catch (err: any) {
       console.error("[checkout] Stripe error:", err.message);
@@ -375,7 +373,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       }
 
       await storage.checkInTicket(ticket.id);
-      console.log(`[validate] ✅ ${attendee.firstName} ${attendee.lastName} — ${ticket.tier}`);
+      console.log(`[validate] ✅ ${maskName(`${attendee.firstName} ${attendee.lastName}`)} — ${ticket.tier}`);
       return res.json({ status: "valid", attendee, ticket: ticketInfo });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
@@ -469,7 +467,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       }
 
       const updated = await storage.checkInTicket(ticket.id);
-      console.log(`[checkin] ✅ ${attendee.firstName} ${attendee.lastName} — ${ticket.tier} — ${ticket.id}`);
+      console.log(`[checkin] ✅ ${maskName(`${attendee.firstName} ${attendee.lastName}`)} — ${ticket.tier} — ${ticket.id}`);
       return res.json({ status: "valid", ticket: updated, attendee });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
@@ -642,7 +640,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       await db.update(tickets).set({ status: "used" }).where(eq(tickets.id, ticket.id));
 
-      console.log(`[checkin] ✅ ${user.firstName} ${user.lastName} (${ticket.tier}) checked in`);
+      console.log(`[checkin] ✅ ${maskName(`${user.firstName} ${user.lastName}`)} (${ticket.tier}) checked in`);
 
       return res.json({
         success: true,
@@ -848,7 +846,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       // Mark as used atomically
       await db.update(tickets).set({ status: "used" }).where(eq(tickets.id, ticket.id));
-      console.log(`[validate] ✅ ${user.firstName} ${user.lastName} (${ticket.tier})`);
+      console.log(`[validate] ✅ ${maskName(`${user.firstName} ${user.lastName}`)} (${ticket.tier})`);
 
       return res.json({ status: "valid", message: "Valid — welcome!", attendee, ticket: ticketInfo });
     } catch (err: any) {
