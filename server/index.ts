@@ -145,6 +145,10 @@ app.use((req, res, next) => {
         created_at TIMESTAMP DEFAULT NOW() NOT NULL
       )
     `);
+    /* Ticket columns added after initial schema — safe to run every boot */
+    await db.execute(sql`ALTER TABLE tickets ADD COLUMN IF NOT EXISTS checked_in BOOLEAN DEFAULT false`);
+    await db.execute(sql`ALTER TABLE tickets ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMP`);
+    await db.execute(sql`ALTER TABLE tickets ADD COLUMN IF NOT EXISTS unlocked_at TIMESTAMP`);
 
     /* Admin users */
     await db.execute(sql`
