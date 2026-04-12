@@ -110,8 +110,8 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
         <div
           className="absolute pointer-events-none select-none"
           style={{
-            left: "62%",
-            top: "38%",
+            left: "63%",
+            top: "29%",
             opacity: bostonLabel ? 1 : 0,
             transform: bostonLabel ? "translateY(0px)" : "translateY(6px)",
             transition: "opacity 0.8s ease, transform 0.8s ease",
