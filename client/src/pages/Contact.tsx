@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { useState } from "react";
 import { CheckCircle2, Mail, MapPin, Clock, ArrowRight, Loader2 } from "lucide-react";
@@ -42,6 +43,11 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Contact Us"
+        description="Get in touch with V Powered Brands for economic development consulting, speaking engagements, media inquiries, and partnership opportunities in Boston, MA."
+        path="/contact"
+      />
       <Navigation />
       <ParticleField />
 

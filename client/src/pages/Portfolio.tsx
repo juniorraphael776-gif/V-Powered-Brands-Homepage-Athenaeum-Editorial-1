@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
@@ -19,6 +20,11 @@ const categories = ["All", "Event", "Brand Strategy", "Research", "Education", "
 export default function Portfolio() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Portfolio"
+        description="Explore the community initiatives, small business campaigns, and economic development projects led by V Powered Brands across Boston and New England."
+        path="/portfolio"
+      />
       <Navigation />
       <ParticleField />
 

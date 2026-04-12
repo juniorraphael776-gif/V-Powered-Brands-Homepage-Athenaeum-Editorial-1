@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
 import { ArrowRight, Target, Globe, Users, Zap } from "lucide-react";
@@ -14,6 +15,11 @@ const pillars = [
 export default function Vision() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Our Vision & Mission"
+        description="Learn about V Powered Brands' mission to empower people and build futures through strategic economic development consulting in Boston, MA."
+        path="/vision"
+      />
       <Navigation />
       <ParticleField />
 

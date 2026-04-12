@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { ArrowRight, X, CheckCircle2 } from "lucide-react";
 
 /* ── Service nodes — fully asymmetric ─────────────────────────── */
@@ -111,6 +112,11 @@ export default function Services() {
 
   return (
     <div style={{ background: "#0a061a", minHeight: "100vh" }}>
+      <PageMeta
+        title="Consulting Services"
+        description="Economic development strategy, small business development, community engagement, and brand consulting services for Boston-area leaders and organizations."
+        path="/services"
+      />
       <ParticleField />
       <Navigation />
 

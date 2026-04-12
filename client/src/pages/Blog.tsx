@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { useState, useEffect, useCallback } from "react";
 import { ArrowRight, ArrowLeft, X, Clock } from "lucide-react";
@@ -530,6 +531,12 @@ export default function Blog() {
 
   return (
     <div style={{ background: "#0a061a", minHeight: "100vh" }}>
+      <PageMeta
+        title="Insights & Articles"
+        description="Thought leadership from V Powered Brands on economic development, small business growth, community impact, and Boston's evolving economic landscape."
+        path="/blog"
+        type="article"
+      />
       <ParticleField />
       <Navigation />
 
