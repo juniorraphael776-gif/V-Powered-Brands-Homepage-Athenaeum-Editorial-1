@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
 import { useEffect, useRef, useState } from "react";
@@ -421,6 +422,30 @@ export default function Home() {
 
   return (
     <div className="min-h-screen" style={{ background: "#0f0a1f" }}>
+      <PageMeta
+        title="V Powered Brands | Economic Development Consulting — Boston, MA"
+        description="Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential."
+        path="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "V Powered Brands",
+          "url": "https://vpoweredbrands.com",
+          "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png",
+          "description": "Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Boston",
+            "addressRegion": "MA",
+            "addressCountry": "US"
+          },
+          "sameAs": [
+            "https://instagram.com/v_poweredbrands",
+            "https://www.threads.net/@vjean_powered",
+            "https://linkedin.com/in/vanessajean"
+          ]
+        }}
+      />
       <ParticleField count={110} opacity={particleOpacity} />
       <Navigation />
 

@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
@@ -21,6 +22,11 @@ const statusColors: Record<string, string> = {
 export default function Projects() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Projects"
+        description="Community-driven economic development projects and initiatives by V Powered Brands — from small business strategy to neighborhood investment planning."
+        path="/projects"
+      />
       <Navigation />
       <ParticleField />
 

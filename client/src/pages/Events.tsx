@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Navigation } from "@/components/Navigation";
+import { PageMeta } from "@/components/PageMeta";
 import { ParticleField } from "@/components/ParticleField";
 import { Footer } from "@/components/Footer";
 import { Calendar, MapPin, Clock, Ticket, Users, ArrowRight } from "lucide-react";
@@ -34,6 +35,44 @@ const events = [
 export default function Events() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Events & The Launch"
+        description="Join V Powered Brands at Powered by Purpose: The Launch — May 21, 2026, UMass Club, 1 Beacon Street, Boston MA. An evening celebrating economic empowerment."
+        path="/events"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Event",
+          "name": "Powered by Purpose: The Launch",
+          "startDate": "2026-05-21T18:30:00-04:00",
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "eventStatus": "https://schema.org/EventScheduled",
+          "location": {
+            "@type": "Place",
+            "name": "UMass Club",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "1 Beacon Street",
+              "addressLocality": "Boston",
+              "addressRegion": "MA",
+              "postalCode": "02108",
+              "addressCountry": "US"
+            }
+          },
+          "description": "Join V Powered Brands for an evening of inspiration and community at the official launch of a movement built to empower people and build futures.",
+          "image": "https://vpoweredbrands.com/og-image.png",
+          "organizer": {
+            "@type": "Organization",
+            "name": "V Powered Brands",
+            "url": "https://vpoweredbrands.com"
+          },
+          "offers": {
+            "@type": "Offer",
+            "url": "https://vpoweredbrands.com/tickets",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+          }
+        }}
+      />
       <Navigation />
       <ParticleField />
 

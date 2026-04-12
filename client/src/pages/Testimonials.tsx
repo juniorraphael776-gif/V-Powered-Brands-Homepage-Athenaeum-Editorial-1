@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { ParticleField } from "@/components/ParticleField";
+import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { Link } from "wouter";
 import { Star, ArrowRight } from "lucide-react";
@@ -26,6 +27,11 @@ const stats = [
 export default function Testimonials() {
   return (
     <div className="min-h-screen bg-[hsl(270,20%,6%)]">
+      <PageMeta
+        title="Testimonials"
+        description="Hear from the entrepreneurs, community leaders, and organizations transformed by V Powered Brands' consulting and economic development work."
+        path="/testimonials"
+      />
       <Navigation />
       <ParticleField />
 

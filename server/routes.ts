@@ -89,7 +89,34 @@ async function getSendGrid() {
 }
 
 
+const BASE_URL = "https://vpoweredbrands.com";
+const TODAY   = new Date().toISOString().split("T")[0];
+
+const SITEMAP_URLS = [
+  { loc: "/",             changefreq: "weekly",  priority: "1.0" },
+  { loc: "/vision",       changefreq: "monthly", priority: "0.8" },
+  { loc: "/services",     changefreq: "monthly", priority: "0.8" },
+  { loc: "/events",       changefreq: "weekly",  priority: "0.9" },
+  { loc: "/tickets",      changefreq: "weekly",  priority: "0.9" },
+  { loc: "/blog",         changefreq: "weekly",  priority: "0.8" },
+  { loc: "/portfolio",    changefreq: "monthly", priority: "0.7" },
+  { loc: "/projects",     changefreq: "monthly", priority: "0.7" },
+  { loc: "/testimonials", changefreq: "monthly", priority: "0.7" },
+  { loc: "/contact",      changefreq: "monthly", priority: "0.6" },
+];
+
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
+
+  /* ── Sitemap ─────────────────────────────────────── */
+  app.get("/sitemap.xml", (_req, res) => {
+    const urls = SITEMAP_URLS.map(u =>
+      `  <url>\n    <loc>${BASE_URL}${u.loc}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+    ).join("\n");
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+    res.setHeader("Content-Type", "application/xml");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.send(xml);
+  });
 
   /* ── Admin routes ────────────────────────────────── */
   registerAdminRoutes(app);
