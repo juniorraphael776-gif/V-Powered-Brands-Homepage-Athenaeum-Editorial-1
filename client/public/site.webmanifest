@@ -4,20 +4,26 @@
   "description": "Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c081c",
+  "background_color": "#1a0533",
   "theme_color": "#E8157B",
   "icons": [
     {
-      "src": "/favicon-vpb-v2.png",
-      "sizes": "any",
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/vpb-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

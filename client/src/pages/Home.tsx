@@ -450,7 +450,7 @@ export default function Home() {
             "name": "V Powered Brands",
             "alternateName": "V Powered Brands Economic Development Consulting",
             "url": "https://vpoweredbrands.com",
-            "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png",
+            "logo": "https://vpoweredbrands.com/apple-touch-icon.png",
             "image": "https://vpoweredbrands.com/og-image.png",
             "description": "Boston-based economic development consulting firm specializing in small business development, community engagement, brand strategy, and workforce development in the Greater Boston area.",
             "address": {
@@ -508,7 +508,7 @@ export default function Home() {
             "@type": "Organization",
             "name": "V Powered Brands",
             "url": "https://vpoweredbrands.com",
-            "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png"
+            "logo": "https://vpoweredbrands.com/apple-touch-icon.png"
           }
         ]}
       />
