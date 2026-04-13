@@ -1,0 +1,23 @@
+{
+  "name": "V Powered Brands",
+  "short_name": "V Powered",
+  "description": "Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c081c",
+  "theme_color": "#E8157B",
+  "icons": [
+    {
+      "src": "/favicon-vpb-v2.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/vpb-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
