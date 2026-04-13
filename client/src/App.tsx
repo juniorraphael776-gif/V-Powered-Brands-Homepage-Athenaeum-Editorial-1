@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
@@ -6,7 +7,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { usePageTracking } from "@/hooks/useAnalytics";
-
 import Home from "@/pages/Home";
 import Vision from "@/pages/Vision";
 import Services from "@/pages/Services";
@@ -26,30 +26,41 @@ import ValidateTicket from "@/pages/ValidateTicket";
 import TicketWallet from "@/pages/TicketWallet";
 import Launch from "@/pages/Launch";
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [location]);
+  return null;
+}
+
 function Router() {
   usePageTracking();
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/vision" component={Vision} />
-      <Route path="/services" component={Services} />
-      <Route path="/events" component={Events} />
-      <Route path="/projects" component={Projects} />
-      <Route path="/blog" component={Blog} />
-      <Route path="/testimonials" component={Testimonials} />
-      <Route path="/portfolio" component={Portfolio} />
-      <Route path="/tickets" component={Tickets} />
-      <Route path="/tickets/success" component={TicketSuccess} />
-      <Route path="/ebooks" component={Ebooks} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/book-a-call" component={BookACall} />
-      <Route path="/admin/login" component={AdminLogin} />
-      <Route path="/admin" component={Admin} />
-      <Route path="/validate" component={ValidateTicket} />
-      <Route path="/ticket" component={TicketWallet} />
-      <Route path="/launch" component={Launch} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <ScrollToTop />
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/vision" component={Vision} />
+        <Route path="/services" component={Services} />
+        <Route path="/events" component={Events} />
+        <Route path="/projects" component={Projects} />
+        <Route path="/blog" component={Blog} />
+        <Route path="/testimonials" component={Testimonials} />
+        <Route path="/portfolio" component={Portfolio} />
+        <Route path="/tickets" component={Tickets} />
+        <Route path="/tickets/success" component={TicketSuccess} />
+        <Route path="/ebooks" component={Ebooks} />
+        <Route path="/contact" component={Contact} />
+        <Route path="/book-a-call" component={BookACall} />
+        <Route path="/admin/login" component={AdminLogin} />
+        <Route path="/admin" component={Admin} />
+        <Route path="/validate" component={ValidateTicket} />
+        <Route path="/ticket" component={TicketWallet} />
+        <Route path="/launch" component={Launch} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
