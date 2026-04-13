@@ -113,8 +113,8 @@ export default function Services() {
   return (
     <div style={{ background: "#0a061a", minHeight: "100vh" }}>
       <PageMeta
-        title="Consulting Services"
-        description="Economic development strategy, small business development, community engagement, and brand consulting services for Boston-area leaders and organizations."
+        title="Economic Development & Business Consulting Services — Boston MA | V Powered Brands"
+        description="Economic development strategy, small business launch support, brand consulting, community engagement, and workforce development services in Boston, Massachusetts and Greater New England."
         path="/services"
       />
       <ParticleField />

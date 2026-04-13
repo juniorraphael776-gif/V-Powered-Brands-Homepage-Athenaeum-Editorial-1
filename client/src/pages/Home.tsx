@@ -439,28 +439,78 @@ export default function Home() {
   return (
     <div className="min-h-screen" style={{ background: "#0f0a1f" }}>
       <PageMeta
-        title="V Powered Brands | Economic Development Consulting — Boston, MA"
-        description="Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential."
+        title="Economic Development Consulting Boston MA | V Powered Brands"
+        description="V Powered Brands — Boston's economic development consulting firm. Strategy, small business development, community engagement, and brand consulting for Boston-area leaders and organizations."
         path="/"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "V Powered Brands",
-          "url": "https://vpoweredbrands.com",
-          "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png",
-          "description": "Boston-based economic development consulting firm empowering individuals, organizations, and communities to unlock their full economic potential.",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Boston",
-            "addressRegion": "MA",
-            "addressCountry": "US"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "LocalBusiness",
+            "@id": "https://vpoweredbrands.com/#localbusiness",
+            "name": "V Powered Brands",
+            "alternateName": "V Powered Brands Economic Development Consulting",
+            "url": "https://vpoweredbrands.com",
+            "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png",
+            "image": "https://vpoweredbrands.com/og-image.png",
+            "description": "Boston-based economic development consulting firm specializing in small business development, community engagement, brand strategy, and workforce development in the Greater Boston area.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Boston",
+              "addressRegion": "MA",
+              "postalCode": "02108",
+              "addressCountry": "US"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 42.3601,
+              "longitude": -71.0589
+            },
+            "areaServed": [
+              { "@type": "City", "name": "Boston", "sameAs": "https://en.wikipedia.org/wiki/Boston" },
+              { "@type": "State", "name": "Massachusetts" },
+              { "@type": "AdministrativeArea", "name": "Greater Boston Area" },
+              { "@type": "AdministrativeArea", "name": "New England" }
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Consulting Services",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Economic Development Strategy", "description": "Comprehensive growth strategies for communities, municipalities, and organizations in Boston MA." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Small Business Development", "description": "End-to-end small business launch and scale support in the Greater Boston area." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Brand Strategy & Identity", "description": "Premium brand consulting for Boston-area businesses and organizations." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Community Engagement", "description": "Culturally-competent community engagement strategies for Boston and New England." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Workforce Development", "description": "Skills training and career pathway development programs in Massachusetts." } }
+              ]
+            },
+            "knowsAbout": [
+              "Economic Development",
+              "Small Business Development",
+              "Community Engagement",
+              "Brand Strategy",
+              "Workforce Development",
+              "Business Consulting Boston",
+              "Economic Empowerment"
+            ],
+            "founder": {
+              "@type": "Person",
+              "name": "Vanessa Jean",
+              "jobTitle": "Founder & CEO"
+            },
+            "sameAs": [
+              "https://instagram.com/v_poweredbrands",
+              "https://www.threads.net/@vjean_powered",
+              "https://linkedin.com/in/vanessajean"
+            ],
+            "priceRange": "$$"
           },
-          "sameAs": [
-            "https://instagram.com/v_poweredbrands",
-            "https://www.threads.net/@vjean_powered",
-            "https://linkedin.com/in/vanessajean"
-          ]
-        }}
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "V Powered Brands",
+            "url": "https://vpoweredbrands.com",
+            "logo": "https://vpoweredbrands.com/favicon-vpb-v2.png"
+          }
+        ]}
       />
       <ParticleField count={110} opacity={particleOpacity} />
       <Navigation />
