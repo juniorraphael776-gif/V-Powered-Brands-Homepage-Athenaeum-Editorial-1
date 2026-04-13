@@ -4,7 +4,7 @@ import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
 import { useEffect, useRef, useState } from "react";
-import globeVideo from "@assets/Meshy_AI_video_(2)_1774756838206.mp4";
+import globeVideo from "@assets/Meshy_AI_video_(3)_1776061675678.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
