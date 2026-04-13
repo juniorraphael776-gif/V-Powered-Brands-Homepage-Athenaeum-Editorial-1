@@ -4,7 +4,7 @@ import { PageMeta } from "@/components/PageMeta";
 import { Footer } from "@/components/Footer";
 import { ParticleField } from "@/components/ParticleField";
 import { useEffect, useRef, useState } from "react";
-import globeVideo from "@assets/Meshy_AI_video_(3)_1776061675678.mp4";
+import globeVideo from "@assets/Meshy_AI_video_(4)_1776062547578.mp4";
 import bostonVideo from "@assets/ScreenRecording_03-28-2026_20-57-06_1_1774747749267.mp4";
 import eventPhoto1 from "@assets/WhatsApp_Image_2026-04-06_at_12.41.37_1775514436536.jpeg";
 import eventPhoto2 from "@assets/WhatsApp_Image_2026-04-06_at_12.45.48_1775514436538.jpeg";
@@ -101,6 +101,22 @@ function CinematicHero({ children }: { children: React.ReactNode }) {
       {/* Pink glow accent */}
       <div className="absolute inset-0 pointer-events-none"
         style={{ background: "radial-gradient(ellipse at 15% 60%, rgba(255,78,205,0.13) 0%, transparent 55%)" }} />
+
+      {/* Violet glow around USA territory — globe phase only */}
+      {!bostonVisible && (
+        <div className="absolute inset-0 pointer-events-none" style={{
+          opacity: bostonLabel ? 0.85 : 0,
+          transition: "opacity 1.2s ease",
+          background: [
+            /* Broad violet halo centered on continental USA */
+            "radial-gradient(ellipse 62% 48% at 47% 47%, rgba(120,40,220,0.32) 0%, rgba(90,20,180,0.18) 40%, transparent 72%)",
+            /* Secondary inner violet pulse — East Coast / Boston area */
+            "radial-gradient(ellipse 22% 28% at 68% 33%, rgba(160,60,255,0.28) 0%, transparent 65%)",
+            /* Deep violet edge vignette to make map pop */
+            "radial-gradient(ellipse 90% 80% at 50% 50%, transparent 50%, rgba(30,0,60,0.55) 100%)",
+          ].join(", "),
+        }} />
+      )}
 
       {/* Grid texture */}
       <div className="absolute inset-0 bg-grid opacity-25 pointer-events-none" />
