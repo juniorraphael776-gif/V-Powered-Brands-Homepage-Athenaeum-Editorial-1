@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import helmet from "helmet";
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { registerRoutes } from "./routes";
@@ -15,8 +16,64 @@ Sentry.init({
 
 const app = express();
 const httpServer = createServer(app);
+const isProd = process.env.NODE_ENV === "production";
 
 app.set("trust proxy", 1);
+
+/* ── Security headers (Helmet) ───────────────────── */
+app.use(helmet({
+  /* Remove X-Powered-By to avoid revealing Express */
+  hidePoweredBy: true,
+
+  /* X-Frame-Options — prevent clickjacking */
+  frameguard: { action: "sameorigin" },
+
+  /* X-Content-Type-Options — prevent MIME sniffing */
+  noSniff: true,
+
+  /* X-DNS-Prefetch-Control */
+  dnsPrefetchControl: { allow: false },
+
+  /* Strict-Transport-Security — force HTTPS */
+  hsts: {
+    maxAge: 31536000,         // 1 year
+    includeSubDomains: true,
+    preload: true,
+  },
+
+  /* Referrer-Policy */
+  referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+
+  /* Cross-Origin-Embedder-Policy: off — needed for Google Fonts, Stripe, external videos */
+  crossOriginEmbedderPolicy: false,
+
+  /* Content-Security-Policy — only in production to avoid breaking Vite HMR */
+  contentSecurityPolicy: isProd ? {
+    directives: {
+      defaultSrc:     ["'self'"],
+      scriptSrc:      ["'self'", "'unsafe-inline'", "https://js.stripe.com"],
+      styleSrc:       ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc:        ["'self'", "https://fonts.gstatic.com", "data:"],
+      imgSrc:         ["'self'", "data:", "blob:", "https:"],
+      mediaSrc:       ["'self'", "blob:"],
+      connectSrc:     ["'self'", "https://api.stripe.com", "https://hooks.stripe.com", "https://*.sentry.io", "https:"],
+      frameSrc:       ["'self'", "https://js.stripe.com", "https://hooks.stripe.com"],
+      workerSrc:      ["'self'", "blob:"],
+      objectSrc:      ["'none'"],
+      baseUri:        ["'self'"],
+      formAction:     ["'self'"],
+    },
+  } : false,
+}));
+
+/* ── Permissions-Policy (camera needed for QR check-in) ── */
+app.use((_req, res, next) => {
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(self), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\")"
+  );
+  next();
+});
 
 declare module "http" {
   interface IncomingMessage {
