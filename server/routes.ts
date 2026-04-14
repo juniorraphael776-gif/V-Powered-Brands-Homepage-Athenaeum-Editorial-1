@@ -17,7 +17,7 @@ import crypto from "crypto";
 function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY not set");
-  return new Stripe(key, { apiVersion: "2026-02-25.preview" as any });
+  return new Stripe(key, { apiVersion: "2023-10-16" as any });
 }
 
 /* ── Ticket prices ─────────────────────────────────── */
@@ -372,8 +372,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         success_url:  `${origin}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:   `${origin}/tickets`,
         billing_address_collection: "auto",
-        managed_payments: { enabled: true },
-      } as any);
+      });
 
       console.log(`[checkout] Session created — ${tier} × ${quantity} — ${maskToken(session.id)}`);
       return res.json({ url: session.url });
