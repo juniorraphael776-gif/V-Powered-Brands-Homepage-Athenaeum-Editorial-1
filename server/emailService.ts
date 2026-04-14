@@ -166,7 +166,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
       to:      user.email,
       from:    { email: fromEmail, name: "V Powered Brands" },
       replyTo: process.env.FROM_EMAIL!,
-      subject: `You're registered — Powered by Purpose: The Launch`,
+      subject: `Order Confirmed: Your Ticket to Powered by Purpose`,
       text,
       html,
       headers: {
