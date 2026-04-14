@@ -45,7 +45,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
     ``,
     `Present your QR code at the door. A .ics calendar file is attached.`,
     ``,
-    `Questions? ${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}`,
+    `Questions? ${process.env.FROM_EMAIL || "hello@vpoweredbrands.com"}`,
     ``,
     `See you May 21st,`,
     `Vanessa & the V Powered Brands team`,
@@ -134,7 +134,7 @@ export async function sendTicketConfirmation(user: User, ticket: Ticket): Promis
           </p>
           <p style="margin:0;font-size:14px;color:#374151;line-height:1.7;">
             Questions? Reply to this email or contact us at
-            <a href="mailto:${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}" style="color:#7c3aed;text-decoration:none;">${process.env.FROM_EMAIL || "vanessa@vpoweredbrands.com"}</a>
+            <a href="mailto:${process.env.FROM_EMAIL || "hello@vpoweredbrands.com"}" style="color:#7c3aed;text-decoration:none;">${process.env.FROM_EMAIL || "hello@vpoweredbrands.com"}</a>
           </p>
         </td></tr>
 

@@ -186,7 +186,7 @@ export function PrivacyPolicy() {
           "Withdrawal of consent — opt out of marketing at any time",
         ]} />
         <P>To exercise any of these rights, contact us at:</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Privacy Rights Request" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Privacy Rights Request" />
         <P style={{ marginTop: 12 }}>We will respond within 30 days. CCPA residents may also designate an authorized agent to submit requests on their behalf.</P>
       </Section>
 
@@ -228,7 +228,7 @@ export function PrivacyPolicy() {
       <Section title="14. Contact Us">
         <P>For any questions, requests, or concerns regarding this Privacy Policy:</P>
         <P><Strong>V Powered Brands</Strong><br />Boston, Massachusetts, United States</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Privacy Policy Inquiry" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Privacy Policy Inquiry" />
       </Section>
     </LegalShell>
   );
@@ -284,7 +284,7 @@ export function TermsOfUse() {
           "Digital products (e-books, downloadable resources) are non-refundable once accessed.",
           "Consulting services are subject to the specific terms outlined in your service agreement.",
         ]} />
-        <P><Strong>Chargebacks:</Strong> Initiating a chargeback without first contacting us may result in account suspension. Please reach out to <a href="mailto:vanessa@vpoweredbrands.com" style={{ color: VIOLET }}>vanessa@vpoweredbrands.com</a> before disputing any charge.</P>
+        <P><Strong>Chargebacks:</Strong> Initiating a chargeback without first contacting us may result in account suspension. Please reach out to <a href="mailto:hello@vpoweredbrands.com" style={{ color: VIOLET }}>hello@vpoweredbrands.com</a> before disputing any charge.</P>
       </Section>
 
       <Section title="5. Intellectual Property">
@@ -326,7 +326,7 @@ export function TermsOfUse() {
 
       <Section title="10. Governing Law & Dispute Resolution">
         <P>These Terms are governed by and construed in accordance with the laws of the <Strong>Commonwealth of Massachusetts, United States</Strong>, without regard to conflict of law principles.</P>
-        <P><Strong>Dispute resolution:</Strong> Before initiating formal proceedings, you agree to contact us at <a href="mailto:vanessa@vpoweredbrands.com" style={{ color: VIOLET }}>vanessa@vpoweredbrands.com</a> and attempt to resolve the dispute informally. If not resolved within 30 days, disputes shall be resolved by binding arbitration administered under the rules of the American Arbitration Association (AAA), except that either party may seek injunctive relief in a court of competent jurisdiction.</P>
+        <P><Strong>Dispute resolution:</Strong> Before initiating formal proceedings, you agree to contact us at <a href="mailto:hello@vpoweredbrands.com" style={{ color: VIOLET }}>hello@vpoweredbrands.com</a> and attempt to resolve the dispute informally. If not resolved within 30 days, disputes shall be resolved by binding arbitration administered under the rules of the American Arbitration Association (AAA), except that either party may seek injunctive relief in a court of competent jurisdiction.</P>
         <P>You agree to resolve disputes individually and waive any right to participate in a class action or representative proceeding.</P>
       </Section>
 
@@ -338,7 +338,7 @@ export function TermsOfUse() {
       <Section title="12. Contact">
         <P>For questions about these Terms of Use:</P>
         <P><Strong>V Powered Brands</Strong><br />Boston, Massachusetts, United States</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Terms of Use Inquiry" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Terms of Use Inquiry" />
       </Section>
     </LegalShell>
   );
@@ -457,7 +457,7 @@ export function DataCompliance() {
           "Fulfill valid requests within 30 days (or 45 days for CCPA requests)",
           "Provide responses at no charge, unless requests are manifestly unfounded or excessive",
         ]} />
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Data Rights Request" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Data Rights Request" />
       </Section>
 
       <Section title="11. International Data Transfers">
@@ -471,7 +471,7 @@ export function DataCompliance() {
 
       <Section title="12. Policy Review">
         <P>This policy is reviewed and updated at minimum annually, or when significant changes to our data processing activities, applicable law, or technology occur. Questions or compliance inquiries may be directed to:</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Compliance Inquiry" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Compliance Inquiry" />
       </Section>
     </LegalShell>
   );
@@ -534,7 +534,7 @@ export function IPPolicy() {
           "Your physical or electronic signature",
         ]} />
         <P>Submit DMCA notices to our designated Copyright Agent:</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="DMCA Copyright Takedown Notice" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="DMCA Copyright Takedown Notice" />
       </Section>
 
       <Section title="5. How We Handle Infringement Claims">
@@ -576,13 +576,13 @@ export function IPPolicy() {
           "In any disparaging or misleading context",
         ]} />
         <P>Requests for trademark licensing or co-branding partnerships should be directed to:</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Trademark / Brand Partnership Request" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Trademark / Brand Partnership Request" />
       </Section>
 
       <Section title="8. Contact for Legal Notices">
         <P>All intellectual property-related inquiries, infringement reports, and legal notices should be directed to:</P>
         <P><Strong>V Powered Brands — Legal</Strong><br />Boston, Massachusetts, United States</P>
-        <ContactBox email="vanessa@vpoweredbrands.com" subject="Legal Notice — IP/Copyright" />
+        <ContactBox email="hello@vpoweredbrands.com" subject="Legal Notice — IP/Copyright" />
         <P style={{ marginTop: 12, fontSize: 12, color: DIM }}>We aim to respond to all legal inquiries within 5 business days. For urgent matters involving imminent harm or active infringement, please indicate "URGENT" in your subject line.</P>
       </Section>
     </LegalShell>

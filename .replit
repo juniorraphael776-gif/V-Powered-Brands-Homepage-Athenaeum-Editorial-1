@@ -46,5 +46,5 @@ integrations = ["stripe:1.0.0", "sendgrid:1.0.0"]
 [userenv.shared]
 STAFF_PIN = "VP0426"
 PRE_LAUNCH = "true"
-FROM_EMAIL = "vanessa@vpoweredbrands.com"
-CONTACT_NOTIFICATION_EMAIL = "vanessa@vpoweredbrands.com"
+FROM_EMAIL = "hello@vpoweredbrands.com"
+CONTACT_NOTIFICATION_EMAIL = "hello@vpoweredbrands.com"
