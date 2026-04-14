@@ -16,14 +16,14 @@ const TIERS = [
   {
     id: "General",
     name: "General Admission",
+    subtitle: "Step into the room. Make your presence known.",
     price: 65,
     badge: null,
+    perksHeader: "What's Included",
     perks: [
-      "Full event access",
-      "Networking reception",
-      "Keynote & panel sessions",
-      "Light refreshments",
-      "Digital event program",
+      { title: "Curated Networking Floor", desc: "Access to our main floor — where top-tier business professionals and creatives collide." },
+      { title: "Elevated Atmosphere", desc: "Premium hors d'oeuvres and a crafted welcome cocktail waiting on your arrival." },
+      { title: "Panel Access", desc: "Sit front-row to conversations that challenge, inspire, and push you further." },
     ],
     cta: "Claim Your Seat",
     highlighted: false,
@@ -31,15 +31,15 @@ const TIERS = [
   {
     id: "VIP",
     name: "VIP — Exclusive Access",
+    subtitle: "For those who don't just attend — they arrive with intention.",
     price: 125,
     badge: "Most Popular",
+    perksHeader: "All GA Benefits, Plus",
     perks: [
-      "Everything in General",
-      "Priority seating (front section)",
-      "VIP pre-event cocktail hour",
-      "Meet & greet with speakers",
-      "Exclusive gift bag",
-      "Photo opportunity with Vanessa",
+      { title: "Exclusive VIP Lounge", desc: "Reserved seating in a dedicated space designed for deeper, high-value conversations." },
+      { title: "Premium Drink Tickets", desc: "Two complimentary drinks from the private bar — because your experience should feel like it." },
+      { title: "Curated Introductions", desc: "Our team personally connects you with guests aligned to your goals. Not random. Intentional." },
+      { title: "Executive Gift Bag", desc: "Leave with more than memories — curated resources and premium goods from our sponsors." },
     ],
     cta: "Secure Your VIP Access",
     highlighted: true,
@@ -121,16 +121,25 @@ function TierCard({ tier }: { tier: typeof TIERS[0] }) {
           ${tier.price}
         </p>
         <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginTop: 4 }}>per ticket · USD</p>
+        {tier.subtitle && (
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 10, fontStyle: "italic", lineHeight: 1.5 }}>{tier.subtitle}</p>
+        )}
       </div>
 
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-        {tier.perks.map(p => (
-          <li key={p} style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13, color: "rgba(255,255,255,0.65)", lineHeight: 1.5 }}>
-            <Check size={13} style={{ color: tier.highlighted ? pink : "rgba(255,255,255,0.3)", flexShrink: 0, marginTop: 2 }} />
-            {p}
-          </li>
-        ))}
-      </ul>
+      <div>
+        <p style={{ fontSize: 9, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,0.25)", marginBottom: 14 }}>{tier.perksHeader}</p>
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 16 }}>
+          {tier.perks.map(p => (
+            <li key={p.title} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+              <Check size={13} style={{ color: tier.highlighted ? pink : "rgba(255,255,255,0.3)", flexShrink: 0, marginTop: 3 }} />
+              <div>
+                <p style={{ fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase", fontWeight: 700, color: "rgba(255,255,255,0.85)", margin: 0, marginBottom: 3 }}>{p.title}</p>
+                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", margin: 0, lineHeight: 1.55 }}>{p.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* Quantity selector */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
