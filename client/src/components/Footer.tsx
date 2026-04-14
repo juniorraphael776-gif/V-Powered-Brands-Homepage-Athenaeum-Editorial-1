@@ -105,9 +105,26 @@ export function Footer() {
           <p className="text-xs tracking-wide" style={{ color: "rgba(255,255,255,0.35)" }}>
             © 2026 V Powered Brands. All rights reserved.
           </p>
-          <p className="text-xs tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.35)" }}>
-            Empower · Build · Transform
-          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 justify-center">
+            {[
+              { label: "Privacy Policy",   href: "/privacy" },
+              { label: "Terms of Use",     href: "/terms" },
+              { label: "Data & Compliance", href: "/data-compliance" },
+              { label: "IP Policy",        href: "/ip-policy" },
+            ].map(link => (
+              <Link
+                key={link.href}
+                href={link.href}
+                data-testid={`footer-legal-${link.href.replace("/", "")}`}
+                className="text-xs tracking-wide transition-colors"
+                style={{ color: "rgba(255,255,255,0.3)" }}
+                onMouseEnter={e => { (e.target as HTMLElement).style.color = "#ff4ecd"; }}
+                onMouseLeave={e => { (e.target as HTMLElement).style.color = "rgba(255,255,255,0.3)"; }}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

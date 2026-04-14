@@ -25,6 +25,7 @@ import AdminLogin from "@/pages/AdminLogin";
 import ValidateTicket from "@/pages/ValidateTicket";
 import TicketWallet from "@/pages/TicketWallet";
 import Launch from "@/pages/Launch";
+import { PrivacyPolicy, TermsOfUse, DataCompliance, IPPolicy } from "@/pages/Legal";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -58,6 +59,10 @@ function Router() {
         <Route path="/validate" component={ValidateTicket} />
         <Route path="/ticket" component={TicketWallet} />
         <Route path="/launch" component={Launch} />
+        <Route path="/privacy" component={PrivacyPolicy} />
+        <Route path="/terms" component={TermsOfUse} />
+        <Route path="/data-compliance" component={DataCompliance} />
+        <Route path="/ip-policy" component={IPPolicy} />
         <Route component={NotFound} />
       </Switch>
     </>
