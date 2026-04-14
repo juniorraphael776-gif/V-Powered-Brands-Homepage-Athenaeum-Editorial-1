@@ -16,7 +16,7 @@ const events = [
     category: "Flagship Launch",
     status: "Open",
     spots: "Limited seats",
-    highlights: ["Networking Mixer", "VIP Experience Available"],
+    highlights: ["Welcome Reception", "Curated Networking Mixer", "Interactive Panel Discussion", "VIP Experience Available"],
   },
   {
     title: "Small Business Strategy Workshop",
