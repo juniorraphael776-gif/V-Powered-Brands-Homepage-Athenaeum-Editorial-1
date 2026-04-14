@@ -361,6 +361,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
             product_data: {
               name:        `Powered by Purpose: The Launch — ${tierInfo.label}`,
               description: "Thursday, May 21, 2026 · 6:30 PM ET · UMass Club, 1 Beacon St, Boston MA",
+              images:      ["https://vpoweredbrands.com/event-promo.jpg"],
             },
             unit_amount: tierInfo.amount,
           },
