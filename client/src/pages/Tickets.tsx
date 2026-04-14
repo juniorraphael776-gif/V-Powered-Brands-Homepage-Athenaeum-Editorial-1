@@ -21,7 +21,7 @@ const TIERS = [
     badge: null,
     perksHeader: "What's Included",
     perks: [
-      { title: "Curated Networking Floor", desc: "Access to our main floor — where top-tier business professionals and creatives collide." },
+      { title: "Curated Networking", desc: "Access to our main room where top-tier business professionals and creatives collide." },
       { title: "Elevated Atmosphere", desc: "Premium hors d'oeuvres and a crafted welcome cocktail waiting on your arrival." },
       { title: "Panel Access", desc: "Sit front-row to conversations that challenge, inspire, and push you further." },
     ],
