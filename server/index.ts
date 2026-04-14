@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/node";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { registerRoutes } from "./routes";
@@ -74,6 +75,32 @@ app.use((_req, res, next) => {
   );
   next();
 });
+
+/* ── Rate limiting ───────────────────────────────────── */
+/* General: 100 requests per 15 min per IP for all API routes */
+const apiLimiter = rateLimit({
+  windowMs:         15 * 60 * 1000,
+  max:              100,
+  standardHeaders:  "draft-7",
+  legacyHeaders:    false,
+  message:          { error: "Too many requests — please try again later." },
+  skip:             (req) => req.path === "/api/webhook", // never block Stripe webhooks
+});
+
+/* Auth: 5 attempts per 15 min per IP for login/auth routes */
+const authLimiter = rateLimit({
+  windowMs:         15 * 60 * 1000,
+  max:              5,
+  standardHeaders:  "draft-7",
+  legacyHeaders:    false,
+  message:          { error: "Too many attempts — please wait 15 minutes before trying again." },
+});
+
+app.use("/api/", apiLimiter);
+app.use("/api/admin/login",           authLimiter);
+app.use("/api/admin/change-password", authLimiter);
+app.use("/api/tickets/validate",      authLimiter);
+app.use("/api/validate",              authLimiter);
 
 declare module "http" {
   interface IncomingMessage {
