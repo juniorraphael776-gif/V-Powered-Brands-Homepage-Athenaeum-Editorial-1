@@ -36,7 +36,7 @@ const TIERS = [
     badge: "Most Popular",
     perksHeader: "All GA Benefits, Plus",
     perks: [
-      { title: "Exclusive VIP Lounge", desc: "Reserved seating in a dedicated space designed for deeper, high-value conversations." },
+      { title: "Exclusive VIP Seating", desc: "Reserved seating in a dedicated space designed for deeper, high-value conversations." },
       { title: "Premium Drink Tickets", desc: "Two complimentary drinks from the private bar — because your experience should feel like it." },
       { title: "Curated Introductions", desc: "Our team personally connects you with guests aligned to your goals. Not random. Intentional." },
       { title: "Executive Gift Bag", desc: "Leave with more than memories — curated resources and premium goods from our sponsors." },
