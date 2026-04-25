@@ -21,6 +21,18 @@ const isProd = process.env.NODE_ENV === "production";
 
 app.set("trust proxy", 1);
 
+/* ── www → canonical redirect (301) ─────────────── */
+/* Catches: http://www.vpoweredbrands.com, https://www.vpoweredbrands.com
+   Redirects all to: https://vpoweredbrands.com                          */
+app.use((req, res, next) => {
+  const host = req.hostname;
+  if (host && host.startsWith("www.")) {
+    const canonical = `https://${host.replace(/^www\./, "")}${req.url}`;
+    return res.redirect(301, canonical);
+  }
+  next();
+});
+
 /* ── Security headers (Helmet) ───────────────────── */
 app.use(helmet({
   /* Remove X-Powered-By to avoid revealing Express */
