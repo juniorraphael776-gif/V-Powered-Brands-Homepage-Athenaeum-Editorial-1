@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 
 const SITE_NAME = "V Powered Brands";
 const BASE_URL  = "https://vpoweredbrands.com";
-const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.png?v=2`;
 
 interface PageMetaProps {
   title: string;
