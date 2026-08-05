@@ -1,8 +1,14 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "vvFh_HotB9KDBPz8p1YsK"
 uri = "file://client/public/og-image.png"
 type = "image"
 title = "vpb-og-brand-v2"
+
+[[outputs]]
+id = "f8PVps48I4FQQtD1tWhgZ"
+uri = "file://vpoweredbrands-source.zip"
+type = "unspecified"
+title = "vpoweredbrands-source.zip"
+description = "Code source complet — server, client, shared, config (sans node_modules ni dist)"
