@@ -1,9 +1,9 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
-import { db } from "./db";
+import { db } from "./db.js";
 import { sql, eq, desc } from "drizzle-orm";
-import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "../shared/schema";
-import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
+import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "../shared/schema.js";
+import { escapeHtml, escapeSubject, maskEmail } from "./sanitize.js";
 
 /* ── Auth middleware ─────────────────────────────── */
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -363,7 +363,7 @@ export function registerAdminRoutes(app: Express) {
   // Manually run the reminder job (for testing or emergency use)
   app.post("/api/admin/reminders/trigger", requireAdmin, async (req, res) => {
     try {
-      const { runReminderJob } = await import("./reminderService");
+      const { runReminderJob } = await import("./reminderService.js");
       const result = await runReminderJob();
       return res.json({ ok: true, ...result });
     } catch (err: any) {
@@ -492,7 +492,7 @@ export function registerAdminRoutes(app: Express) {
     try {
       const QRCode  = (await import("qrcode")).default;
       const crypto  = await import("crypto");
-      const { storage } = await import("./storage");
+      const { storage } = await import("./storage.js");
 
       const PRICES: Record<string, number> = { General: 6500, VIP: 12500 };
       const totalPaid = PRICES[tier] * quantity;
@@ -527,7 +527,7 @@ export function registerAdminRoutes(app: Express) {
       /* Send email via the same service as real ticket confirmations */
       let emailSent = false;
       try {
-        const { sendTicketConfirmation } = await import("./emailService");
+        const { sendTicketConfirmation } = await import("./emailService.js");
         await sendTicketConfirmation(user, ticket);
         emailSent = true;
         console.log(`[test-flow] ✅ Confirmation email sent — ${maskEmail(email)}`);

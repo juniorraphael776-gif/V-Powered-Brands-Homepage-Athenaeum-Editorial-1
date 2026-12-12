@@ -1,10 +1,10 @@
 import cron from "node-cron";
 import sgMail from "@sendgrid/mail";
-import { db } from "./db";
+import { db } from "./db.js";
 import { sql, eq, and } from "drizzle-orm";
-import { tickets, users, reminderLogs } from "../shared/schema";
-import { generateICS } from "./calendarService";
-import { maskEmail } from "./sanitize";
+import { tickets, users, reminderLogs } from "../shared/schema.js";
+import { generateICS } from "./calendarService.js";
+import { maskEmail } from "./sanitize.js";
 
 // Fixed event — May 21, 2026 · 6:30 PM ET (Boston)
 const EVENT_DATE = new Date("2026-05-21T22:30:00Z"); // UTC

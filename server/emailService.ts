@@ -1,7 +1,7 @@
 import sgMail from '@sendgrid/mail';
-import type { Ticket, User } from "../shared/schema";
-import { generateICS } from "./calendarService";
-import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
+import type { Ticket, User } from "../shared/schema.js";
+import { generateICS } from "./calendarService.js";
+import { escapeHtml, escapeSubject, maskEmail } from "./sanitize.js";
 
 function getSendGridClient() {
   const apiKey = process.env.SENDGRID_API_KEY;

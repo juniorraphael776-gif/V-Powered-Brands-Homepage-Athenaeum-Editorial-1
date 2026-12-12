@@ -1,8 +1,8 @@
 import QRCode from "qrcode";
 import { randomUUID } from "crypto";
-import { storage } from "./storage";
-import { sendTicketConfirmation } from "./emailService";
-import type { Ticket, User } from "../shared/schema";
+import { storage } from "./storage.js";
+import { sendTicketConfirmation } from "./emailService.js";
+import type { Ticket, User } from "../shared/schema.js";
 
 export interface CreateTicketParams {
   user: User;

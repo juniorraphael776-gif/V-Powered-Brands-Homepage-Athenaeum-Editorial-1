@@ -3,9 +3,9 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import express, { type Request, Response, NextFunction } from "express";
 import session from "express-session";
-import { registerRoutes } from "./routes";
+import { registerRoutes } from "./routes.js";
 import { createServer } from "http";
-import { validateEnv } from "./validateEnv";
+import { validateEnv } from "./validateEnv.js";
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
@@ -227,7 +227,7 @@ export function getApp() {
 
     /* ── DB migrations ───────────────────────────────── */
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { sql } = await import("drizzle-orm");
 
       await db.execute(sql`

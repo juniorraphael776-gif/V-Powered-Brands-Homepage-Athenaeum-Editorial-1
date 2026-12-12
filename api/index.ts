@@ -3,7 +3,7 @@
  * All /api/* requests are routed here by vercel.json.
  */
 import type { IncomingMessage, ServerResponse } from "http";
-import { getApp } from "../server/app";
+import { getApp } from "../server/app.js";
 
 // Cache the initialised app across warm invocations (same Lambda container).
 let appPromise: ReturnType<typeof getApp> | null = null;

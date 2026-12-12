@@ -1,6 +1,6 @@
-import { users, tickets, type User, type InsertUser, type Ticket, type InsertTicket } from "../shared/schema";
+import { users, tickets, type User, type InsertUser, type Ticket, type InsertTicket } from "../shared/schema.js";
 import { eq, sql } from "drizzle-orm";
-import { db } from "./db";
+import { db } from "./db.js";
 
 export interface IStorage {
   /* Users */
