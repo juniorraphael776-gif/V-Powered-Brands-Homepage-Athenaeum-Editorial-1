@@ -74,15 +74,10 @@ export function getApp() {
 
     app.set("trust proxy", 1);
 
-    /* ── www → canonical redirect (301) ─────────────── */
-    app.use((req, res, next) => {
-      const host = req.hostname;
-      if (host && host.startsWith("www.")) {
-        const canonical = `https://${host.replace(/^www\./, "")}${req.url}`;
-        return res.redirect(301, canonical);
-      }
-      next();
-    });
+    // NOTE: domain canonicalization (www vs non-www) is handled by the hosting
+    // platform (Vercel). An app-level www→non-www redirect here conflicts with
+    // Vercel's non-www→www redirect and creates an infinite loop on /api/*
+    // ("Failed to fetch" on the client). Do not add a host redirect here.
 
     /* ── Security headers (Helmet) ───────────────────── */
     app.use(
