@@ -1,6 +1,6 @@
-import { getApp, log } from "./app";
+import { getApp, log } from "./app.js";
 
-// Re-export log so existing imports from "./index" still work
+// Re-export log so existing imports from "./index.js" still work
 export { log };
 
 (async () => {
@@ -9,7 +9,7 @@ export { log };
   /* Reminder cron (best-effort — skipped in serverless environments) */
   if (!process.env.VERCEL) {
     try {
-      const { startReminderCron } = await import("./reminderService");
+      const { startReminderCron } = await import("./reminderService.js");
       startReminderCron();
     } catch (err: any) {
       console.warn("[reminder] Could not start cron:", err.message);
@@ -17,10 +17,10 @@ export { log };
   }
 
   if (process.env.NODE_ENV === "production") {
-    const { serveStatic } = await import("./static");
+    const { serveStatic } = await import("./static.js");
     serveStatic(app);
   } else {
-    const { setupVite } = await import("./vite");
+    const { setupVite } = await import("./vite.js");
     await setupVite(httpServer, app);
   }
 

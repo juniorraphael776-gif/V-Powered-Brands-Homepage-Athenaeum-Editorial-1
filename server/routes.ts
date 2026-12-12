@@ -1,14 +1,14 @@
 import type { Express } from "express";
 import type { Server } from "http";
-import { storage } from "./storage";
-import { registerAdminRoutes, requireAdmin } from "./adminRoutes";
-import { generateICS } from "./calendarService";
-import { sendTicketConfirmation, sendContactAutoReply } from "./emailService";
-import { escapeHtml, escapeHref, escapeSubject, maskEmail, maskName, maskToken } from "./sanitize";
-import { contactLimiter, waitlistLimiter, checkoutLimiter, generalApiLimiter } from "./rateLimit";
-import { db } from "./db";
+import { storage } from "./storage.js";
+import { registerAdminRoutes, requireAdmin } from "./adminRoutes.js";
+import { generateICS } from "./calendarService.js";
+import { sendTicketConfirmation, sendContactAutoReply } from "./emailService.js";
+import { escapeHtml, escapeHref, escapeSubject, maskEmail, maskName, maskToken } from "./sanitize.js";
+import { contactLimiter, waitlistLimiter, checkoutLimiter, generalApiLimiter } from "./rateLimit.js";
+import { db } from "./db.js";
 import { eq } from "drizzle-orm";
-import { contactMessages, waitlist } from "@shared/schema";
+import { contactMessages, waitlist } from "../shared/schema.js";
 import Stripe from "stripe";
 import QRCode from "qrcode";
 import crypto from "crypto";
@@ -163,7 +163,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ── POST /api/analytics ─ public event tracking ── */
   app.post("/api/analytics", async (req, res) => {
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { sql } = await import("drizzle-orm");
       const { eventType, page, tier, sessionId } = req.body;
       if (!eventType) return res.status(400).json({ error: "eventType required" });
@@ -574,9 +574,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ── GET /api/tickets/verify/:token ──────────────── */
   app.get("/api/tickets/verify/:token", async (req, res) => {
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { eq, or } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema.js");
 
       const token = req.params.token;
 
@@ -647,9 +647,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
 
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema.js");
 
       const token = req.params.token;
       const rows = await db
@@ -703,9 +703,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   ──────────────────────────────────────────────────────────────────── */
   app.get("/api/tickets/view/:token", async (req, res) => {
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema.js");
 
       const token = req.params.token;
       const rows = await db
@@ -754,9 +754,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   ──────────────────────────────────────────────────────────────────── */
   app.post("/api/tickets/unlock/:token", async (req, res) => {
     try {
-      const { db } = await import("./db");
+      const { db } = await import("./db.js");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema.js");
 
       const token = req.params.token;
       const rows = await db
@@ -834,9 +834,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
 
     try {
-      const { db }              = await import("./db");
+      const { db }              = await import("./db.js");
       const { eq }              = await import("drizzle-orm");
-      const { tickets, users }  = await import("@shared/schema");
+      const { tickets, users }  = await import("../shared/schema.js");
 
       const rows = await db
         .select({ ticket: tickets, user: users })

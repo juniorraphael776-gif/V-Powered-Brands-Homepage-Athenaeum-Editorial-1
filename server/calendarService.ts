@@ -1,4 +1,4 @@
-import type { Ticket } from "@shared/schema";
+import type { Ticket } from "../shared/schema.js";
 
 // Event details — May 21, 2026 · 6:30 PM ET (UTC-4 in summer = EDT)
 // 6:30 PM EDT = 22:30 UTC ; 3-hour event ends 1:30 AM UTC May 22
