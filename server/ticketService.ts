@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { randomUUID } from "crypto";
 import { storage } from "./storage";
 import { sendTicketConfirmation } from "./emailService";
-import type { Ticket, User } from "@shared/schema";
+import type { Ticket, User } from "../shared/schema";
 
 export interface CreateTicketParams {
   user: User;

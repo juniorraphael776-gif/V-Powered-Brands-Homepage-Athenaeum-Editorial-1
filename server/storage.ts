@@ -1,4 +1,4 @@
-import { users, tickets, type User, type InsertUser, type Ticket, type InsertTicket } from "@shared/schema";
+import { users, tickets, type User, type InsertUser, type Ticket, type InsertTicket } from "../shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { db } from "./db";
 

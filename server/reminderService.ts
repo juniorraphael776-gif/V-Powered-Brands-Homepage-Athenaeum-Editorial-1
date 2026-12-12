@@ -2,7 +2,7 @@ import cron from "node-cron";
 import sgMail from "@sendgrid/mail";
 import { db } from "./db";
 import { sql, eq, and } from "drizzle-orm";
-import { tickets, users, reminderLogs } from "@shared/schema";
+import { tickets, users, reminderLogs } from "../shared/schema";
 import { generateICS } from "./calendarService";
 import { maskEmail } from "./sanitize";
 

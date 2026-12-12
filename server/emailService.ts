@@ -1,5 +1,5 @@
 import sgMail from '@sendgrid/mail';
-import type { Ticket, User } from "@shared/schema";
+import type { Ticket, User } from "../shared/schema";
 import { generateICS } from "./calendarService";
 import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
 

@@ -8,7 +8,7 @@ import { escapeHtml, escapeHref, escapeSubject, maskEmail, maskName, maskToken }
 import { contactLimiter, waitlistLimiter, checkoutLimiter, generalApiLimiter } from "./rateLimit";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
-import { contactMessages, waitlist } from "@shared/schema";
+import { contactMessages, waitlist } from "../shared/schema";
 import Stripe from "stripe";
 import QRCode from "qrcode";
 import crypto from "crypto";
@@ -576,7 +576,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { db } = await import("./db");
       const { eq, or } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema");
 
       const token = req.params.token;
 
@@ -649,7 +649,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { db } = await import("./db");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema");
 
       const token = req.params.token;
       const rows = await db
@@ -705,7 +705,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { db } = await import("./db");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema");
 
       const token = req.params.token;
       const rows = await db
@@ -756,7 +756,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { db } = await import("./db");
       const { eq } = await import("drizzle-orm");
-      const { tickets, users } = await import("@shared/schema");
+      const { tickets, users } = await import("../shared/schema");
 
       const token = req.params.token;
       const rows = await db
@@ -836,7 +836,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       const { db }              = await import("./db");
       const { eq }              = await import("drizzle-orm");
-      const { tickets, users }  = await import("@shared/schema");
+      const { tickets, users }  = await import("../shared/schema");
 
       const rows = await db
         .select({ ticket: tickets, user: users })

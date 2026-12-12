@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { sql, eq, desc } from "drizzle-orm";
-import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "@shared/schema";
+import { adminUsers, users, tickets, blogPosts, events, contactMessages, waitlist } from "../shared/schema";
 import { escapeHtml, escapeSubject, maskEmail } from "./sanitize";
 
 /* ── Auth middleware ─────────────────────────────── */
