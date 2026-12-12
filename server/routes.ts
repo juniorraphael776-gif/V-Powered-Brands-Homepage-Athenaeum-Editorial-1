@@ -215,8 +215,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!row) throw new Error("Insert returned no row");
       console.log(`[contact] ✅ Saved — ${maskName(cleanName)} <${maskEmail(cleanEmail)}>`);
 
-      /* ── Step 2: Send emails (non-blocking — never blocks success) ── */
-      (async () => {
+      /* ── Step 2: Send emails. On Vercel the serverless function can freeze
+         as soon as the HTTP response is sent, so a fire-and-forget email may
+         never run. Await it before responding. The DB save already succeeded,
+         so an email failure is caught below and stays non-fatal. ── */
+      await (async () => {
         /* Auto-reply to the sender */
         try {
           await sendContactAutoReply({ name: cleanName, email: cleanEmail, reason: reason?.trim() || undefined });
