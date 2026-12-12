@@ -242,11 +242,37 @@ export function getApp() {
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
       await db.execute(sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW()`);
-      await db.execute(sql`ALTER TABLE users ALTER COLUMN username DROP NOT NULL`);
-      await db.execute(sql`ALTER TABLE users ALTER COLUMN password DROP NOT NULL`);
+      // NOTE: the current users schema has no username/password columns, so the
+      // previous `ALTER COLUMN username/password DROP NOT NULL` statements threw
+      // on a fresh database and aborted the whole migration — leaving admin_users,
+      // contact_messages, etc. uncreated. They are removed.
       await db.execute(
         sql`CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(email) WHERE email IS NOT NULL`
       );
+
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS contact_messages (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          organization TEXT,
+          reason TEXT,
+          message TEXT NOT NULL,
+          read BOOLEAN NOT NULL DEFAULT false,
+          replied BOOLEAN NOT NULL DEFAULT false,
+          reply_text TEXT,
+          replied_at TIMESTAMP,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        )
+      `);
+
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS waitlist (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          email TEXT NOT NULL UNIQUE,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        )
+      `);
 
       await db.execute(sql`
         CREATE TABLE IF NOT EXISTS tickets (
