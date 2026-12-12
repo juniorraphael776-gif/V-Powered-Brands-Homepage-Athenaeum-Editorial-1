@@ -49,7 +49,24 @@ export function getApp() {
   if (_appPromise) return _appPromise;
 
   _appPromise = (async () => {
-    validateEnv();
+    // Serverless-safe env check: never process.exit() (that crashes every
+    // request with a non-JSON error). If config is incomplete, serve a minimal
+    // app that returns a clean JSON 503 on /api so the client shows a readable
+    // message instead of "Unexpected token 'A'… is not valid JSON".
+    const missingEnv = validateEnv();
+    if (missingEnv.length > 0) {
+      const fallback = express();
+      const fallbackHttpServer = createServer(fallback);
+      fallback.set("trust proxy", 1);
+      fallback.use(express.json());
+      fallback.all(/^\/api(\/.*)?$/, (_req, res) => {
+        res.status(503).json({
+          message:
+            "Service temporarily unavailable — the server configuration is incomplete. Please try again shortly.",
+        });
+      });
+      return { app: fallback, httpServer: fallbackHttpServer };
+    }
 
     const app = express();
     const httpServer = createServer(app);
